@@ -14,11 +14,15 @@ interface Props {
 }
 
 const { project } = Astro.props;
+const projectOgImage = project.image.endsWith('.svg')
+  ? 'https://bandarabdulrab.dev/og-card.png'
+  : new URL(project.image, Astro.site ?? 'https://bandarabdulrab.dev').href;
 ---
 
 <Layout
   title={`${project.shortTitle} — Case Study | Bandar Abdulrab`}
   description={project.tagline}
+  ogImage={projectOgImage}
 >
   <article class="mx-auto max-w-4xl px-4 py-12 sm:px-6 sm:py-16 lg:px-8">
     <a
