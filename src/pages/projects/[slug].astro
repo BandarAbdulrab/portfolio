@@ -14,9 +14,12 @@ interface Props {
 }
 
 const { project } = Astro.props;
-const projectOgImage = project.image.endsWith('.svg')
-  ? 'https://bandarabdulrab.dev/og-card.png'
-  : new URL(project.image, Astro.site ?? 'https://bandarabdulrab.dev').href;
+const ogMap: Record<string, string> = {
+  mediaverse: '/images/mediaverse-og.png',
+  'k24klik-flutter-redesign': '/images/k24klik-og.png',
+};
+const resolvedOgPath = ogMap[project.slug] ?? project.image;
+const projectOgImage = new URL(resolvedOgPath, Astro.site ?? 'https://bandarabdulrab.dev').href;
 ---
 
 <Layout
