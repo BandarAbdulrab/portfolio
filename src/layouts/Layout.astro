@@ -4,11 +4,13 @@ import '../styles/global.css';
 interface Props {
   title?: string;
   description?: string;
+  ogImage?: string;
 }
 
 const {
   title = 'Bandar Abdulrab — Software & Systems Engineer',
   description = 'Informatics Undergraduate (UIN Saizu, GPA 3.78) building fast, reliable software across full-stack web, native Android, cloud infrastructure, and predictive IoT/ML.',
+  ogImage = 'https://bandarabdulrab.dev/og-card.png',
 } = Astro.props;
 ---
 
@@ -22,6 +24,13 @@ const {
     <meta property="og:description" content={description} />
     <meta property="og:type" content="website" />
     <meta property="og:url" content="https://bandarabdulrab.dev" />
+    <meta property="og:image" content={ogImage} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={ogImage} />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
