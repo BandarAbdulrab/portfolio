@@ -1,12 +1,16 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 675" fill="none">
   <defs>
     <linearGradient id="kbg" x1="0" y1="0" x2="1200" y2="675" gradientUnits="userSpaceOnUse">
-      <stop offset="0%" stop-color="#071A17"/>
-      <stop offset="100%" stop-color="#0F2925"/>
+      <stop offset="0%" stop-color="#0D0818"/>
+      <stop offset="100%" stop-color="#191030"/>
+    </linearGradient>
+    <linearGradient id="cta" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#8B5CF6"/>
+      <stop offset="100%" stop-color="#D946EF"/>
     </linearGradient>
   </defs>
   <rect width="1200" height="675" fill="url(#kbg)"/>
-  <g stroke="#134E4A" stroke-width="1" opacity="0.45">
+  <g stroke="#2D204C" stroke-width="1" opacity="0.5">
     <line x1="0" y1="168" x2="1200" y2="168"/>
     <line x1="0" y1="337" x2="1200" y2="337"/>
     <line x1="0" y1="506" x2="1200" y2="506"/>
@@ -14,64 +18,61 @@
     <line x1="600" y1="0" x2="600" y2="675"/>
     <line x1="900" y1="0" x2="900" y2="675"/>
   </g>
-  <!-- Left Editorial Panel -->
-  <text x="72" y="110" fill="#34D399" font-family="ui-monospace, Menlo, monospace" font-size="17" font-weight="600" letter-spacing="2">HCI &amp; UI/UX CASE STUDY • FLUTTER + FIREBASE</text>
-  <text x="72" y="164" fill="#F8FAFC" font-family="system-ui, sans-serif" font-size="44" font-weight="800">K24Klik Redesign MVP</text>
-  <text x="72" y="210" fill="#94A3B8" font-family="system-ui, sans-serif" font-size="22">Cross-platform pharmacy delivery redesign built</text>
-  <text x="72" y="242" fill="#94A3B8" font-family="system-ui, sans-serif" font-size="22">with Design Thinking, Riverpod &amp; Cloud Firestore.</text>
+  <text x="72" y="110" fill="#C084FC" font-family="ui-monospace, Menlo, monospace" font-size="17" font-weight="600" letter-spacing="2">HCI &amp; UI/UX CASE STUDY • FLUTTER + FIREBASE</text>
+  <text x="72" y="164" fill="#FAF5FF" font-family="system-ui, sans-serif" font-size="44" font-weight="800">K24Klik Redesign MVP</text>
+  <text x="72" y="210" fill="#B6ABC9" font-family="system-ui, sans-serif" font-size="22">Cross-platform pharmacy delivery redesign built</text>
+  <text x="72" y="242" fill="#B6ABC9" font-family="system-ui, sans-serif" font-size="22">with Design Thinking, Riverpod &amp; Cloud Firestore.</text>
 
   <!-- KPI Cards -->
-  <rect x="72" y="295" width="220" height="122" rx="16" fill="#0B221F" stroke="#10B981" stroke-width="2"/>
-  <text x="98" y="346" fill="#34D399" font-family="system-ui, sans-serif" font-size="38" font-weight="800">78.33</text>
-  <text x="98" y="382" fill="#CBD5E1" font-family="ui-monospace, monospace" font-size="14">SUS Usability Score</text>
-  <text x="98" y="402" fill="#64748B" font-family="ui-monospace, monospace" font-size="12">12 Tested Real Users</text>
+  <rect x="72" y="295" width="220" height="122" rx="16" fill="#150E28" stroke="#A78BFA" stroke-width="2"/>
+  <text x="98" y="346" fill="#C4B5FD" font-family="system-ui, sans-serif" font-size="38" font-weight="800">78.33</text>
+  <text x="98" y="382" fill="#EDE9FE" font-family="ui-monospace, monospace" font-size="14">SUS Usability Score</text>
+  <text x="98" y="402" fill="#8B7FA3" font-family="ui-monospace, monospace" font-size="12">12 Tested Real Users</text>
 
-  <rect x="314" y="295" width="220" height="122" rx="16" fill="#0B221F" stroke="#14B8A6" stroke-width="1.5"/>
-  <text x="340" y="346" fill="#5EEAD4" font-family="system-ui, sans-serif" font-size="38" font-weight="800">32+</text>
-  <text x="340" y="382" fill="#CBD5E1" font-family="ui-monospace, monospace" font-size="14">Survey Respondents</text>
-  <text x="340" y="402" fill="#64748B" font-family="ui-monospace, monospace" font-size="12">Nielsen 10 Heuristics</text>
+  <rect x="314" y="295" width="220" height="122" rx="16" fill="#150E28" stroke="#E879F9" stroke-width="1.5"/>
+  <text x="340" y="346" fill="#F0ABFC" font-family="system-ui, sans-serif" font-size="38" font-weight="800">32+</text>
+  <text x="340" y="382" fill="#EDE9FE" font-family="ui-monospace, monospace" font-size="14">Survey Respondents</text>
+  <text x="340" y="402" fill="#8B7FA3" font-family="ui-monospace, monospace" font-size="12">Nielsen 10 Heuristics</text>
 
   <!-- Feature Pills -->
-  <rect x="72" y="452" width="142" height="38" rx="19" fill="#113832" stroke="#10B981" stroke-opacity="0.5"/>
-  <text x="143" y="476" text-anchor="middle" fill="#A7F3D0" font-family="ui-monospace, monospace" font-size="13">Bilingual EN/ID</text>
-  <rect x="228" y="452" width="128" height="38" rx="19" fill="#113832" stroke="#10B981" stroke-opacity="0.5"/>
-  <text x="292" y="476" text-anchor="middle" fill="#A7F3D0" font-family="ui-monospace, monospace" font-size="13">Dark Mode</text>
-  <rect x="370" y="452" width="164" height="38" rx="19" fill="#113832" stroke="#10B981" stroke-opacity="0.5"/>
-  <text x="452" y="476" text-anchor="middle" fill="#A7F3D0" font-family="ui-monospace, monospace" font-size="13">44pt Thumb Zone</text>
+  <rect x="72" y="452" width="142" height="38" rx="19" fill="#21153F" stroke="#A78BFA" stroke-opacity="0.55"/>
+  <text x="143" y="476" text-anchor="middle" fill="#DDD6FE" font-family="ui-monospace, monospace" font-size="13">Bilingual EN/ID</text>
+  <rect x="228" y="452" width="128" height="38" rx="19" fill="#21153F" stroke="#A78BFA" stroke-opacity="0.55"/>
+  <text x="292" y="476" text-anchor="middle" fill="#DDD6FE" font-family="ui-monospace, monospace" font-size="13">Dark Mode</text>
+  <rect x="370" y="452" width="164" height="38" rx="19" fill="#21153F" stroke="#A78BFA" stroke-opacity="0.55"/>
+  <text x="452" y="476" text-anchor="middle" fill="#DDD6FE" font-family="ui-monospace, monospace" font-size="13">44pt Thumb Zone</text>
 
-  <text x="72" y="556" fill="#34D399" font-family="ui-monospace, monospace" font-size="16">LIVE WEB APP: https://k24-klik-redesign.web.app</text>
+  <text x="72" y="556" fill="#6EE7B7" font-family="ui-monospace, monospace" font-size="16">LIVE WEB APP: https://k24-klik-redesign.web.app</text>
 
   <!-- Right Stylized Mobile Mockup Frame -->
-  <rect x="710" y="64" width="380" height="548" rx="36" fill="#0B131E" stroke="#10B981" stroke-width="2.5"/>
-  <rect x="850" y="84" width="100" height="10" rx="5" fill="#1E293B"/>
-  <!-- App Top Bar -->
-  <rect x="738" y="114" width="324" height="50" rx="12" fill="#112233"/>
-  <circle cx="766" cy="139" r="13" fill="#10B981"/>
-  <text x="792" y="145" fill="#F8FAFC" font-family="system-ui, sans-serif" font-size="17" font-weight="700">K24Klik Redesign</text>
-  <rect x="984" y="127" width="62" height="24" rx="12" fill="#064E3B"/>
-  <text x="1015" y="143" text-anchor="middle" fill="#6EE7B7" font-family="ui-monospace, monospace" font-size="11">EN / ID</text>
-  <!-- Search bar -->
-  <rect x="738" y="180" width="324" height="40" rx="10" fill="#162336" stroke="#1E3A5F"/>
-  <text x="758" y="205" fill="#64748B" font-family="system-ui, sans-serif" font-size="14">Search medicines &amp; vitamins...</text>
-  <!-- Product Cards Grid -->
-  <rect x="738" y="238" width="154" height="148" rx="14" fill="#132235" stroke="#1E3A5F"/>
-  <rect x="754" y="254" width="122" height="62" rx="10" fill="#0D3B32"/>
-  <text x="815" y="291" text-anchor="middle" fill="#34D399" font-family="ui-monospace, monospace" font-size="13">Panadol Extra</text>
-  <text x="754" y="340" fill="#F8FAFC" font-family="system-ui, sans-serif" font-size="14" font-weight="600">Pain Relief</text>
-  <text x="754" y="366" fill="#34D399" font-family="ui-monospace, monospace" font-size="13">Rp 15.000</text>
+  <rect x="710" y="64" width="380" height="548" rx="36" fill="#0F0B1D" stroke="#A78BFA" stroke-width="2.5"/>
+  <rect x="850" y="84" width="100" height="10" rx="5" fill="#261C40"/>
+  <rect x="738" y="114" width="324" height="50" rx="12" fill="#18112E"/>
+  <circle cx="766" cy="139" r="13" fill="#34D399"/>
+  <text x="792" y="145" fill="#FAF5FF" font-family="system-ui, sans-serif" font-size="17" font-weight="700">K24Klik Redesign</text>
+  <rect x="984" y="127" width="62" height="24" rx="12" fill="#2E1065"/>
+  <text x="1015" y="143" text-anchor="middle" fill="#DDD6FE" font-family="ui-monospace, monospace" font-size="11">EN / ID</text>
 
-  <rect x="908" y="238" width="154" height="148" rx="14" fill="#132235" stroke="#1E3A5F"/>
-  <rect x="924" y="254" width="122" height="62" rx="10" fill="#0D3B32"/>
-  <text x="985" y="291" text-anchor="middle" fill="#34D399" font-family="ui-monospace, monospace" font-size="13">Enervon-C</text>
-  <text x="924" y="340" fill="#F8FAFC" font-family="system-ui, sans-serif" font-size="14" font-weight="600">Multivitamin</text>
-  <text x="924" y="366" fill="#34D399" font-family="ui-monospace, monospace" font-size="13">Rp 42.000</text>
+  <rect x="738" y="180" width="324" height="40" rx="10" fill="#18112E" stroke="#3B2B63"/>
+  <text x="758" y="205" fill="#8B7FA3" font-family="system-ui, sans-serif" font-size="14">Search medicines &amp; vitamins...</text>
 
-  <!-- Checkout CTA in Thumb Zone -->
-  <rect x="738" y="408" width="324" height="92" rx="14" fill="#102925" stroke="#10B981" stroke-opacity="0.45"/>
-  <text x="758" y="438" fill="#A7F3D0" font-family="system-ui, sans-serif" font-size="14" font-weight="700">Single-Page Streamlined Checkout</text>
-  <text x="758" y="464" fill="#94A3B8" font-family="ui-monospace, monospace" font-size="12">Riverpod State • Firestore Sync</text>
-  <text x="758" y="484" fill="#6EE7B7" font-family="ui-monospace, monospace" font-size="12">Zero Pop-Up Friction</text>
+  <rect x="738" y="238" width="154" height="148" rx="14" fill="#17102C" stroke="#342657"/>
+  <rect x="754" y="254" width="122" height="62" rx="10" fill="#251745"/>
+  <text x="815" y="291" text-anchor="middle" fill="#C4B5FD" font-family="ui-monospace, monospace" font-size="13">Panadol Extra</text>
+  <text x="754" y="340" fill="#FAF5FF" font-family="system-ui, sans-serif" font-size="14" font-weight="600">Pain Relief</text>
+  <text x="754" y="366" fill="#6EE7B7" font-family="ui-monospace, monospace" font-size="13">Rp 15.000</text>
 
-  <rect x="738" y="520" width="324" height="54" rx="14" fill="#10B981"/>
-  <text x="900" y="553" text-anchor="middle" fill="#022C22" font-family="system-ui, sans-serif" font-size="16" font-weight="800">Ergonomic Thumb-Zone CTA (≥44pt)</text>
+  <rect x="908" y="238" width="154" height="148" rx="14" fill="#17102C" stroke="#342657"/>
+  <rect x="924" y="254" width="122" height="62" rx="10" fill="#251745"/>
+  <text x="985" y="291" text-anchor="middle" fill="#C4B5FD" font-family="ui-monospace, monospace" font-size="13">Enervon-C</text>
+  <text x="924" y="340" fill="#FAF5FF" font-family="system-ui, sans-serif" font-size="14" font-weight="600">Multivitamin</text>
+  <text x="924" y="366" fill="#6EE7B7" font-family="ui-monospace, monospace" font-size="13">Rp 42.000</text>
+
+  <rect x="738" y="408" width="324" height="92" rx="14" fill="#1A1233" stroke="#A78BFA" stroke-opacity="0.45"/>
+  <text x="758" y="438" fill="#DDD6FE" font-family="system-ui, sans-serif" font-size="14" font-weight="700">Single-Page Streamlined Checkout</text>
+  <text x="758" y="464" fill="#B6ABC9" font-family="ui-monospace, monospace" font-size="12">Riverpod State • Firestore Sync</text>
+  <text x="758" y="484" fill="#F0ABFC" font-family="ui-monospace, monospace" font-size="12">Zero Pop-Up Friction</text>
+
+  <rect x="738" y="520" width="324" height="54" rx="14" fill="url(#cta)"/>
+  <text x="900" y="553" text-anchor="middle" fill="#FAF5FF" font-family="system-ui, sans-serif" font-size="16" font-weight="800">Ergonomic Thumb-Zone CTA (≥44pt)</text>
 </svg>

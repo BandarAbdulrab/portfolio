@@ -9,21 +9,80 @@
     -webkit-font-smoothing: antialiased;
   }
 
+  h1, h2, h3, .font-display {
+    font-family: "Space Grotesk", "Inter", -apple-system, BlinkMacSystemFont, sans-serif;
+  }
+
   code, pre, .font-mono {
     font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
   }
 }
 
-/* Smooth subtle transitions for theme toggle */
 body {
   transition: background-color 180ms ease, color 180ms ease;
 }
 
-/* Accessible focus rings */
+/* Subtle architectural coordinate dot-grid */
+.bg-dot-grid {
+  background-image: radial-gradient(rgba(109, 40, 217, 0.14) 1px, transparent 1px);
+  background-size: 24px 24px;
+}
+
+.dark .bg-dot-grid {
+  background-image: radial-gradient(rgba(167, 139, 250, 0.15) 1px, transparent 1px);
+}
+
+/* Interactive cursor-following violet spotlight on project cards */
+.spotlight-card {
+  position: relative;
+}
+
+.spotlight-card::before {
+  content: "";
+  pointer-events: none;
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  opacity: 0;
+  transition: opacity 250ms ease;
+  background: radial-gradient(
+    420px circle at var(--mouse-x, 50%) var(--mouse-y, 50%),
+    rgba(124, 58, 237, 0.09),
+    transparent 65%
+  );
+}
+
+.dark .spotlight-card::before {
+  background: radial-gradient(
+    420px circle at var(--mouse-x, 50%) var(--mouse-y, 50%),
+    rgba(167, 139, 250, 0.15),
+    transparent 65%
+  );
+}
+
+.spotlight-card:hover::before {
+  opacity: 1;
+}
+
+/* Accessible violet focus rings */
 :focus-visible {
-  outline: 2px solid #0284c7;
+  outline: 2px solid #7c3aed;
   outline-offset: 2px;
 }
+
 .dark :focus-visible {
-  outline-color: #38bdf8;
+  outline-color: #c084fc;
+}
+
+/* Filter pill active state */
+.filter-pill[aria-pressed="true"] {
+  background-color: #6d28d9;
+  border-color: #6d28d9;
+  color: #ffffff;
+}
+
+.dark .filter-pill[aria-pressed="true"] {
+  background-color: #a78bfa;
+  border-color: #a78bfa;
+  color: #0b0816;
 }
