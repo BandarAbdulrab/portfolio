@@ -89,10 +89,7 @@ const JOURNEY_STEPS = [
         <div class="flex flex-col justify-between lg:col-span-7">
           <div>
             <h1 class="font-display text-4xl font-bold tracking-tight text-[#110E1B] sm:text-5xl lg:text-[3.5rem] lg:leading-[1.06] dark:text-white">
-              Engineering systems from
-              <span class="bg-gradient-to-r from-violet-700 via-purple-600 to-fuchsia-600 bg-clip-text text-transparent dark:from-violet-400 dark:via-purple-300 dark:to-fuchsia-400">
-                silicon to cloud
-              </span>.
+              Engineering systems from <span class="bg-gradient-to-r from-violet-700 via-purple-600 to-fuchsia-600 bg-clip-text text-transparent dark:from-violet-400 dark:via-purple-300 dark:to-fuchsia-400">silicon to cloud</span>.
             </h1>
 
             <p class="mt-5 max-w-xl text-base leading-relaxed text-slate-700 sm:text-lg dark:text-violet-100/80">
@@ -101,12 +98,12 @@ const JOURNEY_STEPS = [
             </p>
           </div>
 
-          <div class="mt-8 flex flex-wrap items-center gap-3">
+          <div class="mt-8 flex flex-wrap items-center gap-2.5">
             <a
               href="#projects"
-              class="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-violet-700 to-purple-700 px-5 py-3 text-sm font-semibold text-white shadow-sm transition-all hover:from-violet-800 hover:to-purple-800 dark:from-violet-400 dark:to-fuchsia-400 dark:text-[#0B0816] dark:hover:from-violet-300 dark:hover:to-fuchsia-300"
+              class="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-violet-700 to-purple-700 px-4.5 py-2.5 text-sm font-semibold text-white shadow-sm transition-all hover:from-violet-800 hover:to-purple-800 dark:from-violet-400 dark:to-fuchsia-400 dark:text-[#0B0816] dark:hover:from-violet-300 dark:hover:to-fuchsia-300"
             >
-              Explore 6 Flagship Systems
+              Explore Projects
               <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
               </svg>
@@ -116,16 +113,16 @@ const JOURNEY_STEPS = [
               href="/docs/Bandar_Abdulrab_Resume.pdf"
               target="_blank"
               rel="noopener noreferrer"
-              class="inline-flex items-center gap-2 rounded-xl border border-violet-300 bg-white px-5 py-3 text-sm font-semibold text-violet-950 transition-colors hover:border-violet-500 hover:bg-violet-50 dark:border-violet-700/80 dark:bg-[#130E24] dark:text-violet-100 dark:hover:border-violet-500 dark:hover:bg-[#1C1435]"
+              class="inline-flex items-center gap-2 rounded-xl border border-violet-300 bg-white px-4 py-2.5 text-sm font-semibold text-violet-950 transition-colors hover:border-violet-500 hover:bg-violet-50 dark:border-violet-700/80 dark:bg-[#130E24] dark:text-violet-100 dark:hover:border-violet-500 dark:hover:bg-[#1C1435]"
             >
-              1-Page Resume PDF
+              Resume PDF
             </a>
 
             <a
               href="https://github.com/BandarAbdulrab"
               target="_blank"
               rel="noopener noreferrer"
-              class="inline-flex items-center gap-1.5 rounded-xl border border-violet-200/80 bg-white/75 px-4 py-3 text-sm font-medium text-slate-700 transition-colors hover:border-violet-400 hover:text-violet-800 dark:border-violet-900/70 dark:bg-[#110C21]/80 dark:text-violet-200/80 dark:hover:border-violet-600 dark:hover:text-white"
+              class="inline-flex items-center gap-1.5 rounded-xl border border-violet-200/80 bg-white/75 px-3.5 py-2.5 text-sm font-medium text-slate-700 transition-colors hover:border-violet-400 hover:text-violet-800 dark:border-violet-900/70 dark:bg-[#110C21]/80 dark:text-violet-200/80 dark:hover:border-violet-600 dark:hover:text-white"
             >
               GitHub ↗
             </a>
@@ -134,7 +131,7 @@ const JOURNEY_STEPS = [
               href="https://www.linkedin.com/in/bandar-abdulrab"
               target="_blank"
               rel="noopener noreferrer"
-              class="inline-flex items-center gap-1.5 rounded-xl border border-violet-200/80 bg-white/75 px-4 py-3 text-sm font-medium text-slate-700 transition-colors hover:border-violet-400 hover:text-violet-800 dark:border-violet-900/70 dark:bg-[#110C21]/80 dark:text-violet-200/80 dark:hover:border-violet-600 dark:hover:text-white"
+              class="inline-flex items-center gap-1.5 rounded-xl border border-violet-200/80 bg-white/75 px-3.5 py-2.5 text-sm font-medium text-slate-700 transition-colors hover:border-violet-400 hover:text-violet-800 dark:border-violet-900/70 dark:bg-[#110C21]/80 dark:text-violet-200/80 dark:hover:border-violet-600 dark:hover:text-white"
             >
               LinkedIn ↗
             </a>
@@ -246,7 +243,7 @@ const JOURNEY_STEPS = [
               isFeaturedPair ? 'lg:col-span-3' : 'lg:col-span-2',
             ]}
           >
-            <!-- Visual Preview -->
+            <!-- Visual Preview (unobstructed!) -->
             <a href={`/projects/${project.slug}`} class="relative block aspect-[16/10] overflow-hidden bg-[#140F26]">
               <img
                 src={project.image}
@@ -255,18 +252,21 @@ const JOURNEY_STEPS = [
                 decoding="async"
                 class="h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.03]"
               />
-              <div class="absolute inset-0 bg-gradient-to-t from-[#0B0816]/65 via-transparent to-transparent opacity-70"></div>
-              <span class="absolute top-3 left-3 rounded-md border border-white/15 bg-[#0B0816]/80 px-2.5 py-1 font-mono text-[11px] font-medium text-violet-100 backdrop-blur-xs">
-                {project.category}
-              </span>
-              <span class="absolute right-3 bottom-2.5 font-mono text-2xl font-bold tracking-tighter text-white/75 drop-shadow-xs">
-                {num}
-              </span>
+              <div class="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#0B0816]/45 via-transparent to-transparent"></div>
             </a>
 
             <!-- Card Body -->
             <div class="relative flex flex-1 flex-col p-5">
-              <div class="flex flex-wrap items-center gap-2">
+              <div class="flex items-center justify-between gap-2">
+                <span class="font-mono text-[11px] font-semibold tracking-wide text-violet-700 uppercase dark:text-violet-400">
+                  {project.category}
+                </span>
+                <span class="font-mono text-xs font-bold text-slate-400 dark:text-violet-400/50">
+                  {num}
+                </span>
+              </div>
+
+              <div class="mt-2 flex flex-wrap items-center gap-2">
                 <span class="inline-flex items-center rounded-md bg-violet-50 px-2.5 py-0.5 font-mono text-[11px] font-semibold text-violet-800 dark:bg-violet-500/15 dark:text-violet-300">
                   {project.badge}
                 </span>
