@@ -38,24 +38,32 @@ const NFR_PILLARS = [
   },
 ];
 
+const BENCHMARK_ROWS = [
+  { system: 'Kedai Paradise POS', domain: 'Web / Finance', target: 'Perf ≥ 90 · 0 Rp Drift', verified: 'Lighthouse 95/95/0 · 114/114 QA PASS', slug: '/projects/kedai-paradise-pos' },
+  { system: 'KharisMart Android', domain: 'Native Kotlin', target: '100% Offline · Auto QA', verified: '152/152 JUnit & Compose UI PASS · Rp 0/mo', slug: '/projects/kharismart-android-pos' },
+  { system: 'MediaVerse Cloud', domain: 'Docker / S3', target: 'Hardened TLS · Load Test', verified: 'SSL Labs A+ · 4/4 Headers · k6 10–25 VUs', slug: '/projects/mediaverse' },
+  { system: 'Slinga Flood EWS', domain: 'ESP32 / ML', target: '0 Critical Misses · Failover', verified: 'MAE 1.38 cm (R² 0.83) · 0 Misses · 6.6 s Lead', slug: '/projects/slinga-flood-ews' },
+  { system: 'bandarabdulrab.dev', domain: 'Astro / Edge', target: 'Zero Bloat · Static Security', verified: '0 KB Framework JS · Strict CSP · <1s Build', slug: '#top' },
+];
+
 const JOURNEY_STEPS = [
   {
     period: '2019 — 2022',
     place: 'Jeddah, Saudi Arabia',
-    title: 'Foundations & Distinction',
-    detail: 'Ishbelia Secondary School (99.68% GPA, Ranked 3rd), 5× Excellence Awards, SABIC Innovation Arduino lead, and 3× Best Player of the Month academy football defender.',
+    title: 'Academic Distinction & Early Systems',
+    detail: 'Graduated Ishbelia Secondary School with a 99.68% GPA (Ranked 3rd, Qiyas GAT 92%) while building embedded Arduino C++ controllers (SABIC Summer Innovation entry) and early Python/VB.NET utilities.',
   },
   {
     period: '2024 — Present',
     place: 'Purwokerto, Indonesia',
     title: 'UIN Saizu International Scholar',
-    detail: 'B.Sc. Informatics (GPA 3.78/4.00). Shipped 6 flagship production & exhibition systems across PHP/MySQL, Kotlin/Compose, Docker/S3, ESP32/ML, Flutter, and Godot 4.',
+    detail: 'B.Sc. Informatics (GPA 3.78/4.00). Leading engineering teams and writing core production code across PHP/MySQL, Kotlin/Compose, Docker/S3, ESP32/ML, Flutter, and Godot 4.',
   },
   {
     period: '2027 — Post-Grad',
     place: 'Indonesia → Jeddah, KSA',
-    title: 'Industry Impact',
-    detail: 'Targeting a high-impact domestic software engineering internship (KP/Magang) in Indonesia, completing research & solo systems, then returning to Jeddah to build at scale.',
+    title: 'Industry & Production Scale',
+    detail: 'Targeting a high-impact domestic software engineering internship (KP/Magang) in Indonesia, shipping solo systems & research, then returning to Jeddah to engineer software at scale.',
   },
 ];
 ---
@@ -93,8 +101,8 @@ const JOURNEY_STEPS = [
             </h1>
 
             <p class="mt-5 max-w-xl text-base leading-relaxed text-slate-700 sm:text-lg dark:text-violet-100/80">
-              I'm <strong class="font-semibold text-[#110E1B] dark:text-white">Bandar Abdulrab</strong> — an Informatics undergraduate on the
-              <strong class="font-semibold text-[#110E1B] dark:text-white">UIN Saizu International Scholarship</strong>, raised in Jeddah, Saudi Arabia. I build offline-first Android apps, hardened cloud platforms, full-stack web POS systems, and predictive IoT/ML pipelines backed by real tests and real deployments.
+              I'm <strong class="font-semibold text-[#110E1B] dark:text-white">Bandar Abdulrab</strong> — a Software &amp; Systems Engineer pursuing a B.Sc. in Informatics on the
+              <strong class="font-semibold text-[#110E1B] dark:text-white">UIN Saizu International Scholarship</strong> (GPA 3.78), originally from Jeddah, Saudi Arabia. I architect, build, and benchmark full-stack web apps, offline-first Kotlin Android software, hardened cloud stacks, and predictive edge-ML systems backed by real tests and real business handovers.
             </p>
           </div>
 
@@ -361,6 +369,38 @@ const JOURNEY_STEPS = [
             <p class="mt-2.5 text-xs leading-relaxed text-slate-600 dark:text-violet-200/75">{pillar.detail}</p>
           </div>
         ))}
+      </div>
+
+      <!-- Verified Engineering Benchmark Ledger (Unique Signal!) -->
+      <div class="mt-8 overflow-hidden rounded-2xl border border-violet-200/80 bg-[#FAF9FC] dark:border-violet-900/60 dark:bg-[#120D22]">
+        <div class="flex items-center justify-between border-b border-violet-200/70 bg-violet-50/70 px-5 py-3 dark:border-violet-900/60 dark:bg-[#181130]">
+          <span class="font-mono text-xs font-bold tracking-wider text-violet-900 uppercase dark:text-violet-200">Verified System Benchmarks Ledger</span>
+          <span class="font-mono text-[11px] text-slate-500 dark:text-violet-300/65">MEASURED RECEIPTS • ZERO HAND-WAVING</span>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-left text-xs">
+            <thead>
+              <tr class="border-b border-violet-200/70 font-mono text-[11px] text-slate-500 uppercase dark:border-violet-900/60 dark:text-violet-300/60">
+                <th class="px-5 py-3 font-semibold">System</th>
+                <th class="px-4 py-3 font-semibold">Domain</th>
+                <th class="px-4 py-3 font-semibold">Engineering Target</th>
+                <th class="px-5 py-3 font-semibold">Verified Result</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-violet-100 dark:divide-violet-900/50">
+              {BENCHMARK_ROWS.map((row) => (
+                <tr class="transition-colors hover:bg-violet-50/60 dark:hover:bg-[#1A1233]/70">
+                  <td class="px-5 py-3 font-semibold text-[#110E1B] dark:text-white">
+                    <a href={row.slug} class="hover:text-violet-700 hover:underline dark:hover:text-violet-300">{row.system}</a>
+                  </td>
+                  <td class="px-4 py-3 font-mono text-[11px] text-violet-700 dark:text-violet-400">{row.domain}</td>
+                  <td class="px-4 py-3 text-slate-600 dark:text-violet-200/70">{row.target}</td>
+                  <td class="px-5 py-3 font-mono text-[11px] font-semibold text-emerald-700 dark:text-emerald-400">{row.verified}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
       </div>
     </div>
   </section>
