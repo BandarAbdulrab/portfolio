@@ -23,6 +23,7 @@ export interface FlagshipProject {
   liveUrl?: string;
   releaseUrl?: string;
   figmaUrl?: string;
+  manuscriptUrl?: string;
   metrics: ProjectMetric[];
   problem: string;
   architecture: string[];
@@ -162,16 +163,16 @@ export const FLAGSHIP_PROJECTS: FlagshipProject[] = [
     summary:
       'Built for Desa Slinga along the Klawing River corridor. Streams 2-second multi-sensor telemetry, forecasts water levels 30 seconds ahead via unscaled OLS regression on both Python and ESP32, and survives Wi-Fi or broker outages.',
     badge: 'MAE 1.38 cm • 0 Critical Misses',
-    statusNote: 'ML Journal Manuscript Completing Dec 25, 2026',
     image: '/images/slinga-exhibition.webp',
     imageAlt: 'Slinga Flood EWS live tabletop rig and IoT exhibition demo',
     secondaryImage: '/images/slinga-chart.webp',
     secondaryImageCaption: 'Held-out Cycle 14 predictive time-series evaluation vs. baseline persistence and actual water levels.',
     stack: ['ESP32 (C++)', 'MQTT (HiveMQ / Mosquitto)', 'Python', 'scikit-learn', 'Flutter Android'],
     githubUrl: 'https://github.com/BandarAbdulrab/slinga-flood-ews',
+    manuscriptUrl: 'https://github.com/BandarAbdulrab/slinga-flood-ews/blob/main/docs/Artikel_Slinga_Flood_EWS_Final_v2.pdf',
     metrics: [
       { label: '15-Fold LOGO CV MAE', value: '1.38 ± 0.60 cm' },
-      { label: 'Pooled R² / Reduction', value: 'R² 0.83 (-39.1% vs Base)' },
+      { label: 'vs. Baselines', value: '-39.2% Pers. / -20.7% Extrap.' },
       { label: 'Safety Record', value: '0 Critical Misses' },
       { label: 'Early Warning Lead', value: '6.6 s avg (2.5–12.1 s)' },
     ],
@@ -184,9 +185,9 @@ export const FLAGSHIP_PROJECTS: FlagshipProject[] = [
       'Rigorous data auditing: collected 16 real physical pouring cycles (0% synthetic), transparently archived faulty Cycle 7 splash anomaly, evaluated via leak-free 15-fold LOGO CV, and dropped humidity honestly after ablation worsened MAE by +0.09 cm.',
     ],
     outcomes: [
-      'Achieved 1.38 cm MAE (-39.1% vs. Persistence baseline), R² = 0.8306, 0 critical misses, and 0 extreme false alarms across all 667 out-of-fold evaluation rows.',
-      'Operational replay triggered warnings at an average of 13.9 cm (6.6 s before crossing the 15.0 cm danger line) with 0 false alarms on dry stable-high cycles.',
-      'Delivered complete hardware prototype under ~Rp 570k BOM (including hot spares) and documented an honest Phase 2 river-scale deployment roadmap.',
+      'Achieved 1.38 cm MAE (-39.2% vs. Persistence, -20.7% vs. 3× linear extrapolation), RMSE 1.61 cm, 80.7% per-cycle 3-class risk accuracy, and 0 critical HIGH↔LOW misses across all 667 out-of-fold rows.',
+      'Co-authored a 6-page IMRaD technical research manuscript (unpublished coursework paper formatted for Jurnal Surya Informatika) transparently reporting both forecast gains and where simple 3× extrapolation still outperformed LR on raw HIGH-alarm trigger recall (84.7% vs. 66.9%).',
+      'Operational replay triggered warnings 6.6 s before crossing the 15.0 cm danger line under a ~Rp 570k BOM (including hot spares), paired with a realistic Phase 2 river-scale field roadmap.',
     ],
   },
   {

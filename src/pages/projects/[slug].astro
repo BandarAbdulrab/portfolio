@@ -82,6 +82,17 @@ const projectOgImage = new URL(resolvedOgPath, Astro.site ?? 'https://bandarabdu
           </a>
         )}
 
+        {project.manuscriptUrl && (
+          <a
+            href={project.manuscriptUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            class="inline-flex items-center gap-2 rounded-xl border border-fuchsia-300 bg-fuchsia-50 px-4 py-2.5 text-sm font-semibold text-fuchsia-950 transition-colors hover:bg-fuchsia-100 dark:border-fuchsia-500/40 dark:bg-fuchsia-500/15 dark:text-fuchsia-200 dark:hover:bg-fuchsia-500/25"
+          >
+            Read Technical Manuscript (PDF) ↗
+          </a>
+        )}
+
         {project.releaseUrl && (
           <a
             href={project.releaseUrl}
