@@ -35,3 +35,20 @@
   - Zero inline `<style>` tags or `style="..."` attributes in built HTML (`tests/e2e/smoke.spec.ts` asserts both `=== 0`).
   - `ASTRO_TELEMETRY_DISABLED=1` keeps local/CI builds privacy-clean and prevents `@astrojs/telemetry` from writing `%APPDATA%\astro\Config`.
 - **Links:** `astro.config.mjs`, `src/styles/fonts.css`, `src/layouts/BaseLayout.astro`, `vercel.json`
+
+---
+
+### `[2026-12-29]` DL-003: Pure `zod/v4` Domain Schemas, SHA-256 Verified XOR+Offset Contact Cipher & Array/Glob Content Loaders
+- **Context / Trigger:** Slice 1 (`T1-domain-content`, `95c7f58`) implementing the framework-agnostic Hexagonal domain core and Astro 7.5 Content Layer collections.
+- **Decision:**
+  1. Import `zod/v4` directly inside `src/domain/schemas.ts` (using Zod 4 native `z.url({ protocol: /^https$/ })` and `.strict()` schemas) and pass those schemas straight into `src/content.config.ts` (`glob` for 6 per-slug flagship JSONs under `src/content/projects/`, `file` for 9 `{ id }`-array JSON collections under `src/content/`).
+  2. Encode the contact email via numeric XOR + offset char-code arrays (`contact-cipher.ts`) in `src/content/profile.json`, and verify exact correctness in `tests/unit/contact-cipher.test.ts` by comparing `SHA-256(decodeEmail(profile.contactCipher))` against the expected digest (plus 100-case deterministic property fuzzing).
+  3. Normalize command palette queries using Unicode-aware `/[^\p{L}\p{N}+]+/gu` so `C++`, Arabic, and Indonesian tokens work cleanly without mangling.
+- **Rejected Alternatives:**
+  - *Importing `astro/zod` inside `src/domain/schemas.ts`:* Violates Hexagonal purity and couples unit tests to Astro runtime exports, even though `astro/zod` re-exports the exact same `zod/v4` package (`4.6.7`).
+  - *Splitting email strings into `'user' + '@' + 'domain'` literals:* Vite 8 / Rolldown constant-folds static concatenations back into raw strings in `dist/`, and keeping the target address in tests leaks it into source files.
+  - *Zod 3 chained `z.string().url()`:* Deprecated in Zod 4 (`ts(6385)` hint under `astro check`).
+- **Invariants Created:**
+  - `src/domain/**` has zero `astro:*`/`astro/` imports and zero DOM globals (mechanically enforced in `tests/unit/content-guardrails.test.ts`).
+  - Zero raw email literals anywhere in `src/` or `tests/`, verified mechanically alongside banned topics, dead `kedaiparadise.my.id`, private phones, OS paths, and Slinga unpublished coursework manuscript honesty.
+- **Links:** `src/domain/schemas.ts`, `src/domain/contact-cipher.ts`, `src/domain/content-guardrails.ts`, `src/content.config.ts`

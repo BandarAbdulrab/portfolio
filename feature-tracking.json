@@ -18,14 +18,14 @@
     {
       "id": "T1-domain-content",
       "title": "Slice 1: Hexagonal Domain Core, Zod 4 Collections & Content Guardrails",
-      "status": "not_started",
+      "status": "passing",
       "acceptance_criteria": [
         "All 6 flagship systems, 5 labs, 5 benchmark rows, credentials, education, and trajectory validate under Zod 4 strict schemas",
         "Automated guardrail tests prove zero banned topics, zero dead URLs, honest Slinga manuscript wording, and zero raw email leakage",
         "Pure unit tests pass for route-contract, project-filter, command-search, and contact-cipher"
       ],
       "verify_cmd": "powershell -File scripts/agent/verify.ps1",
-      "commit_sha": ""
+      "commit_sha": "95c7f58"
     },
     {
       "id": "T2-media-assets",
