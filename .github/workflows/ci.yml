@@ -2,9 +2,9 @@ name: CI Quality & Security Gate
 
 on:
   push:
-    branches: [main, master]
+    branches: [main, master, v2-rebuild]
   pull_request:
-    branches: [main, master]
+    branches: [main, master, v2-rebuild]
 
 permissions:
   contents: read
@@ -23,24 +23,26 @@ jobs:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
   verify-code:
-    name: Lint, Typecheck & Test
+    name: Lint, Typecheck, Build & E2E
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
 
-      - name: Setup Node (if JS/TS project)
-        if: hashFiles('package.json') != ''
+      - name: Setup Node 24
         uses: actions/setup-node@v4
         with:
-          node-version: '22'
+          node-version: '24'
+          cache: 'npm'
 
-      - name: Setup Python (if Python project)
-        if: hashFiles('pyproject.toml', 'requirements.txt') != ''
-        uses: actions/setup-python@v5
-        with:
-          python-version: '3.12'
+      - name: Install Dependencies
+        run: npm ci
+
+      - name: Install Playwright Chromium
+        run: npx playwright install --with-deps chromium
 
       - name: Run Unified Verification Script
+        env:
+          ASTRO_TELEMETRY_DISABLED: '1'
         run: |
           chmod +x scripts/agent/verify.sh
           ./scripts/agent/verify.sh
@@ -57,4 +59,4 @@ jobs:
           scan-ref: '.'
           scanners: 'vuln,secret,license'
           severity: 'CRITICAL,HIGH'
-          exit-code: '0' # Flip to '1' once project baseline is locked
+          exit-code: '0' # Flip to '1' in Slice 7 (T7-polish-audit)

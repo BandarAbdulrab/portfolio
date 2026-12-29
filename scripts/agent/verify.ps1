@@ -1,26 +1,37 @@
 ﻿<#
 .SYNOPSIS
-    Single deterministic verification gate for Windows (Secrets + Lint + Typecheck + Tests).
-    Auto-detects project stack (JS/TS, Python, Go, Rust, Flutter). Customize per project as needed.
+    Single deterministic verification gate for Windows PowerShell 5.1+
+    (Gitleaks + Biome Lint + Astro/TS Typecheck + Vitest + Build + Playwright/Axe/CSP).
 #>
-$ErrorActionPreference = "Stop"
+$ErrorActionPreference = "Continue"
+$env:ASTRO_TELEMETRY_DISABLED = "1"
 $failed = $false
 
 function Run-Check {
-    param([string]$Label, [scriptblock]$Action)
+    param(
+        [Parameter(Mandatory = $true)][string]$Label,
+        [Parameter(Mandatory = $true)][scriptblock]$Action
+    )
     Write-Host "`n=== [VERIFY] $Label ===" -ForegroundColor Cyan
-    & $Action
-    if ($LASTEXITCODE -ne 0) {
-        Write-Host "[FAIL] $Label (exit code $LASTEXITCODE)" -ForegroundColor Red
+    $global:LASTEXITCODE = 0
+    try {
+        & $Action
+        $exitCode = if ($null -eq $LASTEXITCODE) { 0 } else { [int]$LASTEXITCODE }
+        if ($exitCode -ne 0) {
+            Write-Host "[FAIL] $Label (exit code $exitCode)" -ForegroundColor Red
+            $script:failed = $true
+        } else {
+            Write-Host "[PASS] $Label" -ForegroundColor Green
+        }
+    } catch {
+        Write-Host "[FAIL] $Label ($($_.Exception.Message))" -ForegroundColor Red
         $script:failed = $true
-    } else {
-        Write-Host "[PASS] $Label" -ForegroundColor Green
     }
 }
 
-# 1. Secret Scan (Gitleaks — free OSS, protects private & public repos)
+# 1. Secret Scan (Gitleaks — scans working tree without git dependency)
 if (Get-Command gitleaks -ErrorAction SilentlyContinue) {
-    Run-Check "Gitleaks Secret Scan" { gitleaks protect --staged --redact }
+    Run-Check "Gitleaks Secret Scan" { gitleaks detect --no-git --source . --redact }
 } else {
     Write-Host "[INFO] gitleaks not installed (recommended: winget install Gitleaks.Gitleaks)" -ForegroundColor Yellow
 }
@@ -34,54 +45,21 @@ if (Test-Path "package.json") {
         Run-Check "JS/TS Lint ($runner run lint)" { & $runner run lint }
     } elseif (Get-Command biome -ErrorAction SilentlyContinue) {
         Run-Check "Biome Check" { biome check . }
-    } elseif (Get-Command oxlint -ErrorAction SilentlyContinue) {
-        Run-Check "Oxlint Check" { oxlint . }
     }
 
     if ($pkg.scripts.typecheck) {
-        Run-Check "TypeScript Typecheck" { & $runner run typecheck }
+        Run-Check "TypeScript & Astro Typecheck" { & $runner run typecheck }
     } elseif (Test-Path "tsconfig.json") {
         Run-Check "TypeScript tsc --noEmit" { npx tsc --noEmit }
     }
 
     if ($pkg.scripts.test) {
-        Run-Check "JS/TS Tests ($runner test)" { & $runner test }
+        Run-Check "Unit, Build, Dist & E2E Tests ($runner test)" { & $runner test }
     }
-}
 
-# 3. Python Project
-if ((Test-Path "pyproject.toml") -or (Test-Path "requirements.txt")) {
-    if (Get-Command ruff -ErrorAction SilentlyContinue) {
-        Run-Check "Ruff Lint" { ruff check . }
+    if ((Test-Path "scripts/check-budgets.mjs") -and $pkg.scripts."check:budgets") {
+        Run-Check "Client JS Performance Budget" { & $runner run check:budgets }
     }
-    if (Get-Command ty -ErrorAction SilentlyContinue) {
-        Run-Check "Python Typecheck (ty)" { ty check }
-    } elseif (Get-Command pyright -ErrorAction SilentlyContinue) {
-        Run-Check "Python Typecheck (pyright)" { pyright }
-    }
-    if (Get-Command pytest -ErrorAction SilentlyContinue) {
-        Run-Check "Pytest Suite" { pytest }
-    }
-}
-
-# 4. Go Project
-if (Test-Path "go.mod") {
-    if (Get-Command golangci-lint -ErrorAction SilentlyContinue) {
-        Run-Check "golangci-lint" { golangci-lint run }
-    }
-    Run-Check "Go Test" { go test ./... }
-}
-
-# 5. Rust Project
-if (Test-Path "Cargo.toml") {
-    Run-Check "Cargo Clippy" { cargo clippy --all-targets -- -D warnings }
-    Run-Check "Cargo Test" { cargo test }
-}
-
-# 6. Flutter / Dart Project
-if (Test-Path "pubspec.yaml") {
-    Run-Check "Flutter Analyze" { flutter analyze }
-    Run-Check "Flutter Test" { flutter test }
 }
 
 if ($failed) {

@@ -1,0 +1,35 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+---
+
+<BaseLayout
+  title="Bandar Abdulrab — Systems & Software Engineering Dossier"
+  description="Royal Violet Swiss Editorial engineering portfolio for Bandar Abdulrab."
+>
+  <section class="border-t border-[var(--border-hairline)] pt-8">
+    <p class="tabular-nums-mono text-xs tracking-widest uppercase text-[var(--accent-text)]">
+      00 / WALKING SKELETON · PURBALINGGA ↔ JEDDAH
+    </p>
+    <h1 class="font-display mt-4 text-4xl leading-tight sm:text-6xl text-[var(--text-primary)]">
+      Bandar Abdulrab
+    </h1>
+    <p class="mt-4 max-w-[65ch] text-base leading-relaxed text-[var(--text-secondary)]">
+      Static Astro 7.5 + Tailwind CSS v4 foundation running under strict CSP Option A with
+      self-hosted typography and zero-FOUC theme resolution.
+    </p>
+    <div class="mt-8 grid gap-4 sm:grid-cols-3">
+      <article class="rounded border border-[var(--border-hairline)] bg-[var(--bg-surface)] p-4">
+        <p class="tabular-nums-mono text-xs text-[var(--text-muted)]">CSP POLICY</p>
+        <p class="mt-1 text-sm font-semibold text-[var(--text-primary)]">Zero unsafe-inline</p>
+      </article>
+      <article class="rounded border border-[var(--border-hairline)] bg-[var(--bg-surface)] p-4">
+        <p class="tabular-nums-mono text-xs text-[var(--text-muted)]">THEME LOADER</p>
+        <p class="mt-1 text-sm font-semibold text-[var(--text-primary)]">Sync /theme-init.js</p>
+      </article>
+      <article class="rounded border border-[var(--border-hairline)] bg-[var(--bg-surface)] p-4">
+        <p class="tabular-nums-mono text-xs text-[var(--text-muted)]">FONTS</p>
+        <p class="mt-1 text-sm font-semibold text-[var(--status-verified)]">Self-hosted WOFF2</p>
+      </article>
+    </div>
+  </section>
+</BaseLayout>

@@ -1,0 +1,116 @@
+@import "./fonts.css";
+@import "tailwindcss";
+
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+
+@theme {
+  --font-display: "Instrument Serif", Georgia, "Times New Roman", serif;
+  --font-sans: "Plus Jakarta Sans", ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
+:root,
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --bg-canvas: #111116;
+  --bg-surface: #181820;
+  --bg-raised: #21212c;
+  --bg-dialog: #282836;
+  --border-hairline: #2c2c3c;
+  --border-strong: #605d7b;
+  --text-primary: #eceaf2;
+  --text-secondary: #b2aec4;
+  --text-muted: #9691aa;
+  --accent-text: #b69eff;
+  --accent-solid: #6941e6;
+  --accent-solid-hover: #7b56f0;
+  --accent-subtle: rgba(167, 139, 250, 0.12);
+  --status-verified: #6ee7b7;
+  --focus-ring: #c4b5fd;
+}
+
+:root[data-theme="light"] {
+  color-scheme: light;
+  --bg-canvas: #f8f7fa;
+  --bg-surface: #ffffff;
+  --bg-raised: #f0eef5;
+  --bg-dialog: #ffffff;
+  --border-hairline: #dcd7e8;
+  --border-strong: #8e86a8;
+  --text-primary: #171520;
+  --text-secondary: #4b465e;
+  --text-muted: #645e7a;
+  --accent-text: #5b21b6;
+  --accent-solid: #5b21b6;
+  --accent-solid-hover: #4c1d95;
+  --accent-subtle: rgba(91, 33, 182, 0.08);
+  --status-verified: #047857;
+  --focus-ring: #5b21b6;
+}
+
+@layer base {
+  html {
+    background-color: var(--bg-canvas);
+    color: var(--text-primary);
+    font-family: var(--font-sans);
+    text-align: start;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+
+  body {
+    min-block-size: 100dvh;
+    background-color: var(--bg-canvas);
+    color: var(--text-primary);
+    margin: 0;
+  }
+
+  h1,
+  h2 {
+    text-wrap: balance;
+  }
+
+  p {
+    text-wrap: pretty;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--focus-ring);
+    outline-offset: 2px;
+  }
+
+  .skip-link {
+    position: absolute;
+    inset-block-start: -100%;
+    inset-inline-start: 1rem;
+    z-index: 50;
+    padding-block: 0.625rem;
+    padding-inline: 1rem;
+    background-color: var(--accent-solid);
+    color: #ffffff;
+    font-family: var(--font-mono);
+    font-size: 0.875rem;
+    text-decoration: none;
+    border-radius: 0.25rem;
+  }
+
+  .skip-link:focus-visible {
+    inset-block-start: 1rem;
+  }
+
+  .tabular-nums-mono {
+    font-family: var(--font-mono);
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms;
+    animation-iteration-count: 1;
+    transition-duration: 0.01ms;
+    scroll-behavior: auto;
+  }
+}

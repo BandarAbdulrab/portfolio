@@ -1,0 +1,40 @@
+{
+  "name": "bandarabdulrab-portfolio-v2",
+  "version": "2.0.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22.0.0"
+  },
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview",
+    "lint": "biome check .",
+    "lint:fix": "biome check --write .",
+    "typecheck": "astro check && tsc --noEmit",
+    "test:unit": "vitest run --exclude tests/unit/dist-contract.test.ts",
+    "test:dist": "vitest run tests/unit/dist-contract.test.ts --passWithNoTests",
+    "test:e2e": "playwright test",
+    "test": "npm run test:unit && npm run build && npm run test:dist && npm run test:e2e",
+    "check:budgets": "node -e \"console.log('[INFO] JS budget check activates in Slice 7 (T7-polish-audit)')\"",
+    "audit:lighthouse": "node -e \"console.log('[INFO] Lighthouse audit activates in Slice 7 (T7-polish-audit)')\""
+  },
+  "dependencies": {
+    "@fontsource/instrument-serif": "^5.2.5",
+    "@fontsource/jetbrains-mono": "^5.2.5",
+    "@fontsource/plus-jakarta-sans": "^5.2.5",
+    "@tailwindcss/vite": "^4.2.2",
+    "astro": "^7.5.0",
+    "tailwindcss": "^4.2.2"
+  },
+  "devDependencies": {
+    "@astrojs/check": "^0.9.6",
+    "@axe-core/playwright": "^4.10.2",
+    "@biomejs/biome": "^2.0.0",
+    "@playwright/test": "^1.52.0",
+    "@types/node": "^22.15.0",
+    "typescript": "^5.8.3",
+    "vitest": "^4.0.0"
+  }
+}

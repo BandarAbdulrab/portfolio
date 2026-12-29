@@ -1,0 +1,29 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+---
+
+<BaseLayout
+  title="404 — Route Not Found | Bandar Abdulrab"
+  description="The requested route does not exist on bandarabdulrab.dev."
+>
+  <section class="border-t border-[var(--border-hairline)] pt-8">
+    <p class="tabular-nums-mono text-xs tracking-widest uppercase text-[var(--accent-text)]">
+      404 / ROUTE NOT FOUND
+    </p>
+    <h1 class="font-display mt-4 text-4xl leading-tight sm:text-6xl text-[var(--text-primary)]">
+      Nothing at this coordinate.
+    </h1>
+    <p class="mt-4 max-w-[65ch] text-base leading-relaxed text-[var(--text-secondary)]">
+      The document or case study you requested is not published at this path. Return to the main
+      engineering dossier to inspect all shipped systems.
+    </p>
+    <div class="mt-8">
+      <a
+        href="/"
+        class="inline-flex min-h-11 items-center rounded bg-[var(--accent-solid)] px-5 py-2.5 text-sm font-medium text-white hover:bg-[var(--accent-solid-hover)]"
+      >
+        Return to Dossier
+      </a>
+    </div>
+  </section>
+</BaseLayout>
