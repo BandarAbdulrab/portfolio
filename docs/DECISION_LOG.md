@@ -302,3 +302,20 @@
 - **Invariants Created:**
   - `tests/unit/dist-contract.test.ts` mechanically proves all `32` HTTP 200 artifacts (+ `/404.html`), directed `hreflang` reciprocity across all `21` indexable pages (omitted on `/404.html`), empirical conditional Arabic font isolation (`0` `ibm-plex-sans-arabic` refs in EN/ID HTML & linked CSS; `0` Latin display/sans preloads on `/ar/**`), `21`-URL `xmlns:xhtml` sitemap, logical compiled CSS, and dist-wide zero raw email + multilingual guardrails.
 - **Links:** `src/pages/id/**`, `src/pages/ar/**`, `src/pages/sitemap.xml.ts`, `src/components/SeoHead.astro`, `src/layouts/BaseLayout.astro`, `tests/unit/dist-contract.test.ts`
+
+---
+
+### `[2026-12-30]` DL-018: Arabic WCAG 2.5.3 Theme-Toggle Naming, 200% Hero Reflow Hardening & 32-Route / 22-Audit Multilingual QA Gates
+- **Context / Trigger:** V2 Slice 5 (`T12-v2-rtl-qa-lighthouse`, `a126a5c`) locking full trilingual & Arabic RTL Playwright E2E coverage, 32-route HTTP invariants, 21-route `200%` OS font-scaling reflow, EN/ID/AR WCAG 2.2 target sizing, and 22-audit Mobile + Desktop Lighthouse (`95–100`, `CLS = 0.000`).
+- **Decision:**
+  1. Update `arCopy.nav.themeToggleLabel` in `src/domain/i18n/ar.ts` from definite `'التبديل بين المظهر الداكن والفاتح'` to `'تبديل المظهر: داكن أو فاتح'` so the visible indefinite labels (`داكن` / `فاتح`) match exact word boundaries in the accessible name, resolving serious WCAG 2.5.3 `label-content-name-mismatch` caught by `@axe-core/playwright` on `/ar` in both Dark & Light modes.
+  2. Harden `src/components/HeroDossier.astro` with `min-w-0` on both grid columns (`div.lg:col-span-8`, `aside.lg:col-span-4`), `editorial-wrap text-4xl sm:text-6xl lg:text-7xl` on `<h1>`, and `max-w-full text-center editorial-wrap` on the 3 Hero CTA links, eliminating `56px` horizontal overflow on `/ar` at `375px` + `200%` OS font scale (`32px` root) where Latin fallback `Plus Jakarta Sans` at `text-5xl` (`96px`) + Arabic PDF CTA buttons stretched the grid track to `399px`.
+  3. Split `tests/e2e/security-and-routes.spec.ts` into parallel test blocks (`32`-route `maxRedirects: 0` HTTP contract, `21`-route console/CSP/3P/cookie/`360px–1440px` matrix, `21`-route `375px` + `200%` CDP reflow, EN/ID/AR `>= 24×24px` desktop & `>= 44px` mobile target sizing, and `< 10 KiB` JS budget CLI), pair it with `tests/e2e/i18n-rtl.spec.ts` (switcher + `/404`, `letter-spacing: 0px`, conditional font loading, Arabic-normalized `⌘K`, RTL lightbox mirroring, localized filter/contact, Dark & Light axe-core), and extend `scripts/audit-lighthouse.mjs` to `11` routes (`22` Mobile + Desktop audits).
+- **Rejected Alternatives:**
+  - *Changing visible Arabic theme button labels to definite `الداكن`/`الفاتح` or removing `aria-label`:* Definite standalone button text is less idiomatic than `داكن`/`فاتح`, and removing `aria-label` loses screen-reader context on `<640px` mobile where the visible text span is hidden (`hidden sm:inline`).
+  - *Suppressing `/ar` 200% zoom overflow with `overflow-x: hidden`:* Clips heading/button text off-screen and violates WCAG 2.2 SC 1.4.10 Reflow.
+  - *Running all 21 routes sequentially inside a single Playwright test block:* Risks hitting Playwright's `30s` default timeout on slower CI runners compared to parallelizing independent contract tests.
+- **Invariants Created:**
+  - All `32` contracted routes pass `200 OK` with `maxRedirects: 0`; all `21` indexable EN/ID/AR pages pass `0` console errors/warnings (zero unused-preload warnings), `0` CSP/3P/cookie violations, and `0px` horizontal overflow across `360px–1440px` AND `375px` + `200%` OS font scaling.
+  - `npm run audit:lighthouse` passes `22/22` audits (`11/11` Desktop `100/100/100/100`, `11/11` Mobile `98–100/100/100/100`, exact `CLS = 0.000`).
+- **Links:** `tests/e2e/i18n-rtl.spec.ts`, `tests/e2e/security-and-routes.spec.ts`, `scripts/audit-lighthouse.mjs`, `src/domain/i18n/ar.ts`, `src/components/HeroDossier.astro`, `README.md`

@@ -150,14 +150,14 @@
     {
       "id": "T12-v2-rtl-qa-lighthouse",
       "title": "V2 Slice 5: RTL Browser QA, Axe-Core A11y, 200% Reflow, JS Budget & Lighthouse 95-100",
-      "status": "pending",
+      "status": "passing",
       "acceptance_criteria": [
         "Playwright verifies EN/ID/AR switching (incl. /404 fallback), dir='rtl', Arabic letter-spacing: 0px, Arabic-normalized ⌘K, localized filter/RTL lightbox/bot-safe email, 0 axe-core issues, and 0 console warnings/CSP/3P/cookie violations",
         "0px horizontal overflow across 360px-1440px and 375px at 200% OS font scaling (32px root), plus >= 24x24px desktop target floor & >= 44px mobile hit height on EN/ID/AR",
         "Total site-wide client JS < 10 KiB gzipped and Lighthouse passes 95-100 (CLS = 0.000) across 22 Mobile + Desktop audits (7 EN + /id, /ar, /id/projects/slinga-flood-ews, /ar/projects/slinga-flood-ews); README updated"
       ],
       "verify_cmd": "powershell -File scripts/agent/verify.ps1",
-      "commit_sha": null
+      "commit_sha": "a126a5c"
     }
   ]
 }
