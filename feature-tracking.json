@@ -6,14 +6,14 @@
     {
       "id": "T0-skeleton",
       "title": "Iteration 0: Walking Skeleton, Astro 7.5 + Tailwind v4 + CSP Option A Harness",
-      "status": "not_started",
+      "status": "passing",
       "acceptance_criteria": [
         "Astro 7.5 + Strict TS + Tailwind v4 (@tailwindcss/vite) builds cleanly to static dist/",
         "vercel.json declares strict CSP Option A headers and /theme-init.js prevents FOUC without inline scripts",
         "Biome, astro check, tsc --noEmit, Vitest smoke, and Playwright smoke pass via verify.ps1"
       ],
       "verify_cmd": "powershell -File scripts/agent/verify.ps1",
-      "commit_sha": ""
+      "commit_sha": "0c0545b"
     },
     {
       "id": "T1-domain-content",

@@ -18,3 +18,20 @@
   - `src/domain/*` must never import `astro:*` or DOM globals so Vitest stays pure and instant.
   - All layout CSS must use CSS Logical Properties (`inline`/`block`) for V2 Arabic RTL readiness.
 - **Links:** [ADR-0001](./adr/0001-stack-and-architecture.md)
+
+---
+
+### `[2026-12-29]` DL-002: External `@fontsource/*` CSS, `<script is:inline src="/theme-init.js">`, and Disabled Astro Telemetry
+- **Context / Trigger:** Iteration 0 (`T0-skeleton`, `0c0545b`) empirical verification of strict CSP Option A (`style-src 'self'`, `script-src 'self'`, `font-src 'self'`) on Astro 7.5.4 + Vite 8.4.6 + Biome 2.6.12.
+- **Decision:**
+  1. Load self-hosted Latin WOFF2 fonts via `@fontsource/instrument-serif`, `@fontsource/plus-jakarta-sans`, and `@fontsource/jetbrains-mono` imported in external `src/styles/fonts.css` (compiled into `/_astro/*.css` with `build.inlineStylesheets: 'never'`).
+  2. Reference the synchronous pre-paint theme script in `src/layouts/BaseLayout.astro` via `<script is:inline src="/theme-init.js"></script>` so Astro 7.5 leaves the external `public/` script unbundled and render-blocking without inline code.
+  3. Set `ASTRO_TELEMETRY_DISABLED=1` in `scripts/agent/verify.ps1`, `scripts/agent/verify.sh`, and `.github/workflows/ci.yml`, and scope `biome.json` away from Markdown docs with `.astro` template-variable overrides.
+- **Rejected Alternatives:**
+  - *Astro `<Font />` component:* Injects inline `<style>` `@font-face` blocks that violate `style-src 'self'` without `'unsafe-inline'` or build-coupled CSP hashes.
+  - *Unmarked `<script src="/theme-init.js">` in Astro 7.5:* Rejected by Astro 7.5's Vite plugin (requires `is:inline` for `public/` scripts to avoid bundling as deferred ES module).
+  - *`!important` inside `@media (prefers-reduced-motion: reduce)`:* Unnecessary under Tailwind v4 cascade layers—unlayered rules already beat `@layer utilities` with zero Biome warnings.
+- **Invariants Created:**
+  - Zero inline `<style>` tags or `style="..."` attributes in built HTML (`tests/e2e/smoke.spec.ts` asserts both `=== 0`).
+  - `ASTRO_TELEMETRY_DISABLED=1` keeps local/CI builds privacy-clean and prevents `@astrojs/telemetry` from writing `%APPDATA%\astro\Config`.
+- **Links:** `astro.config.mjs`, `src/styles/fonts.css`, `src/layouts/BaseLayout.astro`, `vercel.json`
