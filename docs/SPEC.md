@@ -1,9 +1,9 @@
-# Specification (`SPEC.md`) — `bandarabdulrab.dev` v2 Rebuild
+# Specification (`SPEC.md`) — `bandarabdulrab.dev` (V1 Shipped + V2 Trilingual Expansion)
 
-- **Status:** Approved
+- **Status:** V1 Shipped (`main @ cbc9567`) | V2 Approved (Goldfish Stress-Tested)
 - **Scale Tier:** Tier 2.5 (Maximum Craft Static Engineering Portfolio)
-- **Branch:** `v2-rebuild` (Clean greenfield rebuild; `main` untouched)
-- **Last Verified Commit:** `da52a11` (pre-rebuild baseline on `main`)
+- **Branch:** `v2-i18n` (Branched cleanly from `main @ cbc9567`; `main` untouched)
+- **Last Verified Production Commit:** `cbc9567` (`main`, live on `https://bandarabdulrab.dev`)
 
 ---
 
@@ -31,20 +31,27 @@
 4. **Access Verified Career Docs & Bot-Safe Contact:** Download `/docs/Bandar_Abdulrab_Resume.pdf` and `/docs/Bandar_Abdulrab_CV.pdf`, and contact Bandar via client-side assembled `mailto:` + one-click copy-to-clipboard toast (never exposing the raw email string in HTML).
 5. **Switch Dark / Light Theme Without Flash:** Toggle between Royal Amethyst Dark and Alabaster Light themes persisted in `localStorage` with zero FOUC (`<script src="/theme-init.js">` in `<head>`) and `prefers-color-scheme` fallback.
 
-### V2 Expected Extensions (Do NOT Build in V1; Preserve Clean Boundaries)
-- **Engineering Writing (`/writing`):** Markdown/MDX technical articles powered by Astro 7's Rust Sätteri pipeline.
-- **Trilingual Support (EN / ID / Arabic `LTR` + `RTL`):** Enforced from day 1 via CSS Logical Properties (`margin-inline`, `padding-inline`, `border-inline-start`, `text-align: start`) and a centralized typed UI dictionary (`src/domain/i18n/en.ts`) + optional `locale` field in content schemas.
-- **Sub-5-Minute System Additions:** Adding a 7th flagship project, lab, or benchmark row requires editing only declarative typed content files—zero layout rewrites.
+### V2 Scope — Trilingual `EN / ID / AR` & Arabic RTL (Active Expansion on `v2-i18n`)
+1. **Pure Static Trilingual Routing (`EN` / `ID` / `AR`):** Serve full Indonesian (`lang="id"`, `dir="ltr"`) at `/id` and `/id/projects/<slug>`, and full Modern Standard Arabic (`lang="ar"`, `dir="rtl"`) at `/ar` and `/ar/projects/<slug>`, while keeping all 10 published English canonical routes (`/`, 6 `/projects/<slug>`, 2 `/docs/*.pdf`, `/og-card.png`) at `200 OK` with **zero automatic redirects**.
+2. **Full Content & UI Localization:** Translate 100% of UI chrome, Home technical dossier (`Profile`, `Benchmarks`, `Labs`, `Background`, `Contact`), `Ctrl/Cmd+K` Command Palette (including localized commands, group badges, and language-switch entries), and all 6 Flagship Case Studies into natural technical Indonesian and Modern Standard Arabic — keeping code/stack identifiers, URLs, and numeric telemetry clean and bidi-isolated (`dir="ltr"`).
+3. **Header Language Switcher & Zero-JS Navigation:** Add an accessible semantic `EN | ID | AR` locale switcher in `Header.astro` (`aria-current="page"`, `hreflang`, linking directly to the equivalent page in each locale) plus locale-switch actions in the `⌘K` Command Palette — adding `0 B` of client JS for language switching and preserving `< 10 KiB` total gzipped JS.
+4. **Conditional Self-Hosted Arabic Typography (`IBM Plex Sans Arabic`):** Self-host `@fontsource/ibm-plex-sans-arabic` (`OFL-1.1`, `font-display: optional`, metric-adjusted fallback) mounted via `BaseLayout.astro`'s `<slot name="head" />` **exclusively in `/ar/*` page files** (never statically imported by `BaseLayout.astro`, preventing Astro 7 CSS hoisting) so `/` and `/id/*` pay `0` extra CSS/font bytes; suppress Latin display/sans `<link rel="preload">` on `/ar/*` to avoid unused-preload warnings; enforce unlayered `--tracking-*: 0` ligature protection on `:root[lang="ar"]`, append `IBM Plex Sans Arabic` to `--font-mono` for Arabic text inside `.tabular-nums-mono`, isolate technical receipts with `dir="ltr"`, and mirror directional arrows (`→`/`←`, `↗`/`↖`).
+5. **Multilingual SEO (`hreflang`) & Canonical EN Assets:** Emit self-referencing canonical, reciprocal `<link rel="alternate" hreflang="en|id|ar|x-default">` on all 21 indexable HTML pages (omitted on `noindex` `/404`, where Header switcher & `⌘K` locale commands fall back to `/`, `/id`, `/ar`), `og:locale` (`en_US` / `id_ID` / `ar_SA`) + two `og:locale:alternate` tags, JSON-LD `Person` (on Home, keeping `@type: 'Person'` + localized `jobTitle`/`description`/`url`) and `CreativeWork` (with `inLanguage: copy.locale`), and `xhtml:link` alternates in `sitemap.xml` across all 21 indexable HTML URLs. Reuse canonical EN `1200×630` PNG OG cards (`/og-card.png`, `/og/<slug>.png`) and canonical EN Resume/CV PDFs labeled `(EN)` across all 5 UI placements (`Header`, `Hero`, `BotSafeContact`, `Footer`, `CommandPalette`).
+
+### V3 Future Extensions (Explicitly Deferred — Do NOT Build in V2)
+- **Engineering Writing (`/writing`):** Deferred to V3 until 1–2 real technical articles are ready to publish (never ship an empty blog).
+- **Localized Indonesian / Arabic Resume & CV PDFs:** Deferred until authored; V2 links cleanly to canonical EN PDFs labeled `(EN)`.
+- **Localized Per-Locale OG PNGs:** Explicitly deferred; V2 reuses deterministic EN `1200×630` PNGs to avoid Satori Arabic RTL shaping defects and keep builds fast.
 
 ### Explicit Non-Goals & Strict Content Guardrails (DO NOT BUILD / DO NOT INCLUDE)
 - **No backend server, database, auth, CMS admin, server-side contact form, or payment stack.**
-- **No analytics, tracking cookies, third-party font CDNs, or external runtime scripts.**
+- **No analytics, tracking cookies, third-party font CDNs (including Google Fonts for Arabic), or external runtime scripts.**
+- **No `Accept-Language` middleware or auto-redirects on `/`** (English canonical URLs must always return `200 OK`).
 - **No Rumahweb DNS or Vercel domain configuration edits** (`bandarabdulrab.dev` apex and `www` 308 redirect remain untouched).
-- **No code reuse from `main`.**
-- **Strict Content Exclusions (verified by automated content-guardrail unit tests):**
-  - NEVER include: Academy football experience, Middle School, High School Class Leader / Broadcasting, Hour of Code, or 2020 IFERP webinars.
+- **Strict Content Exclusions (verified by automated content-guardrail unit tests across EN, ID, and AR):**
+  - NEVER include: Academy football experience, Middle School, High School Class Leader / Broadcasting, Hour of Code, or 2020 IFERP webinars (in any language).
   - NEVER list unread books (*The Plant Was Never the Problem* is excluded; include only *Code* 2nd Ed. by Charles Petzold and *Ultralearning* by Scott H. Young).
-  - NEVER overclaim publication for Slinga Flood EWS: always label the 6-page IMRaD PDF honestly as an **unpublished coursework technical manuscript**.
+  - NEVER overclaim publication for Slinga Flood EWS: always label the 6-page IMRaD PDF honestly as an **unpublished coursework technical manuscript** in EN, **manuskrip teknis mata kuliah yang belum dipublikasikan** in ID, and **مخطوطة تقنية لمقرر دراسي غير منشورة** in AR.
   - NEVER link dead/temporary live demo URLs (specifically exclude `kedaiparadise.my.id`; only `k24-klik-redesign.web.app` and `bandarabdulrab.github.io/computer-network-security-labs/practice-10-steganography-watermarking/praktikum10.html` are persistent live app demos).
   - NEVER publish private phone numbers on the public HTML site (phones remain strictly inside the downloadable Resume/CV PDFs).
 
@@ -67,7 +74,18 @@ Every route below is published across LinkedIn, GitHub README, and Resume/CV PDF
 | `/docs/Bandar_Abdulrab_CV.pdf` | 3-Page Comprehensive CV PDF | Exact binary copied from verified local source (`.local/asset-sources.md`) |
 | `/og-card.png` | Primary Social Preview Card | Deterministic `1200×630` raster PNG generated via Satori + Resvg |
 
-*(Additionally, `dist/` emits per-project `1200×630` PNGs at `/og/<slug>.png`, `/robots.txt`, and `/sitemap.xml`. All canonical routes enforce `trailingSlash: 'never'` in `astro.config.mjs` and `"cleanUrls": true, "trailingSlash": false` in `vercel.json` so every path responds `200 OK` without `308` slash redirects.)*
+*(Additionally, `dist/` emits per-project `1200×630` PNGs at `/og/<slug>.png`, `/robots.txt`, `/sitemap.xml`, and V2 localized static routes below. All canonical routes enforce `trailingSlash: 'never'` in `astro.config.mjs` and `"cleanUrls": true, "trailingSlash": false` in `vercel.json` so every path responds `200 OK` without `308` slash redirects.)*
+
+### V2 Localized Route Contract (`32` Total HTTP `200 OK` Routes; `21` Indexable HTML Pages)
+
+- **Exact Route Arithmetic:** `10` V1 preserved routes (`/` + `6` EN projects + `2` PDFs + `/og-card.png`) + `14` V2 localized HTML routes (`24` core routes) + `6` per-project `/og/<slug>.png` + `/robots.txt` + `/sitemap.xml` = **`32` verified `200 OK` routes** (`21` indexable HTML pages in `sitemap.xml`, plus `noindex` `/404`).
+
+| Route Pattern | Locale & Dir | Count | Canonical & OG Contract |
+| :--- | :--- | :--- | :--- |
+| `/id` | `lang="id"`, `dir="ltr"` | 1 | Self-canonical `https://bandarabdulrab.dev/id`, `hreflang` cluster (`en`/`id`/`ar`/`x-default`), `og:locale=id_ID`, `og:image` → `/og-card.png` |
+| `/id/projects/<slug>` | `lang="id"`, `dir="ltr"` | 6 | Self-canonical `https://bandarabdulrab.dev/id/projects/<slug>`, `hreflang` cluster, `og:locale=id_ID`, `og:image` → `/og/<slug>.png` |
+| `/ar` | `lang="ar"`, `dir="rtl"` | 1 | Self-canonical `https://bandarabdulrab.dev/ar`, `hreflang` cluster, `og:locale=ar_SA`, conditional `IBM Plex Sans Arabic`, `og:image` → `/og-card.png` |
+| `/ar/projects/<slug>` | `lang="ar"`, `dir="rtl"` | 6 | Self-canonical `https://bandarabdulrab.dev/ar/projects/<slug>`, `hreflang` cluster, `og:locale=ar_SA`, conditional `IBM Plex Sans Arabic`, `og:image` → `/og/<slug>.png` |
 
 ---
 
@@ -219,6 +237,63 @@ erDiagram
     }
 ```
 
+### V2 Trilingual Overlay Entity Model (`Canonical Core + Strict Locale Overlays`)
+
+Canonical English collections under `src/content/*.json` and `src/content/projects/*.json` remain the **single source of truth** for structural and security invariants (`slug`, `order`, `category` enum key, `brandName`, `legalName`, `contactCipher`, `https://` URLs, `width`/`height` pixel dimensions, `ogImagePath`, and technology stack names). `brandName` (`Bandar Abdulrab`) and `legalName` stay canonical Latin (wrapped in `dir="ltr"` where embedded in Arabic UI) for consistent recruiter identity across Resume/CV PDFs and LinkedIn. Localized prose for `id` and `ar` lives in strict Zod 4 overlay files under `src/content/i18n/<locale>/` (always consolidating dossier collections inside `dossier.json` — never creating `*credentials*.json` which `.gitignore` blocks) and is merged at build time via static ES JSON imports in `src/lib/localized-content.ts` + pure `src/domain/i18n/localize.ts`:
+
+- **Strict Structural Parity Invariant (enforced by `localize.ts` under `exactOptionalPropertyTypes: true`):**
+  1. Exact key bijection for all maps (`labs`, `benchmarks`, `credentials`, `education`, `languages`, `reading`, `milestones`, `stack`) and all `6` project slugs.
+  2. Exact array-length parity for `architecturePoints`, `honestyNotes` (including `0 === 0` on K24Klik & Godot), `metrics`, `visuals`, and `links`.
+  3. Exact presence/absence parity for optional translatable fields (`thumbnailAlt`, `detail`, `details`, `context`): required when present on canonical EN, forbidden when absent on canonical EN.
+  4. Merged `Profile`, `FlagshipProject`, and `SupportingLab` records stamp `locale: 'id' | 'ar'` using `exactOptionalPropertyTypes`-safe conditional property assignment.
+
+```mermaid
+erDiagram
+    CANONICAL_DOSSIER ||--|{ DOSSIER_OVERLAY : "localized_by (id, ar)"
+    FLAGSHIP_PROJECT ||--|{ PROJECT_OVERLAY : "localized_by (id, ar)"
+    UI_DICTIONARY ||--o{ ALTERNATE_ROUTE : "renders_chrome_for"
+
+    DOSSIER_OVERLAY {
+        string locale PK "id | ar"
+        object profile "positioning, tagline, locations, career goals, portraitAlt"
+        map labs "id -> title, summary, thumbnailAlt?"
+        map benchmarks "id -> systemName, domain, target, verifiedResult"
+        map credentials "id -> title, scoreOrGrade, issuer, date, detail?"
+        map education "id -> institution, location, period, credential, highlight, details?"
+        map languages "id -> name, proficiency, detail"
+        map reading "id -> title, authorOrRole"
+        map milestones "id -> period, location, title, summary"
+        map stack "id -> category"
+    }
+
+    PROJECT_OVERLAY {
+        string slug PK "FK -> FLAGSHIP_PROJECT.slug"
+        string locale PK "id | ar"
+        string title
+        string shortTitle
+        string tagline
+        string yearRange
+        string role
+        string problem
+        string[] architecturePoints "exact index parity"
+        string[] honestyNotes "exact index parity (incl. 0===0)"
+        array metrics "label, value, context? (exact index + optional parity)"
+        array visuals "alt, caption (exact index parity)"
+        array links "label (exact index parity)"
+    }
+
+    UI_DICTIONARY {
+        string locale PK "en | id | ar"
+        string dir "ltr | rtl"
+        object nav_and_switcher
+        object categories_map "ProjectCategory -> localized label"
+        object sections_and_ledgers
+        object case_study_and_lightbox
+        object command_palette_and_contact
+        object arrows_and_seo
+    }
+```
+
 ### Data Exposure & Trust Boundaries (Static Portfolio Equivalent of RBAC/RLS)
 | Data Class | Static HTML Exposure | Client JS Access | Build-Time Only | Security Invariant |
 | :--- | :--- | :--- | :--- | :--- |
@@ -244,13 +319,14 @@ erDiagram
 
 ## 6. Acceptance Criteria (Given / When / Then)
 
-- [ ] **AC-1 (Route Preservation):** Given a production build in `dist/`, when inspecting all 10 contracted URLs (`/`, 6 `/projects/<slug>`, 2 `/docs/*.pdf`, `/og-card.png`), then every path exists, resolves `200 OK`, and matches expected MIME/byte invariants.
-- [ ] **AC-2 (Content Fidelity & Guardrails):** Given the validated content collections, when unit tests run, then all 6 flagship systems, 5 supporting labs, 5 benchmark rows, education/credentials, and 3 trajectory milestones are present, zero banned items/dead URLs appear anywhere in `dist/`, and Slinga's manuscript is explicitly labeled as an unpublished coursework technical manuscript.
-- [ ] **AC-3 (Bot-Safe Contact):** Given any rendered HTML/JSON/JS file in `dist/`, when scanned for the raw email address regex (case-insensitive), then zero raw matches exist (numeric XOR/offset encoding prevents Vite/Rolldown constant-folding); when a user clicks "Copy Email" or "Compose Email" in Playwright, then click-time assembly produces the valid email/mailto payload and triggers an accessible `aria-live="polite"` copy toast without spawning an OS mail client.
-- [ ] **AC-4 (Zero-FOUC Theme & Contrast):** Given a user with `localStorage.theme = 'light'`, `'dark'`, or OS `prefers-color-scheme`, when any page loads, then a synchronous `<script src="/theme-init.js">` (no `async`/`defer`/`module`) sets `<html data-theme="dark|light">` before first paint (`localStorage.theme` → `prefers-color-scheme: light` → `'dark'` default), and both Dark and Light modes pass WCAG AA (`@axe-core/playwright` = 0 critical/serious issues).
-- [ ] **AC-5 (Systems Category Filter):** Given the Home page Systems Index with canonical categories (`All`, `Full-Stack Web & Security`, `Native Android (Kotlin)`, `Cloud & DevOps`, `IoT, Edge & Machine Learning`, `Flutter, Firebase & UI/UX`, `Game Engineering (Godot 4)`), when the user selects a category, then only matching flagship systems remain visible, the live count text updates, and Playwright's `PerformanceObserver` records `layout-shift` sum `=== 0`.
-- [ ] **AC-6 (Accessible Lightbox Zoom):** Given a flagship case study visual or bespoke architecture diagram, when clicked or activated via keyboard, then a native `<dialog>` lightbox opens with high-res preview, caption, `Esc` close, and focus restoration to the triggering button.
-- [ ] **AC-7 (Keyboard Command Palette `Ctrl/Cmd + K`):** Given any page on the site, when the user presses `Ctrl+K` / `Cmd+K` or clicks the header `Search` button, then a native `<dialog>` Command Palette opens, filters actions/projects in real time, supports `↑`/`↓`/`Enter`/`Esc`, shows a helpful empty state for unmatched queries, and executes navigation, email copy, or theme toggle cleanly.
-- [ ] **AC-8 (Deterministic Raster 1200×630 OG PNGs):** Given `npm run build`, when Satori + Resvg run, then `dist/og-card.png` and `dist/og/<slug>.png` (all 6 slugs) are valid `1200×630` PNGs referenced by absolute canonical `https://bandarabdulrab.dev/...` `og:image` tags on their corresponding pages.
-- [ ] **AC-9 (Strict CSP Option A & Zero Third-Party Requests):** Given a page served with the headers declared in `vercel.json`, when loaded in Playwright across all routes, then `0` console errors, `0` CSP violations, `0` external third-party HTTP requests, and `0` cookies are recorded.
-- [ ] **AC-10 (Responsive & Performance Craft):** Given viewports at `360px`, `768px`, `1280px`, and `1440px`, when rendered in Playwright and audited by Lighthouse, then `document.documentElement.scrollWidth <= window.innerWidth` (`0px` overflow), total client JS `< 10 KiB` gzipped, and Lighthouse scores `95–100` across all 4 categories.
+- [x] **AC-1 (Route Preservation):** Given a production build in `dist/`, when inspecting all 10 contracted URLs (`/`, 6 `/projects/<slug>`, 2 `/docs/*.pdf`, `/og-card.png`), then every path exists, resolves `200 OK`, and matches expected MIME/byte invariants.
+- [x] **AC-2..AC-10 (V1 Shipped Baseline):** All V1 acceptance criteria verified green on `main @ cbc9567`.
+
+### V2 Acceptance Criteria (Trilingual `EN / ID / AR` & Arabic RTL)
+
+- [ ] **AC-11 (32-Route HTTP `200 OK` Contract & Zero Redirects on `/`):** Given a production build in `dist/`, when inspecting all `10` V1 preserved routes + `14` V2 localized HTML routes (`/id`, `/ar`, `6` `/id/projects/<slug>`, `6` `/ar/projects/<slug>`) + `6` `/og/<slug>.png` + `/robots.txt` + `/sitemap.xml` (`32` routes total), then every route resolves `200 OK` with zero redirects, exact `<html lang="en|id|ar" dir="ltr|rtl">`, and `0` regressions to V1 URLs.
+- [ ] **AC-12 (100% Overlay Parity, Non-Verbatim Narrative Checks & Multilingual Guardrails):** Given `src/content/i18n/id/**` and `src/content/i18n/ar/**`, when Vitest runs, then every canonical slug/id, every `architecturePoints`/`honestyNotes`/`metrics`/`visuals`/`links` index, and every optional translatable field (`thumbnailAlt`, `detail`, `details`, `context`) passes strict Zod 4 parity; narrative fields (`profile.positioning`, `profile.tagline`, `project.problem`, `project.tagline`, `project.architecturePoints`, `lab.summary`, `milestone.summary`) differ from canonical EN (and `ar` contains Arabic Unicode `[\u0600-\u06FF]`); all 5 Resume/CV PDF UI placements include `(EN)` in `id`/`ar`; zero banned topics/dead URLs/raw emails exist in EN/ID/AR or `dist/`; and Slinga Flood EWS explicitly states its unpublished coursework manuscript status (with zero false publication claims) in all 3 locales.
+- [ ] **AC-13 (Conditional Arabic Typography, Ligature Integrity & Zero Unused Preloads):** Given built HTML in `dist/`, then `/` and `/id` (and their case studies) contain **zero** references to `ibm-plex-sans-arabic` CSS/WOFF2, while `/ar` and `/ar/projects/<slug>` mount `<ArabicFontsHead slot="head" />`, omit Latin `Instrument Serif`/`Plus Jakarta Sans` preloads (`0` Chromium unused-preload console warnings), load external `arabic-fonts` CSS + `IBM Plex Sans Arabic` WOFF2 preloads (`font-display: optional`, zero third-party network requests), render Arabic headings/eyebrows/prose with computed `letter-spacing: 0px` (preserving cursive ligatures) and `IBM Plex Sans Arabic` fallback inside `.tabular-nums-mono`, and isolate technical receipts (`C / C++`, `3.78/4`, `01 / 03`, `⌘K`, metrics, year ranges) with `dir="ltr"`.
+- [ ] **AC-14 (Zero-JS Switcher, Arabic-Normalized `⌘K` Search & Localized Interactivity):** Given any page in EN, ID, or AR (including `/404` falling back to `/`, `/id`, `/ar`), when clicking the header `EN | ID | AR` switcher or executing one of the 2 locale-switch commands in `Ctrl/Cmd+K` (`20` commands total across the 5 canonical groups), then navigation lands on the exact corresponding page in the target locale; `command-search.ts` normalizes Arabic diacritics/hamza/ta-marbuta/alef-maqsura and matches localized group labels; category filtering (`CLS === 0`), RTL lightbox zoom (with mirrored ArrowLeft/ArrowRight), theme toggle (localized toast), and bot-safe email copy toast all function cleanly in ID and AR while keeping total site-wide client JS `< 10 KiB` gzipped.
+- [ ] **AC-15 (Reciprocal `hreflang` SEO & 21-URL Multilingual Sitemap):** Given all `21` indexable HTML pages and `dist/sitemap.xml`, then every page emits a self-referencing canonical `<link>`, all 4 reciprocal `<link rel="alternate" hreflang="en|id|ar|x-default">` tags (omitted on `noindex` `/404`), `og:locale` (`en_US`/`id_ID`/`ar_SA`) + two `og:locale:alternate` tags, canonical EN `og:image`, and clean JSON-LD (`Person` on Home + `CreativeWork` with `inLanguage` on Case Studies, zero raw email/phone); `sitemap.xml` lists all 21 HTML URLs with `xmlns:xhtml` alternates.
+- [ ] **AC-16 (RTL Accessibility, 200% Reflow & Lighthouse 95–100):** Given `/id`, `/ar`, and localized case studies in both Dark and Light modes across `360px`, `768px`, `1280px`, `1440px`, and `375px` at `200%` OS font scaling (`32px` root), then Playwright records `0` `@axe-core/playwright` critical/serious issues, `0` console errors/warnings/CSP/3P/cookie violations, `0px` horizontal overflow, `>= 24×24px` desktop target floor & `>= 44px` mobile hit height across visible interactive controls, and `npm run audit:lighthouse` passes `95–100` across all 4 categories with exact `CLS = 0.000` on all 7 EN routes + `/id`, `/ar`, `/id/projects/slinga-flood-ews`, and `/ar/projects/slinga-flood-ews` (`22` Mobile + Desktop audits).

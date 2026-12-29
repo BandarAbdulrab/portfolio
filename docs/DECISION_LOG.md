@@ -213,3 +213,25 @@
   - All 15 content JSON files under `src/content/**` (including `src/content/credentials.json`) are tracked in Git and validated identically in CI and Vercel Preview builds.
   - Trivy remains enforced at `exit-code: '1'` across `vuln,secret,license` (`CRITICAL,HIGH`).
 - **Links:** `.gitignore`, `src/content/credentials.json`, `trivy.yaml`
+
+---
+
+### `[2026-12-30]` DL-013: V2 Trilingual `EN / ID / AR` & Arabic RTL Expansion Architecture (Deferring `/writing` to V3)
+- **Context / Trigger:** V2 `plan-and-grill` discovery interview following V1 production launch (`main @ cbc9567`) to serve Indonesian internship leads (`id`) and Jeddah/Saudi full-time recruiters (`ar`, `dir="rtl"`).
+- **Decision:**
+  1. Scope V2 strictly to **full trilingual localization (`EN / ID / AR`)** across UI chrome, Home dossier, `Ctrl/Cmd+K` Command Palette, and all 6 Flagship Case Studies; defer `/writing` to V3 until 1–2 real technical articles are ready.
+  2. Serve pure static prefixed routes (`/id`, `/ar`, `/id/projects/<slug>`, `/ar/projects/<slug>`) with **zero automatic redirects on `/`** so all 10 published English canonical routes remain `200 OK`, backed by reciprocal `hreflang` (`en`/`id`/`ar`/`x-default`) and `sitemap.xml` `xhtml:link` alternates.
+  3. Keep the 15 canonical V1 JSON files intact as the single source of truth for structural/security invariants (`slug`, `order`, `category` enum key, `contactCipher`, `https://` URLs, `width`/`height` dimensions, `ogImagePath`, stack names) and author strict Zod 4 text-only overlays under `src/content/i18n/{id,ar}/` merged by pure `src/domain/i18n/localize.ts`.
+  4. Self-host `@fontsource/ibm-plex-sans-arabic` (`OFL-1.1`, `font-display: optional`) mounted via `BaseLayout.astro`'s `<slot name="head" />` **strictly inside `src/pages/ar/**`** (never statically imported by `BaseLayout.astro`, preventing Astro 7 / Vite 8 CSS hoisting; suppress Latin `Instrument Serif`/`Plus Jakarta Sans` preloads on `/ar/*` to prevent Chromium unused-preload warnings). Use unlayered `src/styles/arabic-fonts.css` to zero Tailwind `--tracking-*` variables (protecting Arabic cursive ligatures), append `"IBM Plex Sans Arabic"` to `--font-mono` (so Arabic text in `.tabular-nums-mono` stays crisp), keep `"Plus Jakarta Sans"` in the Latin fallback chain for proper nouns, and wrap technical receipts (`C / C++`, `3.78/4`, `01 / 03`, `⌘K`, metrics) in `dir="ltr"`.
+  5. Reuse canonical EN `1200×630` PNG OG cards (`/og-card.png`, `/og/<slug>.png`) and canonical EN Resume/CV PDFs (labeled `(EN)` across all 5 UI placements in `ID`/`AR`), implement header `EN | ID | AR` switching as pure `<a href hreflang>` links (`0 B` extra JS, with `/404` falling back to `/`, `/id`, `/ar`), normalize Arabic diacritics/hamza/ta-marbuta/alef-maqsura in `command-search.ts`, and use label-first count formatting in Arabic (`المعروض: 6`, `الأوامر: 20`).
+- **Rejected Alternatives:**
+  - *Launching `/writing` alongside i18n with empty/placeholder posts:* Dilutes craft and expands V2 scope before real articles exist.
+  - *Full 3× duplicated content trees (`en/`, `id/`, `ar/`) or inline `{ en, id, ar }` fields inside V1 JSONs:* Duplicates structural invariants (URLs, pixel dimensions, cipher payloads) or mutates all 15 V1 files unnecessarily.
+  - *`Accept-Language` middleware redirects on `/`:* Violates the 10-route `200 OK` canonical URL preservation invariant and introduces Vercel runtime/edge routing coupling.
+  - *Loading Google Fonts CDN or loading `IBM Plex Sans Arabic` globally on all routes:* Violates strict CSP Option A (`font-src 'self'`, zero 3P requests) or adds unnecessary CSS/font bytes to EN/ID pages.
+  - *Generating Arabic Satori OG PNGs in V2:* Risks Satori RTL shaping/ligature defects and bloats Git with Arabic `.woff` v1 buffers.
+- **Invariants Created:**
+  - All 10 V1 English routes stay `200 OK` alongside 14 new localized routes (`24` static routes total).
+  - EN/ID built HTML MUST contain `0` references to `ibm-plex-sans-arabic`; AR built HTML MUST render Arabic headings/eyebrows at `letter-spacing: 0px`.
+  - Slinga Flood EWS unpublished coursework manuscript honesty and banned-topic guardrails are mechanically enforced in EN, ID, and AR.
+- **Links:** [ADR-0002](./adr/0002-v2-trilingual-i18n-rtl.md), `docs/SPEC.md`, `docs/ARCHITECTURE.md`, `docs/PLAN.md`, `docs/design.md`
