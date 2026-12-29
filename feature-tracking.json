@@ -102,14 +102,14 @@
     {
       "id": "T8-v2-i18n-core",
       "title": "V2 Slice 1: Pure Hexagonal i18n Domain Core, Locale Routes & Multilingual Guardrails",
-      "status": "pending",
+      "status": "passing",
       "acceptance_criteria": [
         "Typed UiCopy dictionaries exist for en, id, and ar (en.ts re-exports UiCopy) covering all UI chrome, category labels, dir-aware arrows, Command Palette strings, and SEO metadata",
         "Pure locale route helpers (/404 fallback to /, /id, /ar) and exactOptionalPropertyTypes-safe Zod 4 overlay schemas enforce key bijection, array-length parity, and optional-field parity",
         "Arabic search normalization (diacritics/hamza/ta-marbuta/alef-maqsura), 20-command index (+ command-palette.spec.ts), multilingual guardrails, and ci.yml v2-i18n trigger pass"
       ],
       "verify_cmd": "powershell -File scripts/agent/verify.ps1",
-      "commit_sha": null
+      "commit_sha": "6448dfc"
     },
     {
       "id": "T9-v2-localized-content",

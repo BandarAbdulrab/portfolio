@@ -235,3 +235,22 @@
   - EN/ID built HTML MUST contain `0` references to `ibm-plex-sans-arabic`; AR built HTML MUST render Arabic headings/eyebrows at `letter-spacing: 0px`.
   - Slinga Flood EWS unpublished coursework manuscript honesty and banned-topic guardrails are mechanically enforced in EN, ID, and AR.
 - **Links:** [ADR-0002](./adr/0002-v2-trilingual-i18n-rtl.md), `docs/SPEC.md`, `docs/ARCHITECTURE.md`, `docs/PLAN.md`, `docs/design.md`
+
+---
+
+### `[2026-12-30]` DL-014: Acyclic `SUPPORTED_LOCALES` in `route-contract.ts`, Strict Optional-Field Parity in `localize.ts`, Lightweight Arabic Search Folding & `.gitattributes` LF Enforcement
+- **Context / Trigger:** V2 Slice 1 (`T8-v2-i18n-core`, `6448dfc`) implementing the pure Hexagonal i18n domain core under `exactOptionalPropertyTypes: true`, `< 10 KiB` client JS budget, and Windows Biome LF checks.
+- **Decision:**
+  1. Define `SUPPORTED_LOCALES` (`['en', 'id', 'ar']`) and `NON_DEFAULT_LOCALES` (`['id', 'ar']`) in `src/domain/route-contract.ts` (consumed by `src/domain/schemas.ts`), keeping the domain import graph strictly acyclic while preserving the exact 10 `PRESERVED_ROUTES`.
+  2. Enforce exact key bijection, exact array-length parity (including `honestyNotes: 0 === 0`), and exact optional-field presence/absence parity (`thumbnailAlt`, `detail`, `details`, `context`) in `src/domain/i18n/localize.ts` via conditional property spreads compatible with `exactOptionalPropertyTypes: true`.
+  3. Normalize Arabic queries in `src/domain/command-search.ts` via 4 lightweight Unicode regex passes (stripping diacritics `[\u064B-\u065F\u0670]` + tatweel `\u0640`, folding `[أإآ]->ا`, `ة->ه`, `ى->ي`), adding only `~149 B` gzipped (`5.77 KiB` total client JS).
+  4. Add `.gitattributes` (`* text=auto eol=lf` + explicit `binary` rules for PDF/WebP/PNG/WOFF assets) so Windows checkouts stay permanently LF-clean for Biome without CRLF drift.
+- **Rejected Alternatives:**
+  - *Defining `Locale` only in `schemas.ts` and importing `schemas.ts` inside `route-contract.ts`:* Creates a circular dependency between `route-contract.ts` and `schemas.ts`.
+  - *Allowing missing optional fields in overlays to silently fall back to English prose:* Risks shipping untranslated English captions/context strings on `/id` and `/ar` pages without build failures.
+  - *Adding an external Arabic stemmer/NLP package to `command-search.ts`:* Would add `15–40 KiB` to the client bundle, breaching our `< 10 KiB` total gzipped client JS budget.
+- **Invariants Created:**
+  - `en.ts` re-exports `UiCopy` and `SectionHeadingCopy` from `./types.js`; all 5 Resume/CV PDF UI placements (`nav.resume`, `hero.secondaryCta`, `hero.cvCta`) include `(EN)` in `id` and `ar`.
+  - `buildCommandIndex` emits `20` Zod-valid commands across the `5` canonical `CommandGroup` keys (with `2` locale-switch `navigate` commands in `'Actions'` falling back to `/`, `/id`, `/ar` on `/404`).
+  - `validateSlingaManuscriptHonesty(project, locale)` and `scanTextForGuardrailViolations` enforce content honesty and banned-topic exclusions across EN, ID, and AR.
+- **Links:** `.gitattributes`, `src/domain/route-contract.ts`, `src/domain/i18n/*`, `src/domain/command-search.ts`, `src/domain/command-index.ts`, `src/domain/content-guardrails.ts`, `tests/unit/i18n-domain.test.ts`
