@@ -17,6 +17,10 @@ export const DEFAULT_ROUTES = [
   '/projects/slinga-flood-ews',
   '/projects/k24klik-flutter-redesign',
   '/projects/godot-gamedev-exhibition',
+  '/id',
+  '/ar',
+  '/id/projects/slinga-flood-ews',
+  '/ar/projects/slinga-flood-ews',
 ];
 
 export const DEFAULT_THRESHOLDS = {

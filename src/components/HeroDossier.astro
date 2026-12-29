@@ -13,7 +13,7 @@ const { profile, flagshipCount, copy } = Astro.props;
 
 <section aria-labelledby="hero-heading" class="pt-4 pb-16 sm:pt-8 sm:pb-20">
   <div class="grid gap-10 lg:grid-cols-12 lg:items-start lg:gap-12">
-    <div class="space-y-6 lg:col-span-8">
+    <div class="min-w-0 space-y-6 lg:col-span-8">
       <div class="flex flex-wrap items-center gap-x-3 gap-y-2">
         <p class="tabular-nums-mono text-xs font-medium tracking-widest uppercase text-[var(--accent-text)]">
           {copy.hero.eyebrow} · {copy.hero.corridor}
@@ -23,7 +23,7 @@ const { profile, flagshipCount, copy } = Astro.props;
       <div class="space-y-4">
         <h1
           id="hero-heading"
-          class="font-display text-5xl leading-[1.05] tracking-tight text-[var(--text-primary)] sm:text-6xl lg:text-7xl"
+          class="editorial-wrap font-display text-4xl leading-[1.05] tracking-tight text-[var(--text-primary)] sm:text-6xl lg:text-7xl"
         >
           <span dir="ltr">{profile.brandName}</span>
         </h1>
@@ -38,7 +38,7 @@ const { profile, flagshipCount, copy } = Astro.props;
       <div class="flex flex-wrap items-center gap-3 pt-1">
         <a
           href={`#${copy.sections.systems.id}`}
-          class="inline-flex min-h-11 items-center justify-center rounded bg-[var(--accent-solid)] px-5 py-2.5 text-sm font-medium text-white no-underline transition-colors duration-150 hover:bg-[var(--accent-solid-hover)]"
+          class="inline-flex min-h-11 max-w-full items-center justify-center rounded bg-[var(--accent-solid)] px-5 py-2.5 text-center text-sm font-medium text-white no-underline transition-colors duration-150 hover:bg-[var(--accent-solid-hover)] editorial-wrap"
         >
           {copy.hero.primaryCta}
         </a>
@@ -46,7 +46,7 @@ const { profile, flagshipCount, copy } = Astro.props;
           href={profile.resumePdfPath}
           target="_blank"
           rel="noopener noreferrer"
-          class="inline-flex min-h-11 items-center justify-center rounded border border-[var(--border-strong)] bg-[var(--bg-surface)] px-4 py-2.5 text-sm font-medium text-[var(--text-primary)] no-underline transition-colors duration-150 hover:bg-[var(--bg-raised)]"
+          class="inline-flex min-h-11 max-w-full items-center justify-center rounded border border-[var(--border-strong)] bg-[var(--bg-surface)] px-4 py-2.5 text-center text-sm font-medium text-[var(--text-primary)] no-underline transition-colors duration-150 hover:bg-[var(--bg-raised)] editorial-wrap"
         >
           {copy.hero.secondaryCta}
         </a>
@@ -54,7 +54,7 @@ const { profile, flagshipCount, copy } = Astro.props;
           href={profile.cvPdfPath}
           target="_blank"
           rel="noopener noreferrer"
-          class="inline-flex min-h-11 items-center justify-center rounded border border-[var(--border-strong)] bg-[var(--bg-surface)] px-4 py-2.5 text-sm font-medium text-[var(--text-primary)] no-underline transition-colors duration-150 hover:bg-[var(--bg-raised)]"
+          class="inline-flex min-h-11 max-w-full items-center justify-center rounded border border-[var(--border-strong)] bg-[var(--bg-surface)] px-4 py-2.5 text-center text-sm font-medium text-[var(--text-primary)] no-underline transition-colors duration-150 hover:bg-[var(--bg-raised)] editorial-wrap"
         >
           {copy.hero.cvCta}
         </a>
@@ -84,7 +84,7 @@ const { profile, flagshipCount, copy } = Astro.props;
       </div>
     </div>
 
-    <aside class="lg:col-span-4">
+    <aside class="min-w-0 lg:col-span-4">
       <div class="overflow-hidden rounded border border-[var(--border-hairline)] bg-[var(--bg-surface)]">
         <div class="border-b border-[var(--border-hairline)] bg-[var(--bg-raised)] p-3">
           <img

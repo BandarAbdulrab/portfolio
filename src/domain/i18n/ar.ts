@@ -54,7 +54,7 @@ export const arCopy: UiCopy = {
     resume: 'السيرة المختصرة PDF (EN)',
     searchTrigger: 'بحث',
     searchShortcut: '⌘K',
-    themeToggleLabel: 'التبديل بين المظهر الداكن والفاتح',
+    themeToggleLabel: 'تبديل المظهر: داكن أو فاتح',
     themeDarkLabel: 'داكن',
     themeLightLabel: 'فاتح',
   },
