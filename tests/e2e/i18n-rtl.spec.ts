@@ -160,15 +160,62 @@ test.describe('V2 Slice 5: Trilingual EN / ID / AR, Arabic RTL & Localized Inter
         `${arRoute} must not preload Latin display/sans fonts`,
       ).toBe(false);
 
-      // Verify IBM Plex Sans Arabic actually loaded via document.fonts
-      const loadedArabicFonts = await page.evaluate(() =>
-        Array.from(document.fonts)
-          .filter((f) => f.family.includes('IBM Plex Sans Arabic') && f.status === 'loaded')
-          .map((f) => `${f.family}:${f.weight}`),
-      );
-      expect(loadedArabicFonts.length, `IBM Plex Sans Arabic loaded on ${arRoute}`).toBeGreaterThan(
-        0,
-      );
+      // Verify IBM Plex Sans Arabic actually loaded and its fallback face is strictly Arabic unicode-range scoped
+      const fontAudit = await page.evaluate(() => {
+        const faces = Array.from(document.fonts);
+        return {
+          loadedArabic: faces
+            .filter(
+              (f) =>
+                f.family.includes('IBM Plex Sans Arabic') &&
+                !f.family.includes('Fallback') &&
+                f.status === 'loaded',
+            )
+            .map((f) => `${f.family}:${f.weight}`),
+          fallbackUnicodeRanges: faces
+            .filter((f) => f.family.includes('IBM Plex Sans Arabic Fallback'))
+            .map((f) => f.unicodeRange),
+        };
+      });
+      expect(
+        fontAudit.loadedArabic.length,
+        `IBM Plex Sans Arabic loaded on ${arRoute}`,
+      ).toBeGreaterThan(0);
+      expect(
+        fontAudit.fallbackUnicodeRanges.length,
+        `IBM Plex Sans Arabic Fallback declared on ${arRoute}`,
+      ).toBeGreaterThan(0);
+      for (const range of fontAudit.fallbackUnicodeRanges) {
+        expect(
+          range,
+          `Fallback unicode-range must not be unscoped U+0-10FFFF on ${arRoute}`,
+        ).not.toMatch(/U\+0-10FFFF/i);
+        expect(range, `Fallback unicode-range must scope to Arabic range on ${arRoute}`).toMatch(
+          /U\+0?600-0?6FF/i,
+        );
+      }
+
+      // Verify via CDP that Latin proper nouns in headings use Plus Jakarta Sans (not shadowed by Segoe UI / Arial)
+      const cdp = await page.context().newCDPSession(page);
+      await cdp.send('DOM.enable');
+      await cdp.send('CSS.enable');
+      const docNode = await cdp.send('DOM.getDocument', { depth: -1 });
+      const latinHeadingSelector = arRoute === '/ar' ? '#hero-heading span' : '#case-study-title';
+      const queryRes = await cdp.send('DOM.querySelector', {
+        nodeId: docNode.root.nodeId,
+        selector: latinHeadingSelector,
+      });
+      expect(queryRes.nodeId, `Missing ${latinHeadingSelector} on ${arRoute}`).toBeGreaterThan(0);
+      const platformFonts = await cdp.send('CSS.getPlatformFontsForNode', {
+        nodeId: queryRes.nodeId,
+      });
+      await cdp.detach();
+      expect(
+        platformFonts.fonts.some(
+          (f) => f.familyName.includes('Plus Jakarta Sans') && f.isCustomFont,
+        ),
+        `Expected Plus Jakarta Sans custom font for Latin glyphs in ${latinHeadingSelector} on ${arRoute}, got: ${JSON.stringify(platformFonts.fonts)}`,
+      ).toBe(true);
 
       // Verify dir="rtl", computed direction, font-family, and computed letter-spacing === 0px on Arabic headings & eyebrows
       const typographyAudit = await page.evaluate(() => {
@@ -243,6 +290,62 @@ test.describe('V2 Slice 5: Trilingual EN / ID / AR, Arabic RTL & Localized Inter
         requestedUrls.some((u) => u.includes('ibm-plex-sans-arabic')),
         `${arRoute} must request IBM Plex Sans Arabic`,
       ).toBe(true);
+
+      // Verify UAX #9 visual left-to-right ordering of critical Arabic math/telemetry receipts (zero bidi inversion)
+      const visualOrderOf = async (selector: string): Promise<string> =>
+        page.evaluate((sel) => {
+          const el = document.querySelector<HTMLElement>(sel);
+          const textNode = el?.firstChild;
+          if (!el || !textNode || textNode.nodeType !== Node.TEXT_NODE) {
+            return '';
+          }
+          const text = textNode.textContent ?? '';
+          const range = document.createRange();
+          const chars: Array<{ ch: string; x: number }> = [];
+          for (let i = 0; i < text.length; i += 1) {
+            const ch = text[i] ?? '';
+            if (ch === '\u2066' || ch === '\u2069') continue;
+            range.setStart(textNode, i);
+            range.setEnd(textNode, i + 1);
+            const rect = range.getBoundingClientRect();
+            if (rect.width > 0 || ch === ' ') {
+              chars.push({ ch, x: rect.left });
+            }
+          }
+          return chars
+            .sort((a, b) => a.x - b.x)
+            .map((c) => c.ch)
+            .join('');
+        }, selector);
+
+      if (arRoute === '/ar') {
+        const kedaiTargetVisual = await visualOrderOf(
+          '#benchmarks tr:nth-child(1) td:nth-child(3) span:last-child',
+        );
+        expect(kedaiTargetVisual, 'Kedai target >= 90 must render visually as ≥ 90').toContain(
+          '≥ 90',
+        );
+        const slingaBenchVisual = await visualOrderOf(
+          '#benchmarks tr:nth-child(4) td:nth-child(4) span:last-child',
+        );
+        expect(slingaBenchVisual, 'Slinga benchmark -39.2% must not invert sign').toContain(
+          '-39.2%',
+        );
+      } else {
+        const maeVisual = await visualOrderOf(
+          '[data-case-metric]:nth-child(1) dd p:first-child span',
+        );
+        expect(
+          maeVisual,
+          'Slinga MAE must render visually as 1.38 ± 0.60, not 0.60 ± 1.38',
+        ).toContain('1.38 ± 0.60');
+        const bomVisual = await visualOrderOf(
+          '[data-case-metric]:nth-child(4) dd p:first-child span',
+        );
+        expect(bomVisual, 'Slinga BOM must render visually as ~530–570, not 570–530~').toContain(
+          '~530–570',
+        );
+      }
     }
   });
 

@@ -291,6 +291,19 @@ describe('V2 Slice 3 (T10): Conditional Arabic Typography, No-Hoisting Slot & Lo
     expect(cleaned).not.toMatch(/font-display\s*:\s*swap/i);
     expect(cleaned).not.toContain('@layer');
 
+    // Fallback face MUST carry Arabic unicode-range so local("Segoe UI")/local("Arial") never shadows Plus Jakarta Sans for Latin proper nouns
+    const fallbackBlockMatch = cleaned.match(
+      /@font-face\s*\{[^}]*font-family:\s*["']IBM Plex Sans Arabic Fallback["'][^}]*\}/,
+    );
+    expect(
+      fallbackBlockMatch?.[0],
+      'Missing IBM Plex Sans Arabic Fallback @font-face',
+    ).toBeTruthy();
+    expect(
+      fallbackBlockMatch?.[0] ?? '',
+      'IBM Plex Sans Arabic Fallback must declare Arabic unicode-range to avoid shadowing Plus Jakarta Sans',
+    ).toMatch(/unicode-range\s*:[^;]*U\+0?600-0?6FF/i);
+
     // Must define weights 400, 500, 600, 700 using self-hosted @fontsource WOFF2
     for (const weight of ['400', '500', '600', '700']) {
       expect(cleaned).toContain(
@@ -367,6 +380,7 @@ describe('V2 Slice 3 (T10): Conditional Arabic Typography, No-Hoisting Slot & Lo
       (f) => f.endsWith('.astro'),
     );
     const hardcodedHits: string[] = [];
+    const duplicatedLtrHelperHits: string[] = [];
     for (const filePath of componentFiles) {
       const rel = path.relative(ROOT, filePath);
       const source = await readFile(filePath, 'utf8');
@@ -375,7 +389,14 @@ describe('V2 Slice 3 (T10): Conditional Arabic Typography, No-Hoisting Slot & Lo
           hardcodedHits.push(`${rel}: "${phrase}"`);
         }
       }
+      if (/const\s+isPureLtrToken\s*=/.test(source)) {
+        duplicatedLtrHelperHits.push(rel);
+      }
     }
     expect(hardcodedHits).toEqual([]);
+    expect(
+      duplicatedLtrHelperHits,
+      'Components must import shared isPureLtrToken from src/domain/i18n/index.js instead of duplicating it',
+    ).toEqual([]);
   });
 });

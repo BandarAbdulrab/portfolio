@@ -18,11 +18,6 @@ export const enCopy: UiCopy = {
       id: 'Bahasa Indonesia',
       ar: 'العربية',
     },
-    switchTo: {
-      en: 'Switch language to English',
-      id: 'Switch language to Bahasa Indonesia',
-      ar: 'Switch language to Arabic (العربية)',
-    },
   },
   categories: {
     All: 'All',
@@ -181,7 +176,6 @@ export const enCopy: UiCopy = {
     nextProject: 'Next Dossier',
   },
   lightbox: {
-    closeLabel: 'Close visual preview',
     closeButtonLabel: 'Close',
     escHint: 'Esc',
     prevLabel: 'Prev',

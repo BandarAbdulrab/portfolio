@@ -17,13 +17,14 @@ import {
   type DossierOverlay,
   DossierOverlaySchema,
   mergeLocalizedDossier,
+  mergeLocalizedProfile,
   mergeLocalizedProject,
   type ProjectOverlay,
   ProjectOverlaySchema,
 } from '../domain/i18n/localize.js';
 import { sortFlagshipProjects } from '../domain/project-filter.js';
 import type { FlagshipSlug, Locale, NonDefaultLocale } from '../domain/route-contract.js';
-import type { FlagshipProject } from '../domain/schemas.js';
+import type { FlagshipProject, Profile } from '../domain/schemas.js';
 
 export interface LocalizedHomeData extends DossierBundle {
   readonly projects: readonly FlagshipProject[];
@@ -75,6 +76,13 @@ export function getDossierOverlay(locale: NonDefaultLocale): DossierOverlay {
 
 export function getProjectOverlay(locale: NonDefaultLocale, slug: FlagshipSlug): ProjectOverlay {
   return PROJECT_OVERLAYS[locale][slug];
+}
+
+export function resolveLocalizedProfile(canonical: Profile, locale: Locale): Profile {
+  if (locale === 'en') {
+    return canonical;
+  }
+  return mergeLocalizedProfile(canonical, getDossierOverlay(locale).profile, locale);
 }
 
 export function resolveLocalizedDossier(canonical: DossierBundle, locale: Locale): DossierBundle {

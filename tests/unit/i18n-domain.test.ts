@@ -6,12 +6,13 @@ import { scanTextForGuardrailViolations } from '../../src/domain/content-guardra
 import { arCopy } from '../../src/domain/i18n/ar.js';
 import { enCopy } from '../../src/domain/i18n/en.js';
 import { idCopy } from '../../src/domain/i18n/id.js';
-import { getUiCopy, UI_COPY_BY_LOCALE } from '../../src/domain/i18n/index.js';
+import { getUiCopy, isPureLtrToken, UI_COPY_BY_LOCALE } from '../../src/domain/i18n/index.js';
 import {
   type DossierBundle,
   type DossierOverlay,
   DossierOverlaySchema,
   mergeLocalizedDossier,
+  mergeLocalizedProfile,
   mergeLocalizedProject,
   type ProjectOverlay,
   ProjectOverlaySchema,
@@ -258,7 +259,6 @@ describe('i18n UI copy dictionaries (en / id / ar)', () => {
       for (const targetLocale of SUPPORTED_LOCALES) {
         expect(copy.languageSwitcher.shortLabels[targetLocale].trim().length).toBeGreaterThan(0);
         expect(copy.languageSwitcher.nativeNames[targetLocale].trim().length).toBeGreaterThan(0);
-        expect(copy.languageSwitcher.switchTo[targetLocale].trim().length).toBeGreaterThan(0);
         expect(
           copy.commandPalette.commands.switchLocaleLabel[targetLocale].trim().length,
         ).toBeGreaterThan(0);
@@ -266,6 +266,10 @@ describe('i18n UI copy dictionaries (en / id / ar)', () => {
           copy.commandPalette.commands.switchLocaleSubtitle[targetLocale].trim().length,
         ).toBeGreaterThan(0);
       }
+
+      // Dead WCAG-removed keys must never linger in UiCopy
+      expect('switchTo' in copy.languageSwitcher).toBe(false);
+      expect('closeLabel' in copy.lightbox).toBe(false);
 
       const serialized = JSON.stringify(copy);
       expect(containsRawEmail(serialized)).toBe(false);
@@ -287,6 +291,14 @@ describe('i18n UI copy dictionaries (en / id / ar)', () => {
       expect(copy.hero.cvCta).toContain('(EN)');
     }
   });
+
+  it('classifies pure LTR technical tokens via shared isPureLtrToken helper', () => {
+    expect(isPureLtrToken('3.78/4')).toBe(true);
+    expect(isPureLtrToken('SSL Labs A+')).toBe(true);
+    expect(isPureLtrToken('2019 – 2022')).toBe(true);
+    expect(isPureLtrToken('1.38 ± 0.60 سم')).toBe(false);
+    expect(isPureLtrToken('2026 (سبتمبر – نوفمبر 2026)')).toBe(false);
+  });
 });
 
 describe('i18n overlay schemas & pure mergers (localize.ts)', () => {
@@ -296,7 +308,9 @@ describe('i18n overlay schemas & pure mergers (localize.ts)', () => {
     for (const locale of ['id', 'ar'] as const) {
       const overlay = DossierOverlaySchema.parse(buildValidDossierOverlay(canonical, locale));
       const merged = mergeLocalizedDossier(canonical, overlay);
+      const mergedProfileOnly = mergeLocalizedProfile(canonical.profile, overlay.profile, locale);
 
+      expect(mergedProfileOnly).toEqual(merged.profile);
       expect(merged.profile.locale).toBe(locale);
       expect(merged.profile.brandName).toBe(canonical.profile.brandName);
       expect(merged.profile.legalName).toBe(canonical.profile.legalName);

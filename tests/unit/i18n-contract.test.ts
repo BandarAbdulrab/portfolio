@@ -36,6 +36,7 @@ import {
   getProjectOverlay,
   resolveLocalizedDossier,
   resolveLocalizedHomeData,
+  resolveLocalizedProfile,
   resolveLocalizedProject,
   resolveLocalizedProjects,
 } from '../../src/lib/localized-content.js';
@@ -190,8 +191,10 @@ describe('V2 localized content overlays & static ES loader contract (AC-12)', ()
     for (const locale of SUPPORTED_LOCALES) {
       const home = resolveLocalizedHomeData(reversedDossier, reversedProjects, locale);
       const dossier = resolveLocalizedDossier(reversedDossier, locale);
+      const profile = resolveLocalizedProfile(reversedDossier.profile, locale);
       const projects = resolveLocalizedProjects(reversedProjects, locale);
 
+      expect(profile).toEqual(dossier.profile);
       expect(home.profile).toEqual(dossier.profile);
       expect(home.projects).toEqual(projects);
       expect(projects.map((p) => p.order)).toEqual([1, 2, 3, 4, 5, 6]);
@@ -438,5 +441,96 @@ describe('V2 localized content overlays & static ES loader contract (AC-12)', ()
         );
       }
     }
+  });
+
+  it('delegates localized case-study profile merging to resolveLocalizedProfile without manual field duplication', async () => {
+    for (const pageRel of [
+      'src/pages/id/projects/[slug].astro',
+      'src/pages/ar/projects/[slug].astro',
+    ]) {
+      const source = await readFile(path.join(ROOT, pageRel), 'utf8');
+      expect(source, `${pageRel} must call resolveLocalizedProfile`).toContain(
+        'resolveLocalizedProfile',
+      );
+      expect(source, `${pageRel} must not hand-merge profileOverlay fields`).not.toContain(
+        'profileOverlay.positioning',
+      );
+    }
+  });
+
+  it('isolates bidi-sensitive math/operators/ranges with balanced UAX #9 LRI..PDI isolates in all Arabic content', async () => {
+    const LRI = '\u2066';
+    const PDI = '\u2069';
+
+    const stripIsolatedSpans = (text: string): string =>
+      text.replace(/\u2066[^\u2066\u2069]*\u2069/g, '');
+
+    const checkArabicBidiString = (text: string, source: string): void => {
+      // Every LRI must be balanced and non-nested with a matching PDI
+      let depth = 0;
+      for (const ch of text) {
+        if (ch === LRI) depth += 1;
+        if (ch === PDI) depth -= 1;
+        expect(depth, `${source}: nested or negative LRI/PDI depth`).toBeGreaterThanOrEqual(0);
+        expect(depth, `${source}: nested LRI inside LRI`).toBeLessThanOrEqual(1);
+      }
+      expect(depth, `${source}: unclosed LRI isolate`).toBe(0);
+
+      if (!ARABIC_CHAR_REGEX.test(text)) {
+        return;
+      }
+
+      const outsideIsolates = stripIsolatedSpans(text);
+      expect(outsideIsolates, `${source}: unisolated >= or <= inequality in RTL`).not.toMatch(
+        /(?:>=|<=|≥|≤)\s*\d/,
+      );
+      expect(outsideIsolates, `${source}: unisolated >N or <N inequality in RTL`).not.toMatch(
+        /[><]\s*\d/,
+      );
+      expect(outsideIsolates, `${source}: unisolated ± uncertainty bound in RTL`).not.toMatch(
+        /\d(?:\.\d+)?%?\s*±\s*\d/,
+      );
+      expect(outsideIsolates, `${source}: unisolated negative percentage in RTL`).not.toMatch(
+        /-\d+(?:\.\d+)?%/,
+      );
+      expect(
+        outsideIsolates,
+        `${source}: unisolated signed or approximate number in RTL`,
+      ).not.toMatch(/(?:~|\+)\d+(?:\.\d+)?/);
+      expect(outsideIsolates, `${source}: unisolated numeric range in RTL`).not.toMatch(
+        /\d+(?:\.\d+)?\s*–\s*\d+(?:\.\d+)?/,
+      );
+      expect(outsideIsolates, `${source}: unisolated rightward ASCII -> in RTL`).not.toContain(
+        '->',
+      );
+      expect(outsideIsolates, `${source}: unisolated digit-hyphen-Latin token in RTL`).not.toMatch(
+        /(?:^|[\s(])\d+-[A-Za-z]/,
+      );
+    };
+
+    const walkStrings = (value: unknown, sourcePath: string): void => {
+      if (typeof value === 'string') {
+        checkArabicBidiString(value, sourcePath);
+      } else if (Array.isArray(value)) {
+        for (let idx = 0; idx < value.length; idx += 1) {
+          walkStrings(value[idx], `${sourcePath}[${idx}]`);
+        }
+      } else if (value && typeof value === 'object') {
+        for (const [key, nested] of Object.entries(value)) {
+          walkStrings(nested, `${sourcePath}.${key}`);
+        }
+      }
+    };
+
+    const arDir = path.join(ROOT, 'src/content/i18n/ar');
+    const arFiles = (await listFilesRecursive(arDir)).sort();
+    for (const filePath of arFiles) {
+      const rel = path.relative(ROOT, filePath).replace(/\\/g, '/');
+      const parsed = JSON.parse(await readFile(filePath, 'utf8')) as unknown;
+      walkStrings(parsed, rel);
+    }
+
+    const arCopy = getUiCopy('ar');
+    expect(arCopy.categories['Cloud & DevOps']).toContain('\u2066DevOps\u2069');
   });
 });

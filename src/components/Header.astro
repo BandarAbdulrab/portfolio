@@ -50,7 +50,10 @@ const navLinks = [
         </span>
         <span
           dir="ltr"
-          class="font-display text-lg leading-tight tracking-tight sm:whitespace-nowrap sm:text-2xl"
+          class:list={[
+            'font-display text-lg leading-tight tracking-tight sm:whitespace-nowrap',
+            copy.locale === 'ar' ? 'sm:text-xl' : 'sm:text-2xl',
+          ]}
         >
           {brandName}
         </span>

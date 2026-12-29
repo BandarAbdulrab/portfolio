@@ -3,7 +3,10 @@ import { getCollection } from 'astro:content';
 import type { GetStaticPaths } from 'astro';
 import CaseStudyView from '../../../components/views/CaseStudyView.astro';
 import type { FlagshipProject, Profile } from '../../../domain/schemas.js';
-import { getDossierOverlay, resolveLocalizedProjects } from '../../../lib/localized-content.js';
+import {
+  resolveLocalizedProfile,
+  resolveLocalizedProjects,
+} from '../../../lib/localized-content.js';
 
 export interface Props {
   project: FlagshipProject;
@@ -24,18 +27,7 @@ export const getStaticPaths: GetStaticPaths = async () => {
     throw new Error('Missing profile entry in src/content/profile.json');
   }
 
-  const profileOverlay = getDossierOverlay('id').profile;
-  const profile: Profile = {
-    ...canonicalProfile,
-    positioning: profileOverlay.positioning,
-    tagline: profileOverlay.tagline,
-    locationCurrent: profileOverlay.locationCurrent,
-    locationHome: profileOverlay.locationHome,
-    careerGoalNear: profileOverlay.careerGoalNear,
-    careerGoalPostGrad: profileOverlay.careerGoalPostGrad,
-    portraitAlt: profileOverlay.portraitAlt,
-    locale: 'id',
-  };
+  const profile = resolveLocalizedProfile(canonicalProfile, 'id');
 
   const ordered = resolveLocalizedProjects(
     projectEntries.map((entry) => entry.data),

@@ -1,5 +1,5 @@
 ---
-import type { UiCopy } from '../domain/i18n/types.js';
+import { isPureLtrToken, type UiCopy } from '../domain/i18n/index.js';
 import type {
   Credential,
   Education,
@@ -22,7 +22,6 @@ export interface Props {
 const { education, credentials, languages, reading, milestones, stack, copy } = Astro.props;
 const section = copy.sections.background;
 const sub = copy.backgroundSubsections;
-const isPureLtrToken = (value: string): boolean => !/[\u0600-\u06FF]/.test(value);
 ---
 
 <section

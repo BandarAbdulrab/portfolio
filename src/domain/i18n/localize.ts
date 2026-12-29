@@ -1,5 +1,5 @@
 import { z } from 'zod/v4';
-import { FLAGSHIP_SLUGS, NON_DEFAULT_LOCALES } from '../route-contract.js';
+import { FLAGSHIP_SLUGS, NON_DEFAULT_LOCALES, type NonDefaultLocale } from '../route-contract.js';
 import type {
   BenchmarkRow,
   Credential,
@@ -39,6 +39,7 @@ export const ProfileOverlaySchema = z
     portraitAlt: NonEmptyString,
   })
   .strict();
+export type ProfileOverlay = z.infer<typeof ProfileOverlaySchema>;
 
 export const LabOverlaySchema = z
   .object({
@@ -202,6 +203,24 @@ function assertOptionalParity(
   }
 }
 
+export function mergeLocalizedProfile(
+  canonical: Profile,
+  overlay: ProfileOverlay,
+  locale: NonDefaultLocale,
+): Profile {
+  return {
+    ...canonical,
+    positioning: overlay.positioning,
+    tagline: overlay.tagline,
+    locationCurrent: overlay.locationCurrent,
+    locationHome: overlay.locationHome,
+    careerGoalNear: overlay.careerGoalNear,
+    careerGoalPostGrad: overlay.careerGoalPostGrad,
+    portraitAlt: overlay.portraitAlt,
+    locale,
+  };
+}
+
 export function mergeLocalizedDossier(
   canonical: DossierBundle,
   overlay: DossierOverlay,
@@ -215,17 +234,7 @@ export function mergeLocalizedDossier(
   assertKeyBijection('milestones', canonical.milestones, overlay.milestones);
   assertKeyBijection('stack', canonical.stack, overlay.stack);
 
-  const profile: Profile = {
-    ...canonical.profile,
-    positioning: overlay.profile.positioning,
-    tagline: overlay.profile.tagline,
-    locationCurrent: overlay.profile.locationCurrent,
-    locationHome: overlay.profile.locationHome,
-    careerGoalNear: overlay.profile.careerGoalNear,
-    careerGoalPostGrad: overlay.profile.careerGoalPostGrad,
-    portraitAlt: overlay.profile.portraitAlt,
-    locale: overlay.locale,
-  };
+  const profile = mergeLocalizedProfile(canonical.profile, overlay.profile, overlay.locale);
 
   const labs: readonly SupportingLab[] = canonical.labs.map((lab) => {
     const patch = overlay.labs[lab.id];

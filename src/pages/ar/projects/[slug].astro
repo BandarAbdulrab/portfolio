@@ -4,7 +4,10 @@ import type { GetStaticPaths } from 'astro';
 import ArabicFontsHead from '../../../components/ArabicFontsHead.astro';
 import CaseStudyView from '../../../components/views/CaseStudyView.astro';
 import type { FlagshipProject, Profile } from '../../../domain/schemas.js';
-import { getDossierOverlay, resolveLocalizedProjects } from '../../../lib/localized-content.js';
+import {
+  resolveLocalizedProfile,
+  resolveLocalizedProjects,
+} from '../../../lib/localized-content.js';
 
 export interface Props {
   project: FlagshipProject;
@@ -25,18 +28,7 @@ export const getStaticPaths: GetStaticPaths = async () => {
     throw new Error('Missing profile entry in src/content/profile.json');
   }
 
-  const profileOverlay = getDossierOverlay('ar').profile;
-  const profile: Profile = {
-    ...canonicalProfile,
-    positioning: profileOverlay.positioning,
-    tagline: profileOverlay.tagline,
-    locationCurrent: profileOverlay.locationCurrent,
-    locationHome: profileOverlay.locationHome,
-    careerGoalNear: profileOverlay.careerGoalNear,
-    careerGoalPostGrad: profileOverlay.careerGoalPostGrad,
-    portraitAlt: profileOverlay.portraitAlt,
-    locale: 'ar',
-  };
+  const profile = resolveLocalizedProfile(canonicalProfile, 'ar');
 
   const ordered = resolveLocalizedProjects(
     projectEntries.map((entry) => entry.data),

@@ -22,6 +22,10 @@ import {
   type Profile,
   ProfileSchema,
 } from '../../src/domain/schemas.js';
+import {
+  resolveLocalizedProfile,
+  resolveLocalizedProjects,
+} from '../../src/lib/localized-content.js';
 
 const ROOT = process.cwd();
 
@@ -117,10 +121,12 @@ describe('command-index (Slice 5)', () => {
   it('builds locale-aware targets for id/ar routes, case studies, and /404 fallbacks', async () => {
     const { profile, projects } = await loadRealFixtures();
 
-    // Case study path in Indonesian -> equivalent EN and AR case study targets
+    // Case study path in Indonesian (using localized ID projects & profile) -> equivalent EN and AR targets
+    const idProjects = resolveLocalizedProjects(projects, 'id');
+    const idProfile = resolveLocalizedProfile(profile, 'id');
     const idItems = buildCommandIndex({
-      projects,
-      profile,
+      projects: idProjects,
+      profile: idProfile,
       copy: idCopy,
       currentPath: '/id/projects/slinga-flood-ews',
     });
@@ -144,11 +150,16 @@ describe('command-index (Slice 5)', () => {
     for (const doc of idItems.filter((i) => i.group === 'Documents')) {
       expect(doc.label).toContain('(EN)');
     }
+    expect(searchCommandItems(idItems, 'banjir')[0]?.item.target).toBe(
+      '/id/projects/slinga-flood-ews',
+    );
 
-    // Home path in Arabic -> Arabic section/project routes + EN/ID home switch targets + Arabic search
+    // Home path in Arabic (using localized AR projects & profile) -> Arabic routes + Arabic search
+    const arProjects = resolveLocalizedProjects(projects, 'ar');
+    const arProfile = resolveLocalizedProfile(profile, 'ar');
     const arItems = buildCommandIndex({
-      projects,
-      profile,
+      projects: arProjects,
+      profile: arProfile,
       copy: arCopy,
       currentPath: '/ar',
     });
@@ -170,13 +181,18 @@ describe('command-index (Slice 5)', () => {
       expect(doc.label).toContain('(EN)');
     }
 
-    // Arabic normalized search finds commands by Arabic keywords and localized group badges
+    // Arabic normalized search finds localized projects, actions, documents, and group badges
+    expect(searchCommandItems(arItems, 'فيضانات')[0]?.item.target).toBe(
+      '/ar/projects/slinga-flood-ews',
+    );
     expect(searchCommandItems(arItems, 'البريد')[0]?.item.actionType).toBe('copy-email');
     expect(searchCommandItems(arItems, 'المظهر')[0]?.item.actionType).toBe('toggle-theme');
     expect(searchCommandItems(arItems, 'السيره')[0]?.item.actionType).toBe('download');
     expect(searchCommandItems(arItems, 'المشاريع').some((r) => r.item.group === 'Projects')).toBe(
       true,
     );
+    const arMediaVerse = arItems.find((i) => i.id === 'project-mediaverse');
+    expect(arMediaVerse?.subtitle).toContain('\u2066DevOps\u2069');
 
     // /404 path safely falls back locale switches to /, /id, /ar (never /id/404 or /ar/404)
     const notFoundItems = buildCommandIndex({

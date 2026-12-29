@@ -16,3 +16,9 @@ export const UI_COPY_BY_LOCALE: Readonly<Record<Locale, UiCopy>> = {
 export function getUiCopy(locale: Locale): UiCopy {
   return UI_COPY_BY_LOCALE[locale];
 }
+
+const ARABIC_SCRIPT_REGEX = /[\u0600-\u06FF]/;
+
+export function isPureLtrToken(value: string): boolean {
+  return !ARABIC_SCRIPT_REGEX.test(value);
+}

@@ -16,11 +16,6 @@ export const idCopy: UiCopy = {
       id: 'Bahasa Indonesia',
       ar: 'العربية',
     },
-    switchTo: {
-      en: 'Ubah bahasa ke English',
-      id: 'Ubah bahasa ke Bahasa Indonesia',
-      ar: 'Ubah bahasa ke Bahasa Arab (العربية)',
-    },
   },
   categories: {
     All: 'Semua',
@@ -181,7 +176,6 @@ export const idCopy: UiCopy = {
     nextProject: 'Dosir Berikutnya',
   },
   lightbox: {
-    closeLabel: 'Tutup pratinjau visual',
     closeButtonLabel: 'Tutup',
     escHint: 'Esc',
     prevLabel: 'Sebelumnya',

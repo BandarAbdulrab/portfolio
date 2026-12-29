@@ -1,5 +1,5 @@
 ---
-import { getUiCopy } from '../../domain/i18n/index.js';
+import { getUiCopy, isPureLtrToken } from '../../domain/i18n/index.js';
 import {
   type Locale,
   localizedProjectRoute,
@@ -23,7 +23,6 @@ export interface Props {
 const { locale, project, projects, previousProject, nextProject, profile } = Astro.props;
 const copy = getUiCopy(locale);
 const dossierNumber = String(project.order).padStart(2, '0');
-const isPureLtrToken = (value: string): boolean => !/[\u0600-\u06FF]/.test(value);
 ---
 
 <BaseLayout

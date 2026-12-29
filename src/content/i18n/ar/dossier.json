@@ -11,7 +11,7 @@
   },
   "labs": {
     "computer-network-security-labs": {
-      "title": "مختبرات أمن الحاسوب والشبكات العملية (الوحدات 09–12)",
+      "title": "مختبرات أمن الحاسوب والشبكات العملية (الوحدات \u206609–12\u2069)",
       "summary": "تحصين SSH ومعالجة أعطال Netplan على Ubuntu 26.04 LTS، وتطبيق ويب مباشر لإخفاء المعلومات والعلامات المائية بطريقة LSB عبر HTML5 Canvas في المتصفح، ومعالجة ثغرات فيض المخزن المؤقت في C/Python وحقن SQL في SQLite، وسلامة الذاكرة الديناميكية في C، وفرز البرمجيات الخبيثة عبر SHA-256 و AMSI.",
       "thumbnailAlt": "أداة المختبر العملي لإخفاء المعلومات والعلامات المائية LSB في المتصفح باستخدام HTML5 Canvas"
     },
@@ -37,32 +37,32 @@
     "bench-kedai-paradise": {
       "systemName": "Kedai Paradise POS",
       "domain": "الويب / المالية",
-      "target": "أداء >= 90 · 0 روبية انحراف",
+      "target": "أداء \u2066≥ 90\u2069 · 0 روبية انحراف",
       "verifiedResult": "Lighthouse 95/95/0 · اجتياز 114/114 اختبار جودة"
     },
     "bench-kharismart": {
       "systemName": "KharisMart Android",
       "domain": "Kotlin أصلي",
       "target": "100% دون اتصال · اختبار آلي",
-      "verifiedResult": "اجتياز 152/152 JUnit و Compose UI · 0 روبية/شهر"
+      "verifiedResult": "اجتياز \u2066152/152\u2069 (\u2066JUnit\u2069 و \u2066Compose UI\u2069) · 0 روبية/شهر"
     },
     "bench-mediaverse": {
       "systemName": "MediaVerse Cloud",
       "domain": "Docker / S3",
       "target": "TLS محصّن · اختبار حمل",
-      "verifiedResult": "SSL Labs A+ · 4/4 ترويسات · k6 10–25 مستخدمًا"
+      "verifiedResult": "\u2066SSL Labs A+\u2069 · \u20664/4\u2069 ترويسات · \u2066k6 10–25\u2069 مستخدمًا"
     },
     "bench-slinga": {
       "systemName": "Slinga Flood EWS",
       "domain": "ESP32 / تعلم الآلة",
       "target": "0 إخفاق حرج · تبديل تلقائي",
-      "verifiedResult": "MAE 1.38 سم (-39.2%) · 0 إخفاق · إنذار مسبق 6.6 ث"
+      "verifiedResult": "\u2066MAE 1.38\u2069 سم (\u2066-39.2%\u2069) · 0 إخفاق · إنذار مسبق 6.6 ث"
     },
     "bench-portfolio": {
       "systemName": "bandarabdulrab.dev",
       "domain": "الويب / الحافة",
       "target": "ثابت فائق السرعة · أمن صارم",
-      "verifiedResult": "Lighthouse 95–100 · CSP صارم · بريد محمي"
+      "verifiedResult": "\u2066Lighthouse 95–100\u2069 · \u2066CSP\u2069 صارم · بريد محمي"
     }
   },
   "credentials": {

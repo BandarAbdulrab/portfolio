@@ -24,7 +24,6 @@ export interface UiCopy {
     readonly label: string;
     readonly shortLabels: Readonly<Record<Locale, string>>;
     readonly nativeNames: Readonly<Record<Locale, string>>;
-    readonly switchTo: Readonly<Record<Locale, string>>;
   };
   readonly categories: Readonly<Record<ProjectFilterCategory, string>>;
   readonly arrows: {
@@ -137,7 +136,6 @@ export interface UiCopy {
     readonly nextProject: string;
   };
   readonly lightbox: {
-    readonly closeLabel: string;
     readonly closeButtonLabel: string;
     readonly escHint: string;
     readonly prevLabel: string;

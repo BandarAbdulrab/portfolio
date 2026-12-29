@@ -1,5 +1,5 @@
 ---
-import type { UiCopy } from '../domain/i18n/types.js';
+import { isPureLtrToken, type UiCopy } from '../domain/i18n/index.js';
 import { ALL_CATEGORY, type CategoryCount } from '../domain/project-filter.js';
 import { localizedProjectRoute } from '../domain/route-contract.js';
 import type { FlagshipProject } from '../domain/schemas.js';
@@ -12,7 +12,6 @@ export interface Props {
 
 const { projects, categoryCounts, copy } = Astro.props;
 const section = copy.sections.systems;
-const isPureLtrToken = (value: string): boolean => !/[\u0600-\u06FF]/.test(value);
 const initialCountText =
   copy.filter.countFormat === 'label-first'
     ? `${copy.filter.showingPrefix} ${projects.length}`
