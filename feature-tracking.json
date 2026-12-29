@@ -126,14 +126,14 @@
     {
       "id": "T10-v2-arabic-typography-chrome",
       "title": "V2 Slice 3: Conditional IBM Plex Sans Arabic, Zero-JS Switcher & Shared Locale Views",
-      "status": "pending",
+      "status": "passing",
       "acceptance_criteria": [
         "@fontsource/ibm-plex-sans-arabic (OFL-1.1, npm audit 0) + unlayered arabic-fonts.css (--tracking-*: 0, --font-mono Arabic fallback) & BaseLayout <slot name='head' /> (never statically importing ArabicFontsHead; suppressing Latin preloads on ar)",
         "Accessible semantic EN | ID | AR switcher in Header.astro (min-w-7 min-h-7 desktop, xl: nav if needed) and 0 B JS locale switching across HomeDossierView and CaseStudyView",
         "All 35+ hardcoded EN chrome strings, broken LightboxDialog Close regex, RTL lightbox arrow stepping, label-first Arabic counts, and dir='ltr' bidi receipts are cleanly localized"
       ],
       "verify_cmd": "powershell -File scripts/agent/verify.ps1",
-      "commit_sha": null
+      "commit_sha": "d66ee3c"
     },
     {
       "id": "T11-v2-routes-seo",
