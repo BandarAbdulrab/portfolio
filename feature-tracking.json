@@ -138,14 +138,14 @@
     {
       "id": "T11-v2-routes-seo",
       "title": "V2 Slice 4: Static /id & /ar Routes, Reciprocal hreflang SEO & Multilingual Sitemap",
-      "status": "pending",
+      "status": "passing",
       "acceptance_criteria": [
         "All 32 HTTP 200 routes (10 preserved + 14 localized HTML + 6 OG PNGs + robots.txt + sitemap.xml) emit 200 OK with zero redirects; ArabicFontsHead mounted strictly in src/pages/ar/**",
         "Every indexable HTML page (21 total) emits self-canonical, 4 reciprocal hreflang links (omitted on /404), og:locale + alternates, canonical EN og:image, and localized JSON-LD",
         "dist-contract.test.ts verifies conditional Arabic font isolation (0 Arabic refs on EN/ID; 0 Latin display preloads on AR), 21-URL xhtml:link sitemap, logical CSS, and zero raw emails"
       ],
       "verify_cmd": "powershell -File scripts/agent/verify.ps1",
-      "commit_sha": null
+      "commit_sha": "70481cd"
     },
     {
       "id": "T12-v2-rtl-qa-lighthouse",

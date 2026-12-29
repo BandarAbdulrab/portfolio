@@ -286,3 +286,19 @@
   - `tests/unit/smoke.test.ts` mechanically tests `systems-filter.ts` (`label-first` vs `prefix-unit`), `command-palette.ts` (`label-first` count + localized theme toast), `lightbox.ts` (RTL `ArrowLeft`/`ArrowRight` mirroring), and `bot-safe-contact.ts` (`data-mailto-subject`).
   - Empirically verified `0` `ibm-plex-sans-arabic` references in built EN `dist/` and `5.93 KiB` (`6,075 B`) total gzipped client JS (`4.07 KiB` headroom under `< 10 KiB`).
 - **Links:** `src/styles/arabic-fonts.css`, `src/components/ArabicFontsHead.astro`, `src/layouts/BaseLayout.astro`, `src/components/Header.astro`, `src/components/LightboxDialog.astro`, `src/components/views/HomeDossierView.astro`, `src/components/views/CaseStudyView.astro`, `src/scripts/*`, `tests/unit/logical-css.test.ts`, `tests/unit/smoke.test.ts`
+
+---
+
+### `[2026-12-30]` DL-017: Thin Static Locale Routes, Page-Scoped `<ArabicFontsHead slot="head" />`, Unified `getAlternateRoutes()` SEO/Sitemap & 32-Route Dist Proof
+- **Context / Trigger:** V2 Slice 4 (`T11-v2-routes-seo`, `70481cd`) emitting all 14 localized `/id/**` and `/ar/**` static HTML routes, reciprocal `hreflang` metadata, `21`-URL `xmlns:xhtml` sitemap, and mechanical verification of Astro 7 conditional Arabic font isolation.
+- **Decision:**
+  1. Wire 4 thin Astro page files (`src/pages/id/index.astro`, `src/pages/ar/index.astro`, `src/pages/id/projects/[slug].astro`, `src/pages/ar/projects/[slug].astro`) delegating to `HomeDossierView.astro` and `CaseStudyView.astro`; mount `<ArabicFontsHead slot="head" />` strictly inside `src/pages/ar/**` so Vite emits an isolated `ArabicFontsHead.*.css` chunk never linked by EN or ID HTML.
+  2. Resolve localized `Profile` inside `src/pages/{id,ar}/projects/[slug].astro` via `getDossierOverlay(locale).profile` merged onto canonical `profileEntries[0].data` alongside `resolveLocalizedProjects(...)`, avoiding unnecessary loads of non-project dossier collections on case study routes.
+  3. Pass `copy` from `BaseLayout.astro` into `SeoHead.astro` and drive both HTML `<link rel="alternate" hreflang>` (omitted on `noindex` `/404`) and `src/pages/sitemap.xml.ts` (`xmlns:xhtml` across all `21` `INDEXABLE_HTML_ROUTES`) from the single pure `getAlternateRoutes()` helper; emit `og:locale` + 2 `og:locale:alternate`, canonical EN `og:image`, and localized JSON-LD (`Person` on Home + `CreativeWork` with `inLanguage` on Case Studies).
+- **Rejected Alternatives:**
+  - *Dynamic `[locale]` catch-all routing for all 3 locales:* Risks mutating or colliding with the 10 preserved root-level English routes (`/`, `/projects/<slug>`) and makes conditional `<ArabicFontsHead>` static import isolation impossible without Vite hoisting Arabic CSS onto EN/ID.
+  - *Computing `hreflang` pairs separately in `SeoHead.astro` and `sitemap.xml.ts`:* Invites URL drift between HTML `<head>` alternates and `sitemap.xml` `<xhtml:link>` blocks.
+  - *Loading all 9 dossier collections in `[slug].astro` to localize only `Profile`:* Adds unnecessary build-time collection reads when only `profile` + `projects` are needed for `CaseStudyView.astro`, `Footer.astro`, and `SeoHead.astro`.
+- **Invariants Created:**
+  - `tests/unit/dist-contract.test.ts` mechanically proves all `32` HTTP 200 artifacts (+ `/404.html`), directed `hreflang` reciprocity across all `21` indexable pages (omitted on `/404.html`), empirical conditional Arabic font isolation (`0` `ibm-plex-sans-arabic` refs in EN/ID HTML & linked CSS; `0` Latin display/sans preloads on `/ar/**`), `21`-URL `xmlns:xhtml` sitemap, logical compiled CSS, and dist-wide zero raw email + multilingual guardrails.
+- **Links:** `src/pages/id/**`, `src/pages/ar/**`, `src/pages/sitemap.xml.ts`, `src/components/SeoHead.astro`, `src/layouts/BaseLayout.astro`, `tests/unit/dist-contract.test.ts`
