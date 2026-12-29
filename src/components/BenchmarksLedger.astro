@@ -1,6 +1,6 @@
 ---
-import type { UiCopy } from '../domain/i18n/en.js';
-import { projectRoute } from '../domain/route-contract.js';
+import type { UiCopy } from '../domain/i18n/types.js';
+import { localizedProjectRoute } from '../domain/route-contract.js';
 import type { BenchmarkRow } from '../domain/schemas.js';
 
 export interface Props {
@@ -11,6 +11,7 @@ export interface Props {
 const { benchmarks, copy } = Astro.props;
 const section = copy.sections.benchmarks;
 const headers = copy.benchmarksTable;
+const isPureLtrToken = (value: string): boolean => !/[\u0600-\u06FF]/.test(value);
 ---
 
 <section
@@ -20,7 +21,7 @@ const headers = copy.benchmarksTable;
 >
   <div class="space-y-2">
     <p class="tabular-nums-mono text-xs font-medium tracking-widest uppercase text-[var(--accent-text)]">
-      {section.number} / {section.title}
+      <span dir="ltr">{section.number}</span> / {section.title}
     </p>
     <h2
       id="benchmarks-heading"
@@ -65,7 +66,7 @@ const headers = copy.benchmarksTable;
             scope="col"
             class="px-4 py-3 text-end tabular-nums-mono text-xs font-medium uppercase tracking-wider text-[var(--text-muted)]"
           >
-            Dossier
+            {headers.dossierColumn}
           </th>
         </tr>
       </thead>
@@ -84,7 +85,10 @@ const headers = copy.benchmarksTable;
                 >
                   {headers.system}
                 </span>
-                <span class="font-semibold text-sm text-[var(--text-primary)] editorial-wrap">
+                <span
+                  dir={isPureLtrToken(row.systemName) ? 'ltr' : undefined}
+                  class="font-semibold text-sm text-[var(--text-primary)] editorial-wrap"
+                >
                   {row.systemName}
                 </span>
               </td>
@@ -96,7 +100,10 @@ const headers = copy.benchmarksTable;
                 >
                   {headers.domain}
                 </span>
-                <span class="tabular-nums-mono text-xs text-[var(--text-secondary)]">
+                <span
+                  dir={isPureLtrToken(row.domain) ? 'ltr' : undefined}
+                  class="tabular-nums-mono text-xs text-[var(--text-secondary)]"
+                >
                   {row.domain}
                 </span>
               </td>
@@ -108,7 +115,10 @@ const headers = copy.benchmarksTable;
                 >
                   {headers.target}
                 </span>
-                <span class="tabular-nums-mono text-xs text-[var(--text-secondary)] editorial-wrap">
+                <span
+                  dir={isPureLtrToken(row.target) ? 'ltr' : undefined}
+                  class="tabular-nums-mono text-xs text-[var(--text-secondary)] editorial-wrap"
+                >
                   {row.target}
                 </span>
               </td>
@@ -120,7 +130,10 @@ const headers = copy.benchmarksTable;
                 >
                   {headers.result}
                 </span>
-                <span class="inline-block rounded bg-[var(--bg-raised)] px-2 py-0.5 tabular-nums-mono text-xs font-medium text-[var(--status-verified)] editorial-wrap">
+                <span
+                  dir={isPureLtrToken(row.verifiedResult) ? 'ltr' : undefined}
+                  class="inline-block rounded bg-[var(--bg-raised)] px-2 py-0.5 tabular-nums-mono text-xs font-medium text-[var(--status-verified)] editorial-wrap"
+                >
                   {row.verifiedResult}
                 </span>
               </td>
@@ -128,11 +141,11 @@ const headers = copy.benchmarksTable;
               <td class="block md:table-cell md:px-4 md:py-4 md:text-end md:align-top md:whitespace-nowrap">
                 {row.projectSlug ? (
                   <a
-                    href={projectRoute(row.projectSlug)}
+                    href={localizedProjectRoute(row.projectSlug, copy.locale)}
                     class="inline-flex min-h-11 items-center gap-1 tabular-nums-mono text-xs font-medium text-[var(--accent-text)] underline-offset-4 hover:underline md:min-h-6 md:whitespace-nowrap"
                   >
                     <span>{headers.inspectAction}</span>
-                    <span aria-hidden="true">→</span>
+                    <span aria-hidden="true">{copy.arrows.forward}</span>
                   </a>
                 ) : (
                   <span class="tabular-nums-mono text-xs text-[var(--text-muted)] md:whitespace-nowrap">

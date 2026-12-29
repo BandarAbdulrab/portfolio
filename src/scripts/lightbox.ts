@@ -139,12 +139,13 @@ export function initLightbox(doc: Document = document): void {
     if (!dialog.open || !hasMultiple) {
       return;
     }
+    const isRtl = doc.documentElement.dir === 'rtl';
     if (event.key === 'ArrowRight') {
       event.preventDefault();
-      renderIndex(currentIndex + 1);
+      renderIndex(currentIndex + (isRtl ? -1 : 1));
     } else if (event.key === 'ArrowLeft') {
       event.preventDefault();
-      renderIndex(currentIndex - 1);
+      renderIndex(currentIndex + (isRtl ? 1 : -1));
     }
   });
 

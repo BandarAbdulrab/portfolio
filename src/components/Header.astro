@@ -1,20 +1,36 @@
 ---
-import type { UiCopy } from '../domain/i18n/en.js';
+import type { UiCopy } from '../domain/i18n/types.js';
+import {
+  getAlternateRoutes,
+  localeHomeRoute,
+  localizedSectionHref,
+  SUPPORTED_LOCALES,
+} from '../domain/route-contract.js';
 
 export interface Props {
   brandName: string;
   resumePdfPath: string;
+  currentPath: string;
   copy: UiCopy;
 }
 
-const { brandName, resumePdfPath, copy } = Astro.props;
+const { brandName, resumePdfPath, currentPath, copy } = Astro.props;
+
+const homeHref = localeHomeRoute(copy.locale);
+const alternates = getAlternateRoutes(currentPath);
 
 const navLinks = [
-  { href: '/#systems', label: copy.nav.systems },
-  { href: '/#benchmarks', label: copy.nav.benchmarks },
-  { href: '/#labs', label: copy.nav.labs },
-  { href: '/#background', label: copy.nav.background },
-  { href: '/#contact', label: copy.nav.contact },
+  { href: localizedSectionHref(copy.sections.systems.id, copy.locale), label: copy.nav.systems },
+  {
+    href: localizedSectionHref(copy.sections.benchmarks.id, copy.locale),
+    label: copy.nav.benchmarks,
+  },
+  { href: localizedSectionHref(copy.sections.labs.id, copy.locale), label: copy.nav.labs },
+  {
+    href: localizedSectionHref(copy.sections.background.id, copy.locale),
+    label: copy.nav.background,
+  },
+  { href: localizedSectionHref(copy.sections.contact.id, copy.locale), label: copy.nav.contact },
 ] as const;
 ---
 
@@ -22,26 +38,30 @@ const navLinks = [
   <div class="mx-auto max-w-6xl px-4 sm:px-8">
     <div class="flex min-h-16 flex-wrap items-center justify-between gap-x-3 gap-y-2 py-2">
       <a
-        href="/"
+        href={homeHref}
         class="inline-flex min-h-11 min-w-0 max-w-full items-center gap-2 text-[var(--text-primary)] no-underline hover:text-[var(--accent-text)] transition-colors duration-150 sm:gap-2.5"
       >
         <span
+          dir="ltr"
           class="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded border border-[var(--border-strong)] bg-[var(--bg-surface)] tabular-nums-mono text-xs font-medium text-[var(--accent-text)]"
           aria-hidden="true"
         >
           BA
         </span>
-        <span class="font-display text-lg leading-tight tracking-tight sm:whitespace-nowrap sm:text-2xl">
+        <span
+          dir="ltr"
+          class="font-display text-lg leading-tight tracking-tight sm:whitespace-nowrap sm:text-2xl"
+        >
           {brandName}
         </span>
       </a>
 
-      <nav aria-label="Primary sections" class="hidden lg:flex lg:items-center lg:gap-1">
+      <nav aria-label={copy.nav.primaryLabel} class="hidden xl:flex xl:items-center xl:gap-0.5">
         {
           navLinks.map((link) => (
             <a
               href={link.href}
-              class="inline-flex min-h-11 items-center rounded px-3 text-sm font-medium text-[var(--text-secondary)] no-underline transition-colors duration-150 hover:bg-[var(--bg-raised)] hover:text-[var(--text-primary)]"
+              class="inline-flex min-h-11 items-center rounded px-2.5 text-sm font-medium text-[var(--text-secondary)] no-underline transition-colors duration-150 hover:bg-[var(--bg-raised)] hover:text-[var(--text-primary)]"
             >
               {link.label}
             </a>
@@ -50,11 +70,41 @@ const navLinks = [
       </nav>
 
       <div class="flex flex-wrap items-center gap-2">
+        <nav
+          aria-label={copy.languageSwitcher.label}
+          data-locale-switcher
+          class="inline-flex items-center gap-0.5 rounded border border-[var(--border-strong)] bg-[var(--bg-surface)] p-0.5"
+        >
+          {
+            SUPPORTED_LOCALES.map((loc) => {
+              const isCurrent = loc === copy.locale;
+              return (
+                <a
+                  href={alternates[loc]}
+                  hreflang={loc}
+                  lang={loc}
+                  dir="ltr"
+                  aria-current={isCurrent ? 'page' : undefined}
+                  class:list={[
+                    'inline-flex min-h-11 min-w-9 items-center justify-center rounded-sm px-2 tabular-nums-mono text-xs font-medium no-underline transition-colors duration-150 sm:min-h-7 sm:min-w-7',
+                    isCurrent
+                      ? 'bg-[var(--accent-solid)] text-white'
+                      : 'text-[var(--text-secondary)] hover:bg-[var(--bg-raised)] hover:text-[var(--text-primary)]',
+                  ]}
+                >
+                  <span>{copy.languageSwitcher.shortLabels[loc]}</span>
+                  <span class="sr-only"> — {copy.languageSwitcher.nativeNames[loc]}</span>
+                </a>
+              );
+            })
+          }
+        </nav>
+
         <a
           href={resumePdfPath}
           target="_blank"
           rel="noopener noreferrer"
-          class="hidden min-h-11 items-center rounded border border-[var(--border-strong)] bg-[var(--bg-surface)] px-3 text-xs font-medium text-[var(--text-primary)] no-underline transition-colors duration-150 hover:bg-[var(--bg-raised)] lg:inline-flex"
+          class="hidden min-h-11 items-center rounded border border-[var(--border-strong)] bg-[var(--bg-surface)] px-3 text-xs font-medium text-[var(--text-primary)] no-underline transition-colors duration-150 hover:bg-[var(--bg-raised)] xl:inline-flex"
         >
           {copy.nav.resume}
         </a>
@@ -68,6 +118,7 @@ const navLinks = [
         >
           <span>{copy.nav.searchTrigger}</span>
           <kbd
+            dir="ltr"
             aria-hidden="true"
             class="hidden rounded border border-[var(--border-hairline)] bg-[var(--bg-raised)] px-1.5 py-0.5 tabular-nums-mono text-[0.7rem] text-[var(--text-muted)] sm:inline"
           >
@@ -115,16 +166,16 @@ const navLinks = [
             <path d="m19.07 4.93-1.41 1.41"></path>
           </svg>
           <span data-theme-label class="hidden tabular-nums-mono sm:inline">
-            <span class="theme-label-dark">Dark</span>
-            <span class="theme-label-light">Light</span>
+            <span class="theme-label-dark">{copy.nav.themeDarkLabel}</span>
+            <span class="theme-label-light">{copy.nav.themeLightLabel}</span>
           </span>
         </button>
       </div>
     </div>
 
     <nav
-      aria-label="Mobile sections"
-      class="flex flex-wrap items-center justify-between gap-x-2 gap-y-1 border-t border-[var(--border-hairline)] py-1.5 lg:hidden"
+      aria-label={copy.nav.mobileLabel}
+      class="flex flex-wrap items-center justify-between gap-x-2 gap-y-1 border-t border-[var(--border-hairline)] py-1.5 xl:hidden"
     >
       {
         navLinks.map((link) => (

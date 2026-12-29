@@ -75,6 +75,33 @@ const REQUIRED_SLICE_3_FILES = [
   'src/scripts/bot-safe-contact.ts',
 ] as const;
 
+const REQUIRED_V2_SLICE_3_FILES = [
+  'src/styles/arabic-fonts.css',
+  'src/components/ArabicFontsHead.astro',
+  'src/components/views/HomeDossierView.astro',
+  'src/components/views/CaseStudyView.astro',
+] as const;
+
+const FORBIDDEN_HARDCODED_EN_CHROME = [
+  'Post-Graduation · Home Base',
+  'B.Sc. Informatics (UIN Saizu International Scholar)',
+  'Bot-Safe Direct Dispatch',
+  'Verified Documents & Profiles',
+  'Canonical PDFs & public engineering profiles',
+  'Static Astro 7 · Strict CSP',
+  'Primary sections',
+  'Mobile sections',
+  'Available commands',
+  'Clear search',
+  'Click or press Enter to zoom',
+  'Role & Ownership',
+  'Case study pagination',
+  'Verify Credential ↗',
+  'GitHub Repository ↗',
+  'Live Interactive Tool ↗',
+  'Video Walkthrough ↗',
+] as const;
+
 async function listFilesIfDirExists(dir: string): Promise<string[]> {
   try {
     await access(dir);
@@ -238,5 +265,117 @@ describe('CSS Logical Properties & Strict CSP Template Guardrails (Slice 3)', ()
     }
 
     expect(violations).toEqual([]);
+  });
+});
+
+describe('V2 Slice 3 (T10): Conditional Arabic Typography, No-Hoisting Slot & Localized Chrome', () => {
+  it('requires all V2 Slice 3 Arabic font and shared locale view files to exist', async () => {
+    const missing: string[] = [];
+    for (const relPath of REQUIRED_V2_SLICE_3_FILES) {
+      try {
+        await access(path.join(ROOT, relPath));
+      } catch {
+        missing.push(relPath);
+      }
+    }
+    expect(missing).toEqual([]);
+  });
+
+  it('defines unlayered IBM Plex Sans Arabic rules with font-display: optional, mono fallback, and ligature tracking resets', async () => {
+    const arabicCss = await readFile(path.join(ROOT, 'src/styles/arabic-fonts.css'), 'utf8');
+    const cleaned = stripCssComments(arabicCss);
+
+    expect(cleaned).toContain('IBM Plex Sans Arabic');
+    expect(cleaned).toContain('IBM Plex Sans Arabic Fallback');
+    expect(cleaned).toContain('font-display: optional');
+    expect(cleaned).not.toMatch(/font-display\s*:\s*swap/i);
+    expect(cleaned).not.toContain('@layer');
+
+    // Must define weights 400, 500, 600, 700 using self-hosted @fontsource WOFF2
+    for (const weight of ['400', '500', '600', '700']) {
+      expect(cleaned).toContain(
+        `@fontsource/ibm-plex-sans-arabic/files/ibm-plex-sans-arabic-arabic-${weight}-normal.woff2`,
+      );
+    }
+
+    // Unlayered :root[lang="ar"] overrides: font stacks, mono Arabic fallback, zeroed tracking, and ligature guard
+    expect(cleaned).toMatch(/:root\[lang="ar"\]/);
+    expect(cleaned).toContain('--font-display:');
+    expect(cleaned).toContain('--font-sans:');
+    expect(cleaned).toContain('--font-mono:');
+    expect(cleaned).toMatch(/--font-display:[^;]*Plus Jakarta Sans/);
+    expect(cleaned).toMatch(/--font-mono:[^;]*IBM Plex Sans Arabic/);
+    expect(cleaned).toContain('--tracking-tight: 0');
+    expect(cleaned).toContain('--tracking-wider: 0');
+    expect(cleaned).toContain('--tracking-widest: 0');
+    expect(cleaned).toMatch(
+      /:root\[lang="ar"\]\s+:not\(\[dir="ltr"\]\)\s*\{\s*letter-spacing:\s*0;/,
+    );
+    expect(scanPhysicalCss(arabicCss, 'src/styles/arabic-fonts.css')).toEqual([]);
+  });
+
+  it('enforces Astro 7 no-hoisting invariant in BaseLayout and shared views plus Latin preload suppression on ar', async () => {
+    const baseLayout = await readFile(path.join(ROOT, 'src/layouts/BaseLayout.astro'), 'utf8');
+    expect(baseLayout).not.toContain('ArabicFontsHead');
+    expect(baseLayout).not.toContain('arabic-fonts.css');
+    expect(baseLayout).not.toContain('ibm-plex-sans-arabic');
+    expect(baseLayout).toContain('<slot name="head" />');
+    expect(baseLayout).toMatch(/copy\.locale\s*!==\s*['"]ar['"]/);
+    expect(baseLayout).toContain('currentPath');
+
+    const arabicHead = await readFile(
+      path.join(ROOT, 'src/components/ArabicFontsHead.astro'),
+      'utf8',
+    );
+    expect(arabicHead).toContain('arabic-fonts.css');
+    expect(arabicHead).toContain('ibm-plex-sans-arabic-arabic-400-normal.woff2?url');
+    expect(arabicHead).toContain('ibm-plex-sans-arabic-arabic-600-normal.woff2?url');
+
+    for (const viewRel of [
+      'src/components/views/HomeDossierView.astro',
+      'src/components/views/CaseStudyView.astro',
+    ]) {
+      const viewSource = await readFile(path.join(ROOT, viewRel), 'utf8');
+      expect(viewSource, `${viewRel} must never statically import ArabicFontsHead`).not.toContain(
+        'ArabicFontsHead',
+      );
+      expect(viewSource, `${viewRel} must never statically import arabic-fonts.css`).not.toContain(
+        'arabic-fonts.css',
+      );
+      expect(viewSource, `${viewRel} must forward head slot`).toContain(
+        '<slot name="head" slot="head" />',
+      );
+    }
+  });
+
+  it('removes broken LightboxDialog Close regex, wires zero-JS Header locale switcher, and eliminates hardcoded EN chrome across src/components/**', async () => {
+    const lightbox = await readFile(path.join(ROOT, 'src/components/LightboxDialog.astro'), 'utf8');
+    expect(lightbox).not.toContain('.replace(/^Close');
+    expect(lightbox).toContain('copy.lightbox.closeButtonLabel');
+    expect(lightbox).toContain('copy.lightbox.prevLabel');
+    expect(lightbox).toContain('copy.lightbox.nextLabel');
+
+    const header = await readFile(path.join(ROOT, 'src/components/Header.astro'), 'utf8');
+    expect(header).toContain('data-locale-switcher');
+    expect(header).toContain('getAlternateRoutes');
+    expect(header).toContain('hreflang=');
+    expect(header).toContain('aria-current=');
+    expect(header).toContain('copy.nav.themeDarkLabel');
+    expect(header).toContain('copy.nav.themeLightLabel');
+
+    const componentFiles = (await listFilesIfDirExists(path.join(ROOT, 'src/components'))).filter(
+      (f) => f.endsWith('.astro'),
+    );
+    const hardcodedHits: string[] = [];
+    for (const filePath of componentFiles) {
+      const rel = path.relative(ROOT, filePath);
+      const source = await readFile(filePath, 'utf8');
+      for (const phrase of FORBIDDEN_HARDCODED_EN_CHROME) {
+        if (source.includes(phrase)) {
+          hardcodedHits.push(`${rel}: "${phrase}"`);
+        }
+      }
+    }
+    expect(hardcodedHits).toEqual([]);
   });
 });

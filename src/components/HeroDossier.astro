@@ -1,5 +1,5 @@
 ---
-import type { UiCopy } from '../domain/i18n/en.js';
+import type { UiCopy } from '../domain/i18n/types.js';
 import type { Profile } from '../domain/schemas.js';
 
 export interface Props {
@@ -16,7 +16,7 @@ const { profile, flagshipCount, copy } = Astro.props;
     <div class="space-y-6 lg:col-span-8">
       <div class="flex flex-wrap items-center gap-x-3 gap-y-2">
         <p class="tabular-nums-mono text-xs font-medium tracking-widest uppercase text-[var(--accent-text)]">
-          {copy.hero.eyebrow} · PURBALINGGA ↔ JEDDAH
+          {copy.hero.eyebrow} · {copy.hero.corridor}
         </p>
       </div>
 
@@ -25,7 +25,7 @@ const { profile, flagshipCount, copy } = Astro.props;
           id="hero-heading"
           class="font-display text-5xl leading-[1.05] tracking-tight text-[var(--text-primary)] sm:text-6xl lg:text-7xl"
         >
-          {profile.brandName}
+          <span dir="ltr">{profile.brandName}</span>
         </h1>
         <p class="max-w-[65ch] text-lg font-medium leading-snug text-[var(--text-primary)] sm:text-xl">
           {profile.positioning}
@@ -37,7 +37,7 @@ const { profile, flagshipCount, copy } = Astro.props;
 
       <div class="flex flex-wrap items-center gap-3 pt-1">
         <a
-          href="#systems"
+          href={`#${copy.sections.systems.id}`}
           class="inline-flex min-h-11 items-center justify-center rounded bg-[var(--accent-solid)] px-5 py-2.5 text-sm font-medium text-white no-underline transition-colors duration-150 hover:bg-[var(--accent-solid-hover)]"
         >
           {copy.hero.primaryCta}
@@ -75,7 +75,7 @@ const { profile, flagshipCount, copy } = Astro.props;
           class="space-y-1 border-t border-[var(--border-hairline)] pt-4 sm:border-t-0 sm:border-s sm:ps-4 sm:pt-0"
         >
           <p class="tabular-nums-mono text-xs font-medium uppercase tracking-wider text-[var(--accent-text)]">
-            Post-Graduation · Home Base
+            {copy.hero.postGradBadge}
           </p>
           <p class="text-sm leading-relaxed text-[var(--text-secondary)]">
             {profile.careerGoalPostGrad}
@@ -102,36 +102,36 @@ const { profile, flagshipCount, copy } = Astro.props;
         <dl class="grid grid-cols-3 divide-x divide-[var(--border-hairline)]">
           <div class="p-3 text-start">
             <dt class="tabular-nums-mono text-[0.7rem] uppercase tracking-wider text-[var(--text-muted)]">
-              GPA
+              {copy.hero.gpaLabel}
             </dt>
             <dd class="mt-1 tabular-nums-mono text-sm font-medium text-[var(--text-primary)]">
-              3.78/4
+              <span dir="ltr">3.78/4</span>
             </dd>
           </div>
           <div class="p-3 text-start">
             <dt class="tabular-nums-mono text-[0.7rem] uppercase tracking-wider text-[var(--text-muted)]">
-              English
+              {copy.hero.englishLabel}
             </dt>
             <dd class="mt-1 tabular-nums-mono text-sm font-medium text-[var(--text-primary)]">
-              EF C2
+              <span dir="ltr">EF C2</span>
             </dd>
           </div>
           <div class="p-3 text-start">
             <dt class="tabular-nums-mono text-[0.7rem] uppercase tracking-wider text-[var(--text-muted)]">
-              Shipped
+              {copy.hero.shippedLabel}
             </dt>
             <dd class="mt-1 tabular-nums-mono text-sm font-medium text-[var(--status-verified)]">
-              {flagshipCount} Systems
+              <span dir="ltr">{flagshipCount}</span> {copy.hero.shippedValueSuffix}
             </dd>
           </div>
         </dl>
 
         <div class="border-t border-[var(--border-hairline)] px-3 py-2.5">
           <p class="tabular-nums-mono text-xs text-[var(--text-muted)]">
-            {profile.legalName}
+            <span dir="ltr">{profile.legalName}</span>
           </p>
           <p class="mt-0.5 text-xs text-[var(--text-secondary)]">
-            B.Sc. Informatics (UIN Saizu International Scholar)
+            {copy.hero.degreeLine}
           </p>
         </div>
       </div>

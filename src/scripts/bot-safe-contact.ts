@@ -22,6 +22,7 @@ export function initBotSafeContact(doc: Document = document): void {
     const copiedMessage = root.dataset.toastCopied ?? 'Email address copied to clipboard.';
     const failedMessage =
       root.dataset.toastFailed ?? 'Clipboard unavailable — use Compose Email instead.';
+    const mailtoSubject = root.dataset.mailtoSubject?.trim() || DEFAULT_SUBJECT;
 
     let toastTimer: ReturnType<typeof setTimeout> | undefined;
 
@@ -69,7 +70,7 @@ export function initBotSafeContact(doc: Document = document): void {
         }
         let href: string;
         try {
-          href = buildMailtoHref(payload, DEFAULT_SUBJECT);
+          href = buildMailtoHref(payload, mailtoSubject);
         } catch {
           showToast(failedMessage, true);
           return;

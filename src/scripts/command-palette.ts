@@ -106,6 +106,8 @@ export function initCommandPalette(doc: Document = document): void {
   const copiedMessage = dialog.dataset.toastCopied ?? 'Email address copied to clipboard.';
   const failedMessage =
     dialog.dataset.toastFailed ?? 'Clipboard unavailable — use Compose Email instead.';
+  const themeDarkMessage = dialog.dataset.toastThemeDark ?? 'Switched to Dark theme.';
+  const themeLightMessage = dialog.dataset.toastThemeLight ?? 'Switched to Light theme.';
 
   let visibleEntries: CommandOptionEntry[] = [...entries];
   let activeIndex = 0;
@@ -186,8 +188,14 @@ export function initCommandPalette(doc: Document = document): void {
     input.setAttribute('aria-expanded', String(dialog.open && hasResults));
 
     if (countEl) {
-      countEl.textContent =
-        visibleEntries.length === 1 ? '1 command' : `${visibleEntries.length} commands`;
+      if (countEl.dataset.countFormat === 'label-first') {
+        const label = countEl.dataset.countLabel ?? 'Commands:';
+        countEl.textContent = `${label} ${visibleEntries.length}`;
+      } else {
+        const singular = countEl.dataset.countSingular ?? 'command';
+        const plural = countEl.dataset.countPlural ?? 'commands';
+        countEl.textContent = `${visibleEntries.length} ${visibleEntries.length === 1 ? singular : plural}`;
+      }
     }
 
     setActiveIndex(hasResults ? 0 : -1, false);
@@ -274,8 +282,8 @@ export function initCommandPalette(doc: Document = document): void {
     if (actionType === 'toggle-theme') {
       closePalette(true);
       window.dispatchEvent(new CustomEvent('portfolio:toggle-theme'));
-      const nextTheme = doc.documentElement.dataset.theme === 'light' ? 'Light' : 'Dark';
-      showToast(`Switched to ${nextTheme} theme.`);
+      const isLight = doc.documentElement.dataset.theme === 'light';
+      showToast(isLight ? themeLightMessage : themeDarkMessage);
     }
   };
 

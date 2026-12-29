@@ -1,0 +1,94 @@
+---
+import { getCollection } from 'astro:content';
+import { getUiCopy } from '../../domain/i18n/index.js';
+import type { DossierBundle } from '../../domain/i18n/localize.js';
+import { getCategoryCounts } from '../../domain/project-filter.js';
+import { type Locale, localeHomeRoute, PRIMARY_OG_ROUTE } from '../../domain/route-contract.js';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { resolveLocalizedHomeData } from '../../lib/localized-content.js';
+import BackgroundLedger from '../BackgroundLedger.astro';
+import BenchmarksLedger from '../BenchmarksLedger.astro';
+import BotSafeContact from '../BotSafeContact.astro';
+import HeroDossier from '../HeroDossier.astro';
+import SupportingLabs from '../SupportingLabs.astro';
+import SystemsIndex from '../SystemsIndex.astro';
+
+export interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const copy = getUiCopy(locale);
+
+const [
+  profileEntries,
+  projectEntries,
+  benchmarkEntries,
+  labEntries,
+  educationEntries,
+  credentialEntries,
+  languageEntries,
+  readingEntries,
+  milestoneEntries,
+  stackEntries,
+] = await Promise.all([
+  getCollection('profile'),
+  getCollection('projects'),
+  getCollection('benchmarks'),
+  getCollection('labs'),
+  getCollection('education'),
+  getCollection('credentials'),
+  getCollection('languages'),
+  getCollection('reading'),
+  getCollection('milestones'),
+  getCollection('stack'),
+]);
+
+const canonicalProfile = profileEntries[0]?.data;
+if (!canonicalProfile) {
+  throw new Error('Missing profile entry in src/content/profile.json');
+}
+
+const canonicalDossier: DossierBundle = {
+  profile: canonicalProfile,
+  benchmarks: benchmarkEntries.map((entry) => entry.data),
+  labs: labEntries.map((entry) => entry.data),
+  education: educationEntries.map((entry) => entry.data),
+  credentials: credentialEntries.map((entry) => entry.data),
+  languages: languageEntries.map((entry) => entry.data),
+  reading: readingEntries.map((entry) => entry.data),
+  milestones: milestoneEntries.map((entry) => entry.data),
+  stack: stackEntries.map((entry) => entry.data),
+};
+
+const canonicalProjects = projectEntries.map((entry) => entry.data);
+const data = resolveLocalizedHomeData(canonicalDossier, canonicalProjects, locale);
+const categoryCounts = getCategoryCounts(data.projects);
+---
+
+<BaseLayout
+  title={`${data.profile.brandName} — ${copy.seo.homeTitleSuffix}`}
+  description={data.profile.tagline}
+  canonicalPath={localeHomeRoute(locale)}
+  ogImagePath={PRIMARY_OG_ROUTE}
+  ogType="website"
+  profile={data.profile}
+  projects={data.projects}
+  copy={copy}
+>
+  <slot name="head" slot="head" />
+  <HeroDossier profile={data.profile} flagshipCount={data.projects.length} copy={copy} />
+  <SystemsIndex projects={data.projects} categoryCounts={categoryCounts} copy={copy} />
+  <BenchmarksLedger benchmarks={data.benchmarks} copy={copy} />
+  <SupportingLabs labs={data.labs} copy={copy} />
+  <BackgroundLedger
+    education={data.education}
+    credentials={data.credentials}
+    languages={data.languages}
+    reading={data.reading}
+    milestones={data.milestones}
+    stack={data.stack}
+    copy={copy}
+  />
+  <BotSafeContact profile={data.profile} copy={copy} />
+</BaseLayout>

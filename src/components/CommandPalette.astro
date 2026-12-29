@@ -1,6 +1,6 @@
 ---
-import type { UiCopy } from '../domain/i18n/en.js';
-import type { CommandActionType, CommandItem, Profile } from '../domain/schemas.js';
+import type { UiCopy } from '../domain/i18n/types.js';
+import type { CommandItem, Profile } from '../domain/schemas.js';
 
 export interface Props {
   items: readonly CommandItem[];
@@ -11,14 +11,11 @@ export interface Props {
 const { items, profile, copy } = Astro.props;
 const cipher = profile.contactCipher;
 const firstOptionId = items[0] ? `cmd-opt-${items[0].id}` : undefined;
-
-const ACTION_HINT: Readonly<Record<CommandActionType, string>> = {
-  navigate: '↵',
-  download: 'PDF ↗',
-  external: '↗',
-  'copy-email': 'Copy',
-  'toggle-theme': 'Theme',
-};
+const palette = copy.commandPalette;
+const initialCountText =
+  palette.countFormat === 'label-first'
+    ? `${palette.countLabel} ${items.length}`
+    : `${items.length} ${items.length === 1 ? palette.countSingular : palette.countPlural}`;
 ---
 
 <dialog
@@ -29,7 +26,9 @@ const ACTION_HINT: Readonly<Record<CommandActionType, string>> = {
   data-cipher-domain={cipher.domainCodes.join(',')}
   data-toast-copied={copy.contact.copiedToast}
   data-toast-failed={copy.contact.copyFailedToast}
-  aria-label={copy.commandPalette.dialogLabel}
+  data-toast-theme-dark={palette.themeSwitchedDark}
+  data-toast-theme-light={palette.themeSwitchedLight}
+  aria-label={palette.dialogLabel}
   aria-modal="true"
   class="m-auto max-h-[85dvh] w-[min(94vw,42rem)] overflow-hidden rounded border border-[var(--border-strong)] bg-[var(--bg-dialog)] p-0 text-[var(--text-primary)] backdrop:bg-black/75"
 >
@@ -52,7 +51,7 @@ const ACTION_HINT: Readonly<Record<CommandActionType, string>> = {
       </svg>
 
       <label for="command-palette-input" class="sr-only">
-        {copy.commandPalette.dialogLabel}
+        {palette.dialogLabel}
       </label>
       <input
         id="command-palette-input"
@@ -63,7 +62,7 @@ const ACTION_HINT: Readonly<Record<CommandActionType, string>> = {
         aria-autocomplete="list"
         aria-controls="command-palette-listbox"
         aria-activedescendant={firstOptionId}
-        placeholder={copy.commandPalette.inputPlaceholder}
+        placeholder={palette.inputPlaceholder}
         autocomplete="off"
         spellcheck="false"
         class="min-h-11 min-w-0 flex-1 bg-transparent text-sm text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:outline-none"
@@ -74,9 +73,13 @@ const ACTION_HINT: Readonly<Record<CommandActionType, string>> = {
         data-command-close
         class="inline-flex min-h-11 shrink-0 cursor-pointer items-center gap-1.5 rounded border border-[var(--border-strong)] bg-[var(--bg-dialog)] px-3 py-1.5 text-xs font-medium text-[var(--text-primary)] transition-colors duration-150 hover:bg-[var(--bg-raised)]"
       >
-        <span>Close</span>
-        <span aria-hidden="true" class="hidden tabular-nums-mono text-[var(--text-muted)] sm:inline">
-          Esc
+        <span>{palette.closeButtonLabel}</span>
+        <span
+          dir="ltr"
+          aria-hidden="true"
+          class="hidden tabular-nums-mono text-[var(--text-muted)] sm:inline"
+        >
+          {palette.escHint}
         </span>
       </button>
     </div>
@@ -85,7 +88,7 @@ const ACTION_HINT: Readonly<Record<CommandActionType, string>> = {
       id="command-palette-listbox"
       role="listbox"
       tabindex="0"
-      aria-label="Available commands"
+      aria-label={palette.listboxLabel}
       data-command-list
       class="min-h-0 flex-1 space-y-1 overflow-y-auto p-2"
     >
@@ -115,10 +118,10 @@ const ACTION_HINT: Readonly<Record<CommandActionType, string>> = {
             </div>
             <div class="flex shrink-0 items-center gap-2 tabular-nums-mono text-[0.7rem]">
               <span class="rounded border border-[var(--border-hairline)] bg-[var(--bg-surface)] px-1.5 py-0.5 uppercase tracking-wider text-[var(--text-muted)]">
-                {item.group}
+                {palette.groupLabels[item.group]}
               </span>
               <span aria-hidden="true" class="hidden text-[var(--accent-text)] sm:inline">
-                {ACTION_HINT[item.actionType]}
+                {palette.actionHints[item.actionType]}
               </span>
             </div>
           </li>
@@ -132,17 +135,17 @@ const ACTION_HINT: Readonly<Record<CommandActionType, string>> = {
       class="flex flex-col items-center justify-center gap-3 px-4 py-10 text-center"
     >
       <p class="font-display text-2xl text-[var(--text-primary)]">
-        {copy.commandPalette.emptyHeading}
+        {palette.emptyHeading}
       </p>
       <p class="max-w-[44ch] text-xs leading-relaxed text-[var(--text-secondary)]">
-        {copy.commandPalette.emptySuggestion}
+        {palette.emptySuggestion}
       </p>
       <button
         type="button"
         data-command-reset
         class="mt-1 inline-flex min-h-11 cursor-pointer items-center justify-center rounded border border-[var(--border-strong)] bg-[var(--bg-surface)] px-4 py-2 text-xs font-medium text-[var(--text-primary)] transition-colors duration-150 hover:bg-[var(--bg-raised)]"
       >
-        Clear search
+        {palette.clearSearchLabel}
       </button>
     </div>
 
@@ -150,11 +153,19 @@ const ACTION_HINT: Readonly<Record<CommandActionType, string>> = {
       class="flex flex-wrap items-center justify-between gap-2 border-t border-[var(--border-hairline)] bg-[var(--bg-surface)] px-4 py-2.5 tabular-nums-mono text-[0.7rem] text-[var(--text-muted)]"
     >
       <div class="flex flex-wrap items-center gap-3">
-        <span>↑↓ Navigate</span>
-        <span>↵ Execute</span>
-        <span>{copy.commandPalette.closeHint}</span>
+        <span>{palette.navHint}</span>
+        <span>{palette.executeHint}</span>
+        <span>{palette.closeHint}</span>
       </div>
-      <span data-command-count>{items.length} commands</span>
+      <span
+        data-command-count
+        data-count-format={palette.countFormat}
+        data-count-label={palette.countLabel}
+        data-count-singular={palette.countSingular}
+        data-count-plural={palette.countPlural}
+      >
+        {initialCountText}
+      </span>
     </div>
   </div>
 </dialog>

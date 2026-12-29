@@ -1,14 +1,17 @@
 ---
+import type { UiCopy } from '../domain/i18n/types.js';
 import type { ProjectVisual } from '../domain/schemas.js';
 
 export interface Props {
   visuals: readonly ProjectVisual[];
-  heading: string;
-  zoomHint: string;
+  copy: UiCopy;
 }
 
-const { visuals, heading, zoomHint } = Astro.props;
+const { visuals, copy } = Astro.props;
 const isSingle = visuals.length === 1;
+const heading = copy.caseStudy.visualsHeading;
+const zoomHint = copy.caseStudy.zoomHint;
+const plateUnit = visuals.length === 1 ? copy.caseStudy.plateSingular : copy.caseStudy.platePlural;
 ---
 
 <section
@@ -19,7 +22,7 @@ const isSingle = visuals.length === 1;
   <div class="flex flex-wrap items-end justify-between gap-3">
     <div class="space-y-1.5">
       <p class="tabular-nums-mono text-xs font-medium tracking-widest uppercase text-[var(--accent-text)]">
-        02 / {heading}
+        <span dir="ltr">02</span> / {heading}
       </p>
       <h2
         id="case-visuals-heading"
@@ -29,16 +32,16 @@ const isSingle = visuals.length === 1;
       </h2>
     </div>
     <p class="tabular-nums-mono text-xs text-[var(--text-muted)]">
-      {String(visuals.length).padStart(2, '0')} {visuals.length === 1 ? 'plate' : 'plates'} · Click or press Enter to zoom
+      <span dir="ltr">{String(visuals.length).padStart(2, '0')}</span> {plateUnit} ·{' '}
+      {copy.caseStudy.plateHint}
     </p>
   </div>
 
   <div class:list={['mt-6 grid gap-6', isSingle ? 'grid-cols-1' : 'md:grid-cols-2']}>
     {
       visuals.map((visual, index) => {
-        const frameClass = isSingle
-          ? 'aspect-[16/10] max-h-[34rem]'
-          : 'aspect-[16/10]';
+        const frameClass = isSingle ? 'aspect-[16/10] max-h-[34rem]' : 'aspect-[16/10]';
+        const localizedKind = copy.caseStudy.visualKinds[visual.kind];
 
         return (
           <figure class="flex flex-col overflow-hidden rounded border border-[var(--border-hairline)] bg-[var(--bg-surface)]">
@@ -51,10 +54,15 @@ const isSingle = visuals.length === 1;
               data-lightbox-caption={visual.caption}
               data-lightbox-width={String(visual.width)}
               data-lightbox-height={String(visual.height)}
-              data-lightbox-kind={visual.kind}
+              data-lightbox-kind={localizedKind}
               class="group relative block w-full cursor-zoom-in border-b border-[var(--border-hairline)] bg-[var(--bg-raised)] p-0 text-start transition-colors duration-150 hover:bg-[var(--bg-canvas)]"
             >
-              <span class:list={['flex w-full items-center justify-center overflow-hidden p-2 sm:p-3', frameClass]}>
+              <span
+                class:list={[
+                  'flex w-full items-center justify-center overflow-hidden p-2 sm:p-3',
+                  frameClass,
+                ]}
+              >
                 <img
                   src={visual.src}
                   alt={visual.alt}
@@ -67,7 +75,7 @@ const isSingle = visuals.length === 1;
               </span>
               <span class="flex min-h-11 items-center justify-between gap-3 border-t border-[var(--border-hairline)] bg-[var(--bg-surface)] px-4 py-2 text-xs">
                 <span class="tabular-nums-mono uppercase tracking-wider text-[var(--text-muted)]">
-                  {String(index + 1).padStart(2, '0')} · {visual.kind}
+                  <span dir="ltr">{String(index + 1).padStart(2, '0')}</span> · {localizedKind}
                 </span>
                 <span class="inline-flex items-center gap-1.5 font-medium text-[var(--accent-text)] group-hover:underline">
                   <span>{zoomHint}</span>

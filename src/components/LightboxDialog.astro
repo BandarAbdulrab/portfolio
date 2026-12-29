@@ -1,5 +1,5 @@
 ---
-import type { UiCopy } from '../domain/i18n/en.js';
+import type { UiCopy } from '../domain/i18n/types.js';
 import type { ProjectVisual } from '../domain/schemas.js';
 
 export interface Props {
@@ -24,14 +24,14 @@ const totalFormatted = String(visuals.length).padStart(2, '0');
       <div class="flex max-h-[92dvh] flex-col">
         <div class="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--border-hairline)] px-4 py-3 sm:px-5">
           <div class="flex flex-wrap items-center gap-3 tabular-nums-mono text-xs">
-            <span data-lightbox-counter class="font-medium text-[var(--accent-text)]">
+            <span data-lightbox-counter dir="ltr" class="font-medium text-[var(--accent-text)]">
               01 / {totalFormatted}
             </span>
             <span
               data-lightbox-kind
               class="rounded border border-[var(--border-hairline)] bg-[var(--bg-raised)] px-2 py-0.5 uppercase tracking-wider text-[var(--text-muted)]"
             >
-              {initialVisual.kind}
+              {copy.caseStudy.visualKinds[initialVisual.kind]}
             </span>
           </div>
 
@@ -42,8 +42,8 @@ const totalFormatted = String(visuals.length).padStart(2, '0');
               hidden={!hasMultiple}
               class="inline-flex min-h-11 cursor-pointer items-center gap-1 rounded border border-[var(--border-strong)] bg-[var(--bg-surface)] px-3 py-1.5 text-xs font-medium text-[var(--text-primary)] transition-colors duration-150 hover:bg-[var(--bg-raised)]"
             >
-              <span aria-hidden="true">←</span>
-              <span>Prev</span>
+              <span aria-hidden="true">{copy.arrows.back}</span>
+              <span>{copy.lightbox.prevLabel}</span>
             </button>
             <button
               type="button"
@@ -51,18 +51,17 @@ const totalFormatted = String(visuals.length).padStart(2, '0');
               hidden={!hasMultiple}
               class="inline-flex min-h-11 cursor-pointer items-center gap-1 rounded border border-[var(--border-strong)] bg-[var(--bg-surface)] px-3 py-1.5 text-xs font-medium text-[var(--text-primary)] transition-colors duration-150 hover:bg-[var(--bg-raised)]"
             >
-              <span>Next</span>
-              <span aria-hidden="true">→</span>
+              <span>{copy.lightbox.nextLabel}</span>
+              <span aria-hidden="true">{copy.arrows.forward}</span>
             </button>
             <button
               type="button"
               data-lightbox-close
               class="inline-flex min-h-11 cursor-pointer items-center gap-1.5 rounded border border-[var(--border-strong)] bg-[var(--bg-surface)] px-3.5 py-1.5 text-xs font-medium text-[var(--text-primary)] transition-colors duration-150 hover:bg-[var(--bg-raised)]"
             >
-              <span>Close</span>
-              <span class="sr-only">{copy.lightbox.closeLabel.replace(/^Close\b/i, '')}</span>
-              <span aria-hidden="true" class="tabular-nums-mono text-[var(--text-muted)]">
-                Esc
+              <span>{copy.lightbox.closeButtonLabel}</span>
+              <span dir="ltr" aria-hidden="true" class="tabular-nums-mono text-[var(--text-muted)]">
+                {copy.lightbox.escHint}
               </span>
             </button>
           </div>
