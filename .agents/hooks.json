@@ -1,0 +1,35 @@
+{
+  "portable-safety-and-quality": {
+    "PreToolUse": [
+      {
+        "matcher": "run_command|edit_file|write_file",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python ../scripts/agent/guard-command.py --format=antigravity",
+            "timeout": 5
+          }
+        ]
+      }
+    ],
+    "PostToolUse": [
+      {
+        "matcher": "edit_file|write_file",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python ../scripts/agent/check-fast.py",
+            "timeout": 15
+          }
+        ]
+      }
+    ],
+    "Stop": [
+      {
+        "type": "command",
+        "command": "python ../scripts/agent/stop-verify.py",
+        "timeout": 25
+      }
+    ]
+  }
+}

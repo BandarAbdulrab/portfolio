@@ -1,0 +1,103 @@
+{
+  "project": "bandarabdulrab.dev-v2",
+  "tier": "Tier 2.5",
+  "branch": "v2-rebuild",
+  "tasks": [
+    {
+      "id": "T0-skeleton",
+      "title": "Iteration 0: Walking Skeleton, Astro 7.5 + Tailwind v4 + CSP Option A Harness",
+      "status": "not_started",
+      "acceptance_criteria": [
+        "Astro 7.5 + Strict TS + Tailwind v4 (@tailwindcss/vite) builds cleanly to static dist/",
+        "vercel.json declares strict CSP Option A headers and /theme-init.js prevents FOUC without inline scripts",
+        "Biome, astro check, tsc --noEmit, Vitest smoke, and Playwright smoke pass via verify.ps1"
+      ],
+      "verify_cmd": "powershell -File scripts/agent/verify.ps1",
+      "commit_sha": ""
+    },
+    {
+      "id": "T1-domain-content",
+      "title": "Slice 1: Hexagonal Domain Core, Zod 4 Collections & Content Guardrails",
+      "status": "not_started",
+      "acceptance_criteria": [
+        "All 6 flagship systems, 5 labs, 5 benchmark rows, credentials, education, and trajectory validate under Zod 4 strict schemas",
+        "Automated guardrail tests prove zero banned topics, zero dead URLs, honest Slinga manuscript wording, and zero raw email leakage",
+        "Pure unit tests pass for route-contract, project-filter, command-search, and contact-cipher"
+      ],
+      "verify_cmd": "powershell -File scripts/agent/verify.ps1",
+      "commit_sha": ""
+    },
+    {
+      "id": "T2-media-assets",
+      "title": "Slice 2: Verified Media Optimization, Resume/CV PDFs & Bespoke SVG Plates",
+      "status": "not_started",
+      "acceptance_criteria": [
+        "Resume and CV PDFs exist at public/docs/Bandar_Abdulrab_Resume.pdf and Bandar_Abdulrab_CV.pdf with valid %PDF headers",
+        "All local verified project images and portrait are optimized into WebP with explicit dimensions",
+        "Bespoke editorial SVG architecture/UI visuals created for MediaVerse and K24Klik"
+      ],
+      "verify_cmd": "powershell -File scripts/agent/verify.ps1",
+      "commit_sha": ""
+    },
+    {
+      "id": "T3-home-editorial",
+      "title": "Slice 3: Royal Amethyst Swiss Editorial Home Page & Bot-Safe Contact",
+      "status": "not_started",
+      "acceptance_criteria": [
+        "Home page renders all 5 numbered sections using CSS Logical Properties and self-hosted fonts",
+        "Category filter, theme toggle (zero-FOUC), and bot-safe contact (mailto + copy toast) work cleanly",
+        "Playwright + axe-core pass with 0 critical/serious issues and 0px overflow across 360px-1440px in Dark & Light modes"
+      ],
+      "verify_cmd": "powershell -File scripts/agent/verify.ps1",
+      "commit_sha": ""
+    },
+    {
+      "id": "T4-case-studies",
+      "title": "Slice 4: 6 Flagship Case Study Pages & Native Dialog Lightbox",
+      "status": "not_started",
+      "acceptance_criteria": [
+        "All 6 exact /projects/<slug> routes render verified content, metrics, caveats, and external links",
+        "Native <dialog> lightbox opens/closes via click and keyboard (Esc) and restores focus",
+        "Playwright + axe-core pass across all 6 routes in Dark & Light modes"
+      ],
+      "verify_cmd": "powershell -File scripts/agent/verify.ps1",
+      "commit_sha": ""
+    },
+    {
+      "id": "T5-command-palette",
+      "title": "Slice 5: Native Dialog Keyboard Command Palette (Ctrl/Cmd+K)",
+      "status": "not_started",
+      "acceptance_criteria": [
+        "Ctrl+K / Cmd+K and header Search pill open native <dialog> Command Palette on every page",
+        "Fuzzy search filters projects, sections, PDFs, links, email copy, and theme toggle with keyboard navigation",
+        "Empty state, Esc close, focus restore, and 360px mobile layout pass Playwright + axe-core"
+      ],
+      "verify_cmd": "powershell -File scripts/agent/verify.ps1",
+      "commit_sha": ""
+    },
+    {
+      "id": "T6-og-seo",
+      "title": "Slice 6: Deterministic 1200x630 Raster PNG OG Cards, SEO & Route Contract",
+      "status": "not_started",
+      "acceptance_criteria": [
+        "Build-time Satori + Resvg emit valid 1200x630 PNGs at dist/og-card.png and dist/og/<slug>.png",
+        "Every HTML page emits canonical link, per-page og:url, absolute raster og:image, and clean JSON-LD",
+        "Dist contract test verifies all 10 preserved URLs and zero raw email matches across entire dist/"
+      ],
+      "verify_cmd": "powershell -File scripts/agent/verify.ps1",
+      "commit_sha": ""
+    },
+    {
+      "id": "T7-polish-audit",
+      "title": "Slice 7: JS Budget, Lighthouse 95-100, CSP Proof & NFR README",
+      "status": "not_started",
+      "acceptance_criteria": [
+        "Total gzipped client JS < 10 KiB and Lighthouse 95-100 across Perf/A11y/BP/SEO with CLS = 0.000",
+        "0 console errors, 0 CSP violations, 0 third-party requests, and 0 cookies verified in Playwright",
+        "README.md includes complete NFR Priority Matrix; ready for clean-slate adversarial-review & pre-launch-audit"
+      ],
+      "verify_cmd": "powershell -File scripts/agent/verify.ps1",
+      "commit_sha": ""
+    }
+  ]
+}

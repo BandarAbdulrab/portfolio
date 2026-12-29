@@ -1,8 +1,31 @@
+# --- AI SWE Starter Kit Security & Local Exclusions ---
+# Secrets & Credentials (NEVER commit; commit only empty .env.example)
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+*.jks
+*service-account*.json
+*credentials*.json
+
+# Private Local Security Audits, Threat Notes, Heap Dumps & Ephemeral Agent State
+.local/
+.agents/handoff.md
+*.heapsnapshot
+*.cpuprofile
+memray-*.bin
+
+# Common OS & Editor Artifacts
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Node / Astro / Playwright Build & Test Artifacts
 node_modules/
 dist/
 .astro/
-.vercel/
-.env
-.env.*
-.DS_Store
-Thumbs.db
+playwright-report/
+test-results/
