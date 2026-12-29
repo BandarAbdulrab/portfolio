@@ -10,6 +10,8 @@
 *.jks
 *service-account*.json
 *credentials*.json
+# Allow public portfolio certifications collection (zero secrets)
+!/src/content/credentials.json
 
 # Private Local Security Audits, Threat Notes, Heap Dumps & Ephemeral Agent State
 .local/

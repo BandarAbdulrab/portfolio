@@ -196,3 +196,20 @@
   - `tests/e2e/security-and-routes.spec.ts` mechanically enforces `0px` horizontal overflow across all 7 canonical routes at `375×812` + `32px` root (`Page.setFontSizes`), `>= 24×24px` across all visible desktop interactive controls at `1440×900`, `COOP: same-origin` on all routes, immutable `Cache-Control` strictly on `/_astro/*`, and `404` on raw `GET //evil.example.com`.
   - `tests/unit/assets-contract.test.ts` enforces `OFL-LICENSES.txt` parity with all 5 `.woff` files; `tests/unit/smoke.test.ts` locks `--ignore-scripts`, `docs/RUNBOOK.md`, and `vercel.json` `COOP`/caching rules.
 - **Links:** `src/components/Header.astro`, `src/components/BenchmarksLedger.astro`, `src/components/SupportingLabs.astro`, `src/components/BackgroundLedger.astro`, `src/components/BotSafeContact.astro`, `src/assets/fonts/OFL-LICENSES.txt`, `docs/RUNBOOK.md`, `.github/workflows/ci.yml`, `scripts/agent/verify.sh`, `vercel.json`, `tests/e2e/static-server.mjs`
+
+---
+
+### `[2026-12-30]` DL-012: Final Gate 3 CI Fixes — `.gitignore` Negation for Public `src/content/credentials.json` & Trivy Compound SPDX Matching
+- **Context / Trigger:** First remote GitHub Actions CI run (`52574508588`) on PR #1 (`v2-rebuild`) surfaced two environment-only issues that local runs could not see:
+  1. `.gitignore` matched `*credentials*.json`, silently excluding `src/content/credentials.json` (public certifications collection, zero secrets) from Git while leaving it present locally (`ENOENT` in CI Vitest and `[file-loader] File not found` in Astro build).
+  2. Trivy v0.70's `license.ignored` flagged build-time `@img/sharp-*` compound SPDX expressions (`Apache-2.0 AND LGPL-3.0-or-later`, `Apache-2.0 AND LGPL-3.0-or-later AND MIT`) when only `LGPL-3.0-or-later` was listed.
+- **Decision:**
+  1. Add an explicit narrow negation `!/src/content/credentials.json` immediately below `*credentials*.json` in `.gitignore` and track `src/content/credentials.json` in Git, keeping `*credentials*.json` blocked everywhere else in the repo.
+  2. Extend `trivy.yaml` `license.ignored` with permissive components (`Apache-2.0`, `MIT`) and the exact `@img/sharp-*` compound SPDX strings (`"Apache-2.0 AND LGPL-3.0-or-later"`, `"Apache-2.0 AND LGPL-3.0-or-later AND MIT"`), preserving `HIGH`/`CRITICAL` enforcement on strong copyleft (`GPL`, `AGPL`, `SSPL`, etc.).
+- **Rejected Alternatives:**
+  - *Removing `*credentials*.json` globally from `.gitignore`:* Weakens secret-leak prevention for accidental cloud/service credential files.
+  - *Disabling Trivy's `license` scanner in CI:* Sacrifices automated strong-copyleft compliance checking for future dependency updates.
+- **Invariants Created:**
+  - All 15 content JSON files under `src/content/**` (including `src/content/credentials.json`) are tracked in Git and validated identically in CI and Vercel Preview builds.
+  - Trivy remains enforced at `exit-code: '1'` across `vuln,secret,license` (`CRITICAL,HIGH`).
+- **Links:** `.gitignore`, `src/content/credentials.json`, `trivy.yaml`
