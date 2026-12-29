@@ -1,206 +1,302 @@
 ---
-import Layout from '../../layouts/Layout.astro';
-import { FLAGSHIP_PROJECTS, type FlagshipProject } from '../../data/projects';
+import { getCollection } from 'astro:content';
+import type { GetStaticPaths } from 'astro';
+import CaseStudyMetrics from '../../components/CaseStudyMetrics.astro';
+import LightboxDialog from '../../components/LightboxDialog.astro';
+import VisualGallery from '../../components/VisualGallery.astro';
+import { enCopy } from '../../domain/i18n/en.js';
+import { sortFlagshipProjects } from '../../domain/project-filter.js';
+import { projectRoute } from '../../domain/route-contract.js';
+import type { FlagshipProject, Profile, ProjectLinkKind } from '../../domain/schemas.js';
+import BaseLayout from '../../layouts/BaseLayout.astro';
 
-export function getStaticPaths() {
-  return FLAGSHIP_PROJECTS.map((project) => ({
-    params: { slug: project.slug },
-    props: { project },
-  }));
-}
-
-interface Props {
+export interface Props {
   project: FlagshipProject;
+  projects: readonly FlagshipProject[];
+  previousProject: FlagshipProject | null;
+  nextProject: FlagshipProject | null;
+  profile: Profile;
 }
 
-const { project } = Astro.props;
-const ogMap: Record<string, string> = {
-  mediaverse: '/images/mediaverse-og.png',
-  'k24klik-flutter-redesign': '/images/k24klik-og.png',
+export const getStaticPaths: GetStaticPaths = async () => {
+  const [projectEntries, profileEntries] = await Promise.all([
+    getCollection('projects'),
+    getCollection('profile'),
+  ]);
+
+  const profile = profileEntries[0]?.data;
+  if (!profile) {
+    throw new Error('Missing profile entry in src/content/profile.json');
+  }
+
+  const ordered = sortFlagshipProjects(projectEntries.map((entry) => entry.data));
+
+  return ordered.map((project, index) => ({
+    params: { slug: project.slug },
+    props: {
+      project,
+      projects: ordered,
+      previousProject: index > 0 ? (ordered[index - 1] ?? null) : null,
+      nextProject: index < ordered.length - 1 ? (ordered[index + 1] ?? null) : null,
+      profile,
+    },
+  }));
 };
-const resolvedOgPath = ogMap[project.slug] ?? project.image;
-const projectOgImage = new URL(resolvedOgPath, Astro.site ?? 'https://bandarabdulrab.dev').href;
+
+const { project, projects, previousProject, nextProject, profile } = Astro.props;
+const copy = enCopy;
+const dossierNumber = String(project.order).padStart(2, '0');
+
+const LINK_KIND_BADGE: Readonly<Record<ProjectLinkKind, string>> = {
+  github: 'Source',
+  live: 'Live App',
+  figma: 'Prototype',
+  releases: 'Release',
+  manuscript: 'Manuscript PDF',
+};
 ---
 
-<Layout
-  title={`${project.shortTitle} — Case Study | Bandar Abdulrab`}
+<BaseLayout
+  title={`${project.shortTitle} — ${profile.brandName}`}
   description={project.tagline}
-  ogImage={projectOgImage}
+  canonicalPath={projectRoute(project.slug)}
+  ogImagePath={project.ogImagePath}
+  ogType="article"
+  project={project}
+  projects={projects}
+  profile={profile}
+  copy={copy}
 >
-  <article class="mx-auto max-w-4xl px-4 py-12 sm:px-6 sm:py-16 lg:px-8">
-    <a
-      href="/#projects"
-      class="inline-flex items-center gap-1.5 font-mono text-xs font-semibold text-violet-700 hover:underline dark:text-violet-400"
-    >
-      ← Back to all projects
-    </a>
+  <article aria-labelledby="case-study-title">
+    <nav aria-label="Breadcrumb" class="pb-6">
+      <a
+        href="/#systems"
+        class="inline-flex min-h-11 items-center gap-2 tabular-nums-mono text-xs font-medium text-[var(--accent-text)] underline-offset-4 hover:underline"
+      >
+        <span aria-hidden="true">←</span>
+        <span>{copy.caseStudy.backToSystems}</span>
+      </a>
+    </nav>
 
-    <header class="mt-6">
-      <div class="flex flex-wrap items-center gap-2.5">
-        <span class="rounded-md bg-violet-50 px-2.5 py-1 font-mono text-xs font-semibold text-violet-800 dark:bg-violet-500/15 dark:text-violet-300">
-          {project.category}
-        </span>
-        <span class="font-mono text-xs text-slate-500 dark:text-violet-300/60">{project.year}</span>
-        {project.statusNote && (
-          <span class="rounded-md bg-amber-50 px-2.5 py-1 font-mono text-xs font-medium text-amber-800 dark:bg-amber-500/15 dark:text-amber-300">
-            {project.statusNote}
-          </span>
-        )}
+    <header class="border-t border-[var(--border-hairline)] pt-8 pb-10 sm:pt-10 sm:pb-12">
+      <div class="flex flex-wrap items-center justify-between gap-3 tabular-nums-mono text-xs">
+        <p class="font-medium tracking-widest uppercase text-[var(--accent-text)]">
+          DOSSIER {dossierNumber} · {project.category}
+        </p>
+        <p class="text-[var(--text-muted)]">{project.yearRange}</p>
       </div>
 
-      <h1 class="mt-3 font-display text-3xl font-bold tracking-tight text-[#110E1B] sm:text-4xl dark:text-white">
+      <h1
+        id="case-study-title"
+        class="mt-4 font-display text-4xl leading-[1.08] tracking-tight text-[var(--text-primary)] editorial-wrap sm:text-5xl lg:text-6xl"
+      >
         {project.title}
       </h1>
 
-      <p class="mt-2 text-sm font-medium text-slate-600 dark:text-violet-300/75">
-        Role: <strong class="font-semibold text-[#110E1B] dark:text-white">{project.role}</strong>
+      <p class="mt-4 max-w-[65ch] text-base leading-relaxed text-[var(--text-secondary)] sm:text-lg">
+        {project.tagline}
       </p>
 
-      <p class="mt-4 text-base leading-relaxed text-slate-700 dark:text-violet-100/80">
-        {project.summary}
-      </p>
+      <div
+        class="mt-6 grid gap-4 rounded border border-[var(--border-hairline)] bg-[var(--bg-surface)] p-4 sm:grid-cols-12 sm:p-5"
+      >
+        <div class="space-y-1 sm:col-span-5">
+          <p class="tabular-nums-mono text-xs font-medium uppercase tracking-wider text-[var(--text-muted)]">
+            Role & Ownership
+          </p>
+          <p class="text-sm font-medium leading-relaxed text-[var(--text-primary)] editorial-wrap">
+            {project.role}
+          </p>
+        </div>
 
-      <!-- Action Links -->
-      <div class="mt-6 flex flex-wrap gap-3">
-        <a
-          href={project.githubUrl}
-          target="_blank"
-          rel="noopener noreferrer"
-          class="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-violet-700 to-purple-700 px-4 py-2.5 text-sm font-semibold text-white transition-all hover:from-violet-800 hover:to-purple-800 dark:from-violet-400 dark:to-fuchsia-400 dark:text-[#0B0816] dark:hover:from-violet-300 dark:hover:to-fuchsia-300"
+        <div
+          class="space-y-1 border-t border-[var(--border-hairline)] pt-4 sm:col-span-7 sm:border-t-0 sm:border-s sm:ps-5 sm:pt-0"
         >
-          View Source on GitHub →
-        </a>
+          <p class="tabular-nums-mono text-xs font-medium uppercase tracking-wider text-[var(--text-muted)]">
+            {copy.caseStudy.problemHeading}
+          </p>
+          <p class="max-w-[65ch] text-sm leading-relaxed text-[var(--text-secondary)] editorial-wrap">
+            {project.problem}
+          </p>
+        </div>
+      </div>
 
-        {project.liveUrl && (
-          <a
-            href={project.liveUrl}
-            target="_blank"
-            rel="noopener noreferrer"
-            class="inline-flex items-center gap-2 rounded-xl border border-emerald-300 bg-emerald-50 px-4 py-2.5 text-sm font-semibold text-emerald-900 transition-colors hover:bg-emerald-100 dark:border-emerald-500/40 dark:bg-emerald-500/15 dark:text-emerald-300 dark:hover:bg-emerald-500/25"
-          >
-            Open Live Web App ↗
-          </a>
-        )}
-
-        {project.manuscriptUrl && (
-          <a
-            href={project.manuscriptUrl}
-            target="_blank"
-            rel="noopener noreferrer"
-            class="inline-flex items-center gap-2 rounded-xl border border-fuchsia-300 bg-fuchsia-50 px-4 py-2.5 text-sm font-semibold text-fuchsia-950 transition-colors hover:bg-fuchsia-100 dark:border-fuchsia-500/40 dark:bg-fuchsia-500/15 dark:text-fuchsia-200 dark:hover:bg-fuchsia-500/25"
-          >
-            Read Technical Manuscript (PDF) ↗
-          </a>
-        )}
-
-        {project.releaseUrl && (
-          <a
-            href={project.releaseUrl}
-            target="_blank"
-            rel="noopener noreferrer"
-            class="inline-flex items-center gap-2 rounded-xl border border-violet-300 bg-white px-4 py-2.5 text-sm font-semibold text-violet-950 transition-colors hover:bg-violet-50 dark:border-violet-700 dark:bg-[#130E24] dark:text-violet-100 dark:hover:bg-[#1C1435]"
-          >
-            Download Releases (APK / EXE)
-          </a>
-        )}
-
-        {project.figmaUrl && (
-          <a
-            href={project.figmaUrl}
-            target="_blank"
-            rel="noopener noreferrer"
-            class="inline-flex items-center gap-2 rounded-xl border border-violet-200 px-4 py-2.5 text-sm font-medium text-slate-700 transition-colors hover:border-violet-400 hover:text-violet-800 dark:border-violet-800 dark:text-violet-200 dark:hover:border-violet-600 dark:hover:text-white"
-          >
-            Figma Prototype
-          </a>
-        )}
+      <div
+        data-case-links
+        aria-label={copy.caseStudy.linksHeading}
+        class="mt-6 flex flex-wrap items-center gap-3"
+      >
+        {
+          project.links.map((link, index) => {
+            const isPrimary = index === 0;
+            return (
+              <a
+                href={link.href}
+                target="_blank"
+                rel="noopener noreferrer"
+                class:list={[
+                  'inline-flex min-h-11 max-w-full flex-wrap items-center gap-x-2 gap-y-1 rounded px-4 py-2.5 text-sm font-medium no-underline transition-colors duration-150',
+                  isPrimary
+                    ? 'bg-[var(--accent-solid)] text-white hover:bg-[var(--accent-solid-hover)]'
+                    : 'border border-[var(--border-strong)] bg-[var(--bg-surface)] text-[var(--text-primary)] hover:bg-[var(--bg-raised)]',
+                ]}
+              >
+                <span class="min-w-0 editorial-wrap">{link.label}</span>
+                <span
+                  class:list={[
+                    'shrink-0 whitespace-nowrap tabular-nums-mono text-[0.7rem] uppercase tracking-wider',
+                    isPrimary ? 'text-white/85' : 'text-[var(--text-muted)]',
+                  ]}
+                >
+                  {LINK_KIND_BADGE[link.kind]}
+                </span>
+                <span aria-hidden="true" class="shrink-0">↗</span>
+              </a>
+            );
+          })
+        }
       </div>
     </header>
 
-    <figure class="mt-8 overflow-hidden rounded-2xl border border-violet-200/85 bg-[#120D22] shadow-xs dark:border-violet-800/70">
-      <img src={project.image} alt={project.imageAlt} class="w-full object-cover" />
-    </figure>
+    <CaseStudyMetrics metrics={project.metrics} heading={copy.caseStudy.metricsHeading} />
 
-    <!-- Verified Metrics Strip -->
-    <section aria-label="Verified Metrics" class="mt-8 grid grid-cols-2 gap-3 sm:grid-cols-4">
-      {project.metrics.map((m) => (
-        <div class="rounded-xl border border-violet-200/80 bg-white p-4 dark:border-violet-900/60 dark:bg-[#120D22]">
-          <div class="font-mono text-sm font-bold text-violet-800 sm:text-base dark:text-violet-300">{m.value}</div>
-          <div class="mt-1 text-xs text-slate-600 dark:text-violet-200/70">{m.label}</div>
+    <VisualGallery
+      visuals={project.visuals}
+      heading={copy.caseStudy.visualsHeading}
+      zoomHint={copy.caseStudy.zoomHint}
+    />
+
+    <section
+      aria-labelledby="case-architecture-heading"
+      class="border-t border-[var(--border-hairline)] py-10 sm:py-12"
+    >
+      <div class="grid gap-10 lg:grid-cols-12">
+        <div class="space-y-5 lg:col-span-8">
+          <div class="space-y-1.5">
+            <p class="tabular-nums-mono text-xs font-medium tracking-widest uppercase text-[var(--accent-text)]">
+              03 / {copy.caseStudy.architectureHeading}
+            </p>
+            <h2
+              id="case-architecture-heading"
+              class="font-display text-2xl leading-tight text-[var(--text-primary)] sm:text-3xl"
+            >
+              {copy.caseStudy.architectureHeading}
+            </h2>
+          </div>
+
+          <ol data-architecture-list class="space-y-4">
+            {
+              project.architecturePoints.map((point, index) => (
+                <li class="grid grid-cols-[auto_1fr] gap-3.5 rounded border border-[var(--border-hairline)] bg-[var(--bg-surface)] p-4 sm:p-5">
+                  <span class="tabular-nums-mono text-xs font-medium text-[var(--accent-text)] pt-0.5">
+                    {String(index + 1).padStart(2, '0')}
+                  </span>
+                  <p class="max-w-[65ch] text-sm leading-relaxed text-[var(--text-secondary)] editorial-wrap sm:text-base">
+                    {point}
+                  </p>
+                </li>
+              ))
+            }
+          </ol>
         </div>
-      ))}
+
+        <aside class="space-y-6 lg:col-span-4">
+          <div
+            data-case-stack
+            class="rounded border border-[var(--border-hairline)] bg-[var(--bg-surface)] p-5"
+          >
+            <h2 class="tabular-nums-mono text-xs font-medium uppercase tracking-widest text-[var(--accent-text)]">
+              {copy.caseStudy.stackHeading}
+            </h2>
+            <ul class="mt-4 flex flex-wrap gap-2" aria-label={copy.caseStudy.stackHeading}>
+              {
+                project.stack.map((tech) => (
+                  <li class="rounded border border-[var(--border-hairline)] bg-[var(--bg-raised)] px-2.5 py-1 tabular-nums-mono text-xs text-[var(--text-primary)] editorial-wrap">
+                    {tech}
+                  </li>
+                ))
+              }
+            </ul>
+          </div>
+
+          {
+            project.honestyNotes.length > 0 && (
+              <section
+                data-honesty-notes
+                aria-labelledby="case-honesty-heading"
+                class="rounded border border-[var(--border-hairline)] border-s-2 border-s-[var(--accent-text)] bg-[var(--bg-surface)] p-5"
+              >
+                <h2
+                  id="case-honesty-heading"
+                  class="tabular-nums-mono text-xs font-medium uppercase tracking-widest text-[var(--accent-text)]"
+                >
+                  {copy.caseStudy.honestyHeading}
+                </h2>
+                <ul class="mt-3.5 space-y-3">
+                  {project.honestyNotes.map((note) => (
+                    <li class="text-sm leading-relaxed text-[var(--text-secondary)] editorial-wrap">
+                      {note}
+                    </li>
+                  ))}
+                </ul>
+              </section>
+            )
+          }
+        </aside>
+      </div>
     </section>
 
-    <div class="mt-6 flex flex-wrap gap-2">
-      {project.stack.map((tech) => (
-        <span class="rounded-lg border border-violet-200/80 bg-white px-3 py-1 font-mono text-xs font-medium text-slate-700 dark:border-violet-800/70 dark:bg-[#16102B] dark:text-violet-200">
-          {tech}
-        </span>
-      ))}
-    </div>
+    <nav
+      aria-label="Case study pagination"
+      class="border-t border-[var(--border-hairline)] pt-10"
+    >
+      <div class="grid gap-4 sm:grid-cols-2">
+        <div>
+          {
+            previousProject && (
+              <a
+                data-pagination-prev
+                href={projectRoute(previousProject.slug)}
+                class="flex h-full min-h-11 flex-col justify-between rounded border border-[var(--border-hairline)] bg-[var(--bg-surface)] p-5 no-underline transition-colors duration-150 hover:border-[var(--border-strong)] hover:bg-[var(--bg-raised)]"
+              >
+                <span class="tabular-nums-mono text-xs font-medium uppercase tracking-wider text-[var(--text-muted)]">
+                  ← {copy.caseStudy.previousProject}
+                </span>
+                <span class="mt-2 font-display text-xl text-[var(--text-primary)] editorial-wrap">
+                  {previousProject.shortTitle}
+                </span>
+                <span class="mt-1 tabular-nums-mono text-xs text-[var(--accent-text)]">
+                  {String(previousProject.order).padStart(2, '0')} · {previousProject.category}
+                </span>
+              </a>
+            )
+          }
+        </div>
 
-    <div class="mt-10 space-y-10 border-t border-violet-200/70 pt-10 dark:border-violet-900/50">
-      <section>
-        <h2 class="font-display text-xl font-bold text-[#110E1B] dark:text-white">Problem Context</h2>
-        <p class="mt-3 text-sm leading-relaxed text-slate-600 sm:text-base dark:text-violet-100/80">
-          {project.problem}
-        </p>
-      </section>
-
-      <section>
-        <h2 class="font-display text-xl font-bold text-[#110E1B] dark:text-white">Architecture &amp; Engineering Decisions</h2>
-        <ul class="mt-4 space-y-3 text-sm leading-relaxed text-slate-600 sm:text-base dark:text-violet-100/80">
-          {project.architecture.map((point) => (
-            <li class="flex gap-3">
-              <span class="mt-1.5 h-2 w-2 shrink-0 rounded-full bg-violet-600 dark:bg-violet-400"></span>
-              <span>{point}</span>
-            </li>
-          ))}
-        </ul>
-      </section>
-
-      {project.secondaryImage && (
-        <figure class="overflow-hidden rounded-2xl border border-violet-200/80 bg-white dark:border-violet-800/70 dark:bg-[#120D22]">
-          <img
-            src={project.secondaryImage}
-            alt={project.secondaryImageCaption ?? project.shortTitle}
-            loading="lazy"
-            class="w-full object-cover"
-          />
-          {project.secondaryImageCaption && (
-            <figcaption class="border-t border-violet-100 px-4 py-3 text-xs text-slate-600 dark:border-violet-900/60 dark:text-violet-300/75">
-              {project.secondaryImageCaption}
-            </figcaption>
-          )}
-        </figure>
-      )}
-
-      <section>
-        <h2 class="font-display text-xl font-bold text-[#110E1B] dark:text-white">Verified Outcomes</h2>
-        <ul class="mt-4 space-y-3 text-sm leading-relaxed text-slate-600 sm:text-base dark:text-violet-100/80">
-          {project.outcomes.map((item) => (
-            <li class="flex gap-3">
-              <span class="mt-1.5 h-2 w-2 shrink-0 rounded-full bg-emerald-600 dark:bg-emerald-400"></span>
-              <span>{item}</span>
-            </li>
-          ))}
-        </ul>
-      </section>
-    </div>
-
-    <div class="mt-12 flex items-center justify-between border-t border-violet-200/70 pt-8 dark:border-violet-900/50">
-      <a
-        href="/#projects"
-        class="font-mono text-xs font-semibold text-violet-700 hover:underline dark:text-violet-400"
-      >
-        ← All Flagship Projects
-      </a>
-      <a
-        href="/#contact"
-        class="rounded-xl bg-violet-700 px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-violet-800 dark:bg-violet-400 dark:text-[#0B0816] dark:hover:bg-violet-300"
-      >
-        Contact Bandar
-      </a>
-    </div>
+        <div>
+          {
+            nextProject && (
+              <a
+                data-pagination-next
+                href={projectRoute(nextProject.slug)}
+                class="flex h-full min-h-11 flex-col justify-between rounded border border-[var(--border-hairline)] bg-[var(--bg-surface)] p-5 text-end no-underline transition-colors duration-150 hover:border-[var(--border-strong)] hover:bg-[var(--bg-raised)]"
+              >
+                <span class="tabular-nums-mono text-xs font-medium uppercase tracking-wider text-[var(--text-muted)]">
+                  {copy.caseStudy.nextProject} →
+                </span>
+                <span class="mt-2 font-display text-xl text-[var(--text-primary)] editorial-wrap">
+                  {nextProject.shortTitle}
+                </span>
+                <span class="mt-1 tabular-nums-mono text-xs text-[var(--accent-text)]">
+                  {String(nextProject.order).padStart(2, '0')} · {nextProject.category}
+                </span>
+              </a>
+            )
+          }
+        </div>
+      </div>
+    </nav>
   </article>
-</Layout>
+
+  <LightboxDialog visuals={project.visuals} copy={copy} />
+</BaseLayout>

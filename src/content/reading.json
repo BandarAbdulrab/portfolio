@@ -1,0 +1,24 @@
+[
+  {
+    "id": "book-code-petzold",
+    "order": 1,
+    "kind": "book",
+    "title": "Code: The Hidden Language of Computer Hardware and Software (2nd Edition)",
+    "authorOrRole": "Charles Petzold"
+  },
+  {
+    "id": "book-ultralearning",
+    "order": 2,
+    "kind": "book",
+    "title": "Ultralearning",
+    "authorOrRole": "Scott H. Young"
+  },
+  {
+    "id": "mentor-mohamed-moshrif",
+    "order": 3,
+    "kind": "mentor",
+    "title": "Mohamed Moshrif",
+    "authorOrRole": "Engineering Role Model — CS fundamentals & software craftsmanship",
+    "url": "https://www.linkedin.com/in/mmoshrif/"
+  }
+]

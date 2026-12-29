@@ -1,0 +1,173 @@
+---
+import type { UiCopy } from '../domain/i18n/en.js';
+import type { CommandActionType, CommandItem, Profile } from '../domain/schemas.js';
+
+export interface Props {
+  items: readonly CommandItem[];
+  profile: Profile;
+  copy: UiCopy;
+}
+
+const { items, profile, copy } = Astro.props;
+const cipher = profile.contactCipher;
+const firstOptionId = items[0] ? `cmd-opt-${items[0].id}` : undefined;
+
+const ACTION_HINT: Readonly<Record<CommandActionType, string>> = {
+  navigate: '↵',
+  download: 'PDF ↗',
+  external: '↗',
+  'copy-email': 'Copy',
+  'toggle-theme': 'Theme',
+};
+---
+
+<dialog
+  data-command-dialog
+  data-cipher-xor={String(cipher.xorKey)}
+  data-cipher-offset={String(cipher.offset)}
+  data-cipher-user={cipher.userCodes.join(',')}
+  data-cipher-domain={cipher.domainCodes.join(',')}
+  data-toast-copied={copy.contact.copiedToast}
+  data-toast-failed={copy.contact.copyFailedToast}
+  aria-label={copy.commandPalette.dialogLabel}
+  aria-modal="true"
+  class="m-auto max-h-[85dvh] w-[min(94vw,42rem)] overflow-hidden rounded border border-[var(--border-strong)] bg-[var(--bg-dialog)] p-0 text-[var(--text-primary)] backdrop:bg-black/75"
+>
+  <div class="flex max-h-[85dvh] flex-col">
+    <div
+      class="flex items-center gap-2.5 border-b border-[var(--border-hairline)] bg-[var(--bg-surface)] px-3.5 py-2.5 sm:px-4"
+    >
+      <svg
+        class="h-4 w-4 shrink-0 text-[var(--accent-text)]"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+        aria-hidden="true"
+      >
+        <circle cx="11" cy="11" r="8"></circle>
+        <path d="m21 21-4.3-4.3"></path>
+      </svg>
+
+      <label for="command-palette-input" class="sr-only">
+        {copy.commandPalette.dialogLabel}
+      </label>
+      <input
+        id="command-palette-input"
+        type="search"
+        data-command-input
+        role="combobox"
+        aria-expanded="false"
+        aria-autocomplete="list"
+        aria-controls="command-palette-listbox"
+        aria-activedescendant={firstOptionId}
+        placeholder={copy.commandPalette.inputPlaceholder}
+        autocomplete="off"
+        spellcheck="false"
+        class="min-h-11 min-w-0 flex-1 bg-transparent text-sm text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:outline-none"
+      />
+
+      <button
+        type="button"
+        data-command-close
+        class="inline-flex min-h-11 shrink-0 cursor-pointer items-center gap-1.5 rounded border border-[var(--border-strong)] bg-[var(--bg-dialog)] px-3 py-1.5 text-xs font-medium text-[var(--text-primary)] transition-colors duration-150 hover:bg-[var(--bg-raised)]"
+      >
+        <span>Close</span>
+        <span aria-hidden="true" class="hidden tabular-nums-mono text-[var(--text-muted)] sm:inline">
+          Esc
+        </span>
+      </button>
+    </div>
+
+    <ul
+      id="command-palette-listbox"
+      role="listbox"
+      tabindex="0"
+      aria-label="Available commands"
+      data-command-list
+      class="min-h-0 flex-1 space-y-1 overflow-y-auto p-2"
+    >
+      {
+        items.map((item, index) => (
+          <li
+            id={`cmd-opt-${item.id}`}
+            role="option"
+            aria-selected={index === 0 ? 'true' : 'false'}
+            data-command-option
+            data-cmd-id={item.id}
+            data-cmd-label={item.label}
+            data-cmd-subtitle={item.subtitle}
+            data-cmd-group={item.group}
+            data-cmd-action={item.actionType}
+            data-cmd-target={item.target}
+            data-cmd-keywords={item.keywords.join('\u001f')}
+            class="flex min-h-11 cursor-pointer items-center justify-between gap-3 rounded border border-transparent px-3 py-2.5 transition-colors duration-150 hover:bg-[var(--bg-raised)] aria-selected:border-[var(--border-strong)] aria-selected:bg-[var(--accent-subtle)]"
+          >
+            <div class="min-w-0 flex-1 space-y-0.5">
+              <p class="text-sm font-medium text-[var(--text-primary)] editorial-wrap">
+                {item.label}
+              </p>
+              <p class="text-xs text-[var(--text-secondary)] editorial-wrap">
+                {item.subtitle}
+              </p>
+            </div>
+            <div class="flex shrink-0 items-center gap-2 tabular-nums-mono text-[0.7rem]">
+              <span class="rounded border border-[var(--border-hairline)] bg-[var(--bg-surface)] px-1.5 py-0.5 uppercase tracking-wider text-[var(--text-muted)]">
+                {item.group}
+              </span>
+              <span aria-hidden="true" class="hidden text-[var(--accent-text)] sm:inline">
+                {ACTION_HINT[item.actionType]}
+              </span>
+            </div>
+          </li>
+        ))
+      }
+    </ul>
+
+    <div
+      data-command-empty
+      hidden
+      class="flex flex-col items-center justify-center gap-3 px-4 py-10 text-center"
+    >
+      <p class="font-display text-2xl text-[var(--text-primary)]">
+        {copy.commandPalette.emptyHeading}
+      </p>
+      <p class="max-w-[44ch] text-xs leading-relaxed text-[var(--text-secondary)]">
+        {copy.commandPalette.emptySuggestion}
+      </p>
+      <button
+        type="button"
+        data-command-reset
+        class="mt-1 inline-flex min-h-11 cursor-pointer items-center justify-center rounded border border-[var(--border-strong)] bg-[var(--bg-surface)] px-4 py-2 text-xs font-medium text-[var(--text-primary)] transition-colors duration-150 hover:bg-[var(--bg-raised)]"
+      >
+        Clear search
+      </button>
+    </div>
+
+    <div
+      class="flex flex-wrap items-center justify-between gap-2 border-t border-[var(--border-hairline)] bg-[var(--bg-surface)] px-4 py-2.5 tabular-nums-mono text-[0.7rem] text-[var(--text-muted)]"
+    >
+      <div class="flex flex-wrap items-center gap-3">
+        <span>↑↓ Navigate</span>
+        <span>↵ Execute</span>
+        <span>{copy.commandPalette.closeHint}</span>
+      </div>
+      <span data-command-count>{items.length} commands</span>
+    </div>
+  </div>
+</dialog>
+
+<div
+  data-command-toast
+  role="status"
+  aria-live="polite"
+  hidden
+  class="fixed bottom-4 end-4 z-50 max-w-[calc(100vw-2rem)] rounded border border-[var(--border-strong)] bg-[var(--bg-dialog)] px-4 py-2.5 tabular-nums-mono text-xs font-medium text-[var(--text-primary)] shadow-sm"
+>
+</div>
+
+<script>
+  import '../scripts/command-palette.ts';
+</script>

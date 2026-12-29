@@ -1,0 +1,28 @@
+{
+  "project": "<PROJECT_NAME>",
+  "tier": "Tier 2",
+  "tasks": [
+    {
+      "id": "T0-skeleton",
+      "title": "Iteration 0: Walking Skeleton & Deterministic Harness",
+      "status": "not_started",
+      "acceptance_criteria": [
+        "App boots locally and responds 200 OK on /healthz",
+        "Linter, typechecker, secret scan, and sample test pass via verify script"
+      ],
+      "verify_cmd": "powershell -File scripts/agent/verify.ps1",
+      "commit_sha": ""
+    },
+    {
+      "id": "T1-auth-rls",
+      "title": "Slice 1: Authentication & Row-Level Security",
+      "status": "not_started",
+      "acceptance_criteria": [
+        "Users can sign up, log in, and log out via HttpOnly cookie session",
+        "Unauthorized user cannot read or mutate another user's records (IDOR test passes)"
+      ],
+      "verify_cmd": "powershell -File scripts/agent/verify.ps1",
+      "commit_sha": ""
+    }
+  ]
+}

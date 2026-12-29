@@ -1,0 +1,21 @@
+[
+  {
+    "id": "uin-saizu",
+    "order": 1,
+    "institution": "UIN Prof. K.H. Saifuddin Zuhri (UIN Saizu) Purwokerto",
+    "location": "Purwokerto, Indonesia",
+    "period": "Sep 2024 – Expected 2028",
+    "credential": "B.Sc. in Informatics (S.Kom), Faculty of Science & Technology (Semester 5)",
+    "highlight": "GPA 3.78 / 4.00 · UIN Saizu International Scholarship recipient"
+  },
+  {
+    "id": "ishbelia-secondary",
+    "order": 2,
+    "institution": "Ishbelia Secondary School",
+    "location": "Jeddah, Saudi Arabia",
+    "period": "Sep 2019 – Jun 2022",
+    "credential": "High School Diploma, Natural Sciences",
+    "highlight": "99.68% Final Grade (Ranked 3rd in cohort)",
+    "details": "5x Certificates of Excellence & Distinction · Saudi National Qiyas GAT 92%, AAT 85%"
+  }
+]

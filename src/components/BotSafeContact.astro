@@ -1,0 +1,153 @@
+---
+import type { UiCopy } from '../domain/i18n/en.js';
+import type { Profile } from '../domain/schemas.js';
+
+export interface Props {
+  profile: Profile;
+  copy: UiCopy;
+}
+
+const { profile, copy } = Astro.props;
+const section = copy.sections.contact;
+const cipher = profile.contactCipher;
+---
+
+<section
+  id={section.id}
+  aria-labelledby="contact-heading"
+  class="border-t border-[var(--border-hairline)] py-16 sm:py-20"
+>
+  <div class="space-y-2">
+    <p class="tabular-nums-mono text-xs font-medium tracking-widest uppercase text-[var(--accent-text)]">
+      {section.number} / {section.title}
+    </p>
+    <h2
+      id="contact-heading"
+      class="font-display text-3xl leading-tight text-[var(--text-primary)] sm:text-4xl"
+    >
+      {section.title}
+    </h2>
+    <p class="max-w-[65ch] text-sm leading-relaxed text-[var(--text-secondary)] sm:text-base">
+      {section.subtitle}
+    </p>
+  </div>
+
+  <div class="mt-8 grid gap-6 lg:grid-cols-12">
+    <div
+      data-contact-root
+      data-cipher-xor={String(cipher.xorKey)}
+      data-cipher-offset={String(cipher.offset)}
+      data-cipher-user={cipher.userCodes.join(',')}
+      data-cipher-domain={cipher.domainCodes.join(',')}
+      data-toast-copied={copy.contact.copiedToast}
+      data-toast-failed={copy.contact.copyFailedToast}
+      class="flex min-w-0 flex-col justify-between gap-6 rounded border border-[var(--border-hairline)] bg-[var(--bg-surface)] p-5 sm:p-6 lg:col-span-7"
+    >
+      <div class="space-y-3">
+        <p class="tabular-nums-mono text-xs font-medium uppercase tracking-widest text-[var(--accent-text)]">
+          Bot-Safe Direct Dispatch
+        </p>
+        <p class="max-w-[60ch] text-sm leading-relaxed text-[var(--text-secondary)] sm:text-base">
+          Available for Software Engineering Internships (KP/Magang) in Indonesia or remote, and
+          post-graduation Systems / Software Engineering roles in Jeddah, Saudi Arabia.
+        </p>
+      </div>
+
+      <div class="space-y-3">
+        <div class="flex flex-wrap items-center gap-3">
+          <button
+            type="button"
+            data-contact-compose
+            class="inline-flex min-h-11 cursor-pointer items-center justify-center rounded bg-[var(--accent-solid)] px-5 py-2.5 text-sm font-medium text-white transition-colors duration-150 hover:bg-[var(--accent-solid-hover)]"
+          >
+            {copy.contact.composeCta}
+          </button>
+
+          <button
+            type="button"
+            data-contact-copy
+            class="inline-flex min-h-11 cursor-pointer items-center justify-center rounded border border-[var(--border-strong)] bg-[var(--bg-raised)] px-5 py-2.5 text-sm font-medium text-[var(--text-primary)] transition-colors duration-150 hover:bg-[var(--bg-canvas)]"
+          >
+            {copy.contact.copyCta}
+          </button>
+        </div>
+
+        <p
+          data-contact-toast
+          role="status"
+          aria-live="polite"
+          class="min-h-6 tabular-nums-mono text-xs font-medium text-[var(--status-verified)]"
+        >
+        </p>
+
+        <p class="tabular-nums-mono text-xs text-[var(--text-muted)]">
+          {copy.contact.privacyNote}
+        </p>
+      </div>
+    </div>
+
+    <div
+      class="flex min-w-0 flex-col justify-between gap-5 rounded border border-[var(--border-hairline)] bg-[var(--bg-surface)] p-5 sm:p-6 lg:col-span-5"
+    >
+      <div class="space-y-1">
+        <p class="tabular-nums-mono text-xs font-medium uppercase tracking-widest text-[var(--accent-text)]">
+          Verified Documents & Profiles
+        </p>
+        <p class="text-xs text-[var(--text-muted)]">
+          Canonical PDFs & public engineering profiles
+        </p>
+      </div>
+
+      <ul class="divide-y divide-[var(--border-hairline)]">
+        <li class="py-2.5 first:pt-0">
+          <a
+            href={profile.resumePdfPath}
+            target="_blank"
+            rel="noopener noreferrer"
+            class="flex min-h-11 flex-wrap items-center justify-between gap-x-3 gap-y-1 text-sm font-medium text-[var(--text-primary)] no-underline hover:text-[var(--accent-text)]"
+          >
+            <span class="min-w-0 editorial-wrap">{copy.hero.secondaryCta}</span>
+            <span class="shrink-0 tabular-nums-mono text-xs text-[var(--text-muted)]">PDF ↗</span>
+          </a>
+        </li>
+        <li class="py-2.5">
+          <a
+            href={profile.cvPdfPath}
+            target="_blank"
+            rel="noopener noreferrer"
+            class="flex min-h-11 flex-wrap items-center justify-between gap-x-3 gap-y-1 text-sm font-medium text-[var(--text-primary)] no-underline hover:text-[var(--accent-text)]"
+          >
+            <span class="min-w-0 editorial-wrap">{copy.hero.cvCta}</span>
+            <span class="shrink-0 tabular-nums-mono text-xs text-[var(--text-muted)]">PDF ↗</span>
+          </a>
+        </li>
+        <li class="py-2.5">
+          <a
+            href={profile.githubUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            class="flex min-h-11 flex-wrap items-center justify-between gap-x-3 gap-y-1 text-sm font-medium text-[var(--text-primary)] no-underline hover:text-[var(--accent-text)]"
+          >
+            <span class="min-w-0 editorial-wrap">GitHub — @BandarAbdulrab</span>
+            <span class="shrink-0 tabular-nums-mono text-xs text-[var(--text-muted)]">Profile ↗</span>
+          </a>
+        </li>
+        <li class="py-2.5 last:pb-0">
+          <a
+            href={profile.linkedinUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            class="flex min-h-11 flex-wrap items-center justify-between gap-x-3 gap-y-1 text-sm font-medium text-[var(--text-primary)] no-underline hover:text-[var(--accent-text)]"
+          >
+            <span class="min-w-0 editorial-wrap">LinkedIn — Bandar Abdulrab</span>
+            <span class="shrink-0 tabular-nums-mono text-xs text-[var(--text-muted)]">Profile ↗</span>
+          </a>
+        </li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<script>
+  import '../scripts/bot-safe-contact.ts';
+</script>

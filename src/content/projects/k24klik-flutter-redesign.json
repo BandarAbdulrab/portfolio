@@ -1,0 +1,81 @@
+{
+  "slug": "k24klik-flutter-redesign",
+  "order": 5,
+  "title": "K24Klik Redesign MVP — Cross-Platform Pharmacy UI/UX App",
+  "shortTitle": "K24Klik Redesign MVP",
+  "tagline": "Heuristic-audited Flutter, Riverpod, and Firebase pharmacy MVP achieving a 78.33 SUS usability score across live Web and Android APK builds.",
+  "category": "Flutter, Firebase & UI/UX",
+  "yearRange": "2026 (May – Jun 2026)",
+  "role": "Sole Author, UI/UX Researcher & Developer",
+  "problem": "A Nielsen's 10 Heuristics audit of the original pharmacy app exposed severe visual clutter, invasive pop-ups, and high cognitive load during urgent medicine purchases.",
+  "architecturePoints": [
+    "Feature-first Flutter architecture using flutter_riverpod state management for predictable reactive state across catalog search, cart, and order tracking.",
+    "Firebase Authentication and real-time Cloud Firestore synchronization backing persistent live Web Hosting and installable Android APK builds.",
+    "Research-driven redesign backed by 32+ survey respondents and stakeholder interviews, featuring 44x44pt ergonomic thumb-zone CTAs, bilingual EN/ID support, adaptive mobile-to-desktop layout, and Dark Mode."
+  ],
+  "honestyNotes": [],
+  "stack": [
+    "Flutter",
+    "Dart",
+    "Riverpod",
+    "Firebase Auth",
+    "Cloud Firestore",
+    "Firebase Hosting",
+    "Figma"
+  ],
+  "metrics": [
+    {
+      "label": "SUS Usability Score",
+      "value": "78.33",
+      "context": "Evaluated with 12 tested real users post-redesign"
+    },
+    {
+      "label": "User Research Base",
+      "value": "32+ Respondents",
+      "context": "Survey + stakeholder interviews + Nielsen's 10 Heuristics audit"
+    },
+    {
+      "label": "Ergonomic Targets",
+      "value": "44×44pt CTAs",
+      "context": "Thumb-zone primary actions, EN/ID bilingual + Dark Mode"
+    },
+    {
+      "label": "Shipped Platforms",
+      "value": "Live Web + APK",
+      "context": "Persistent Firebase Hosting web build & Android APK releases"
+    }
+  ],
+  "visuals": [
+    {
+      "src": "/images/k24klik-system-plate.svg",
+      "alt": "K24Klik Flutter Redesign architecture and UX verification plate highlighting Riverpod state flow, Cloud Firestore sync, and 78.33 SUS usability metrics",
+      "caption": "Cross-platform Flutter + Riverpod + Firebase architecture and heuristic UX redesign blueprint (78.33 SUS).",
+      "width": 1200,
+      "height": 720,
+      "kind": "diagram"
+    }
+  ],
+  "links": [
+    {
+      "label": "Live Web App (Firebase Hosting)",
+      "href": "https://k24-klik-redesign.web.app",
+      "kind": "live"
+    },
+    {
+      "label": "GitHub Repository",
+      "href": "https://github.com/BandarAbdulrab/k24klik-flutter-redesign",
+      "kind": "github"
+    },
+    {
+      "label": "Android APK Releases",
+      "href": "https://github.com/BandarAbdulrab/k24klik-flutter-redesign/releases",
+      "kind": "releases"
+    },
+    {
+      "label": "Hi-Fi Figma Prototype",
+      "href": "https://www.figma.com/proto/MDeNCXh7pGWPCTnhioIHXV/Hi-Fi-Prototype?node-id=0-1&t=G1fAsL7AIrAYOMB5-1",
+      "kind": "figma"
+    }
+  ],
+  "ogImagePath": "/og/k24klik-flutter-redesign.png"
+}

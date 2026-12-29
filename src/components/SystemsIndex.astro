@@ -1,0 +1,187 @@
+---
+import type { UiCopy } from '../domain/i18n/en.js';
+import { ALL_CATEGORY, type CategoryCount } from '../domain/project-filter.js';
+import { projectRoute } from '../domain/route-contract.js';
+import type { FlagshipProject } from '../domain/schemas.js';
+
+export interface Props {
+  projects: readonly FlagshipProject[];
+  categoryCounts: readonly CategoryCount[];
+  copy: UiCopy;
+}
+
+const { projects, categoryCounts, copy } = Astro.props;
+const section = copy.sections.systems;
+---
+
+<section
+  id={section.id}
+  data-systems-root
+  aria-labelledby="systems-heading"
+  class="border-t border-[var(--border-hairline)] py-16 sm:py-20"
+>
+  <div class="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+    <div class="space-y-2">
+      <p class="tabular-nums-mono text-xs font-medium tracking-widest uppercase text-[var(--accent-text)]">
+        {section.number} / {section.title}
+      </p>
+      <h2
+        id="systems-heading"
+        class="font-display text-3xl leading-tight text-[var(--text-primary)] sm:text-4xl"
+      >
+        {section.title}
+      </h2>
+      <p class="max-w-[65ch] text-sm leading-relaxed text-[var(--text-secondary)] sm:text-base">
+        {section.subtitle}
+      </p>
+    </div>
+
+    <p
+      data-filter-count
+      data-prefix={copy.filter.showingPrefix}
+      data-singular={copy.filter.showingUnitSingular}
+      data-plural={copy.filter.showingUnitPlural}
+      role="status"
+      aria-live="polite"
+      class="shrink-0 tabular-nums-mono text-xs font-medium text-[var(--text-muted)]"
+    >
+      {copy.filter.showingPrefix} {projects.length}{' '}
+      {projects.length === 1 ? copy.filter.showingUnitSingular : copy.filter.showingUnitPlural}
+    </p>
+  </div>
+
+  <div
+    role="group"
+    aria-label={copy.filter.label}
+    class="mt-6 flex flex-wrap items-center gap-2"
+  >
+    {
+      categoryCounts.map((item) => {
+        const isAll = item.category === ALL_CATEGORY;
+        return (
+          <button
+            type="button"
+            data-filter-category={item.category}
+            aria-pressed={isAll ? 'true' : 'false'}
+            class="inline-flex min-h-11 cursor-pointer items-center gap-2 rounded border border-[var(--border-strong)] bg-[var(--bg-surface)] px-3.5 py-2 text-xs font-medium text-[var(--text-secondary)] transition-colors duration-150 hover:bg-[var(--bg-raised)] hover:text-[var(--text-primary)] aria-pressed:border-[var(--accent-solid)] aria-pressed:bg-[var(--accent-solid)] aria-pressed:text-white aria-pressed:hover:border-[var(--accent-solid-hover)] aria-pressed:hover:bg-[var(--accent-solid-hover)] aria-pressed:hover:text-white"
+          >
+            <span>{item.category}</span>
+            <span class="tabular-nums-mono text-[0.7rem] opacity-85">({item.count})</span>
+          </button>
+        );
+      })
+    }
+  </div>
+
+  <div class="mt-8 grid gap-6 md:grid-cols-2">
+    {
+      projects.map((project) => {
+        const primaryVisual = project.visuals[0];
+        const githubLink = project.links.find((link) => link.kind === 'github');
+        const indexLabel = String(project.order).padStart(2, '0');
+        const isDiagram = primaryVisual?.kind === 'diagram';
+
+        return (
+          <article
+            data-project-card
+            data-project-slug={project.slug}
+            data-project-category={project.category}
+            class="flex flex-col overflow-hidden rounded border border-[var(--border-hairline)] bg-[var(--bg-surface)] transition-colors duration-150 hover:border-[var(--border-strong)]"
+          >
+            {primaryVisual && (
+              <a
+                href={projectRoute(project.slug)}
+                class="block aspect-[16/10] w-full overflow-hidden border-b border-[var(--border-hairline)] bg-[var(--bg-raised)]"
+              >
+                <img
+                  src={primaryVisual.src}
+                  alt={primaryVisual.alt}
+                  width={primaryVisual.width}
+                  height={primaryVisual.height}
+                  loading="lazy"
+                  decoding="async"
+                  class:list={[
+                    'h-full w-full',
+                    isDiagram ? 'object-contain p-2' : 'object-cover',
+                  ]}
+                />
+              </a>
+            )}
+
+            <div class="flex flex-1 flex-col p-5 sm:p-6">
+              <div class="flex flex-wrap items-center justify-between gap-2 tabular-nums-mono text-xs text-[var(--text-muted)]">
+                <span class="text-[var(--accent-text)]">
+                  {indexLabel} · {project.category}
+                </span>
+                <span>{project.yearRange}</span>
+              </div>
+
+              <h3 class="mt-3 text-lg font-semibold leading-snug text-[var(--text-primary)] editorial-wrap sm:text-xl">
+                <a
+                  href={projectRoute(project.slug)}
+                  class="no-underline hover:text-[var(--accent-text)] transition-colors duration-150"
+                >
+                  {project.title}
+                </a>
+              </h3>
+
+              <p class="mt-2 text-sm leading-relaxed text-[var(--text-secondary)]">
+                {project.tagline}
+              </p>
+
+              <p class="mt-2 text-xs text-[var(--text-muted)]">
+                <span class="font-medium text-[var(--text-secondary)]">Role:</span> {project.role}
+              </p>
+
+              <dl class="mt-4 grid grid-cols-2 gap-2.5">
+                {project.metrics.slice(0, 2).map((metric) => (
+                  <div class="rounded border border-[var(--border-hairline)] bg-[var(--bg-raised)] p-3">
+                    <dt class="tabular-nums-mono text-[0.7rem] uppercase tracking-wider text-[var(--text-muted)]">
+                      {metric.label}
+                    </dt>
+                    <dd class="mt-1 tabular-nums-mono text-xs font-medium text-[var(--text-primary)] editorial-wrap">
+                      {metric.value}
+                    </dd>
+                  </div>
+                ))}
+              </dl>
+
+              <ul class="mt-4 mb-5 flex flex-wrap gap-1.5" aria-label={`${project.shortTitle} stack`}>
+                {project.stack.slice(0, 5).map((tech) => (
+                  <li class="rounded border border-[var(--border-hairline)] bg-[var(--bg-canvas)] px-2 py-0.5 tabular-nums-mono text-[0.72rem] text-[var(--text-secondary)] editorial-wrap">
+                    {tech}
+                  </li>
+                ))}
+              </ul>
+
+              <div class="mt-auto flex flex-wrap items-center justify-between gap-3 border-t border-[var(--border-hairline)] pt-4">
+                <a
+                  href={projectRoute(project.slug)}
+                  class="inline-flex min-h-11 items-center gap-1.5 text-sm font-medium text-[var(--accent-text)] underline-offset-4 hover:underline"
+                >
+                  <span>{copy.benchmarksTable.inspectAction}</span>
+                  <span aria-hidden="true">→</span>
+                </a>
+
+                {githubLink && (
+                  <a
+                    href={githubLink.href}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    class="inline-flex min-h-11 items-center text-xs font-medium text-[var(--text-secondary)] underline-offset-4 hover:text-[var(--text-primary)] hover:underline"
+                  >
+                    GitHub ↗
+                  </a>
+                )}
+              </div>
+            </div>
+          </article>
+        );
+      })
+    }
+  </div>
+</section>
+
+<script>
+  import '../scripts/systems-filter.ts';
+</script>

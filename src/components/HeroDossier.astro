@@ -1,0 +1,140 @@
+---
+import type { UiCopy } from '../domain/i18n/en.js';
+import type { Profile } from '../domain/schemas.js';
+
+export interface Props {
+  profile: Profile;
+  flagshipCount: number;
+  copy: UiCopy;
+}
+
+const { profile, flagshipCount, copy } = Astro.props;
+---
+
+<section aria-labelledby="hero-heading" class="pt-4 pb-16 sm:pt-8 sm:pb-20">
+  <div class="grid gap-10 lg:grid-cols-12 lg:items-start lg:gap-12">
+    <div class="space-y-6 lg:col-span-8">
+      <div class="flex flex-wrap items-center gap-x-3 gap-y-2">
+        <p class="tabular-nums-mono text-xs font-medium tracking-widest uppercase text-[var(--accent-text)]">
+          {copy.hero.eyebrow} · PURBALINGGA ↔ JEDDAH
+        </p>
+      </div>
+
+      <div class="space-y-4">
+        <h1
+          id="hero-heading"
+          class="font-display text-5xl leading-[1.05] tracking-tight text-[var(--text-primary)] sm:text-6xl lg:text-7xl"
+        >
+          {profile.brandName}
+        </h1>
+        <p class="max-w-[65ch] text-lg font-medium leading-snug text-[var(--text-primary)] sm:text-xl">
+          {profile.positioning}
+        </p>
+        <p class="max-w-[65ch] text-base leading-relaxed text-[var(--text-secondary)]">
+          {profile.tagline}
+        </p>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-3 pt-1">
+        <a
+          href="#systems"
+          class="inline-flex min-h-11 items-center justify-center rounded bg-[var(--accent-solid)] px-5 py-2.5 text-sm font-medium text-white no-underline transition-colors duration-150 hover:bg-[var(--accent-solid-hover)]"
+        >
+          {copy.hero.primaryCta}
+        </a>
+        <a
+          href={profile.resumePdfPath}
+          target="_blank"
+          rel="noopener noreferrer"
+          class="inline-flex min-h-11 items-center justify-center rounded border border-[var(--border-strong)] bg-[var(--bg-surface)] px-4 py-2.5 text-sm font-medium text-[var(--text-primary)] no-underline transition-colors duration-150 hover:bg-[var(--bg-raised)]"
+        >
+          {copy.hero.secondaryCta}
+        </a>
+        <a
+          href={profile.cvPdfPath}
+          target="_blank"
+          rel="noopener noreferrer"
+          class="inline-flex min-h-11 items-center justify-center rounded border border-[var(--border-strong)] bg-[var(--bg-surface)] px-4 py-2.5 text-sm font-medium text-[var(--text-primary)] no-underline transition-colors duration-150 hover:bg-[var(--bg-raised)]"
+        >
+          {copy.hero.cvCta}
+        </a>
+      </div>
+
+      <div
+        class="grid gap-4 rounded border border-[var(--border-hairline)] bg-[var(--bg-surface)] p-4 sm:grid-cols-2"
+      >
+        <div class="space-y-1">
+          <p class="tabular-nums-mono text-xs font-medium uppercase tracking-wider text-[var(--status-verified)]">
+            {copy.hero.statusBadge}
+          </p>
+          <p class="text-sm leading-relaxed text-[var(--text-secondary)]">
+            {profile.careerGoalNear}
+          </p>
+        </div>
+        <div
+          class="space-y-1 border-t border-[var(--border-hairline)] pt-4 sm:border-t-0 sm:border-s sm:ps-4 sm:pt-0"
+        >
+          <p class="tabular-nums-mono text-xs font-medium uppercase tracking-wider text-[var(--accent-text)]">
+            Post-Graduation · Home Base
+          </p>
+          <p class="text-sm leading-relaxed text-[var(--text-secondary)]">
+            {profile.careerGoalPostGrad}
+          </p>
+        </div>
+      </div>
+    </div>
+
+    <aside class="lg:col-span-4">
+      <div class="overflow-hidden rounded border border-[var(--border-hairline)] bg-[var(--bg-surface)]">
+        <div class="border-b border-[var(--border-hairline)] bg-[var(--bg-raised)] p-3">
+          <img
+            src={profile.portraitSrc}
+            alt={profile.portraitAlt}
+            width={profile.portraitWidth}
+            height={profile.portraitHeight}
+            loading="eager"
+            fetchpriority="high"
+            decoding="sync"
+            class="aspect-square w-full rounded-sm border border-[var(--border-hairline)] object-cover"
+          />
+        </div>
+
+        <dl class="grid grid-cols-3 divide-x divide-[var(--border-hairline)]">
+          <div class="p-3 text-start">
+            <dt class="tabular-nums-mono text-[0.7rem] uppercase tracking-wider text-[var(--text-muted)]">
+              GPA
+            </dt>
+            <dd class="mt-1 tabular-nums-mono text-sm font-medium text-[var(--text-primary)]">
+              3.78/4
+            </dd>
+          </div>
+          <div class="p-3 text-start">
+            <dt class="tabular-nums-mono text-[0.7rem] uppercase tracking-wider text-[var(--text-muted)]">
+              English
+            </dt>
+            <dd class="mt-1 tabular-nums-mono text-sm font-medium text-[var(--text-primary)]">
+              EF C2
+            </dd>
+          </div>
+          <div class="p-3 text-start">
+            <dt class="tabular-nums-mono text-[0.7rem] uppercase tracking-wider text-[var(--text-muted)]">
+              Shipped
+            </dt>
+            <dd class="mt-1 tabular-nums-mono text-sm font-medium text-[var(--status-verified)]">
+              {flagshipCount} Systems
+            </dd>
+          </div>
+        </dl>
+
+        <div class="border-t border-[var(--border-hairline)] px-3 py-2.5">
+          <p class="tabular-nums-mono text-xs text-[var(--text-muted)]">
+            {profile.legalName}
+          </p>
+          <p class="mt-0.5 text-xs text-[var(--text-secondary)]">
+            B.Sc. Informatics (UIN Saizu International Scholar)
+          </p>
+        </div>
+      </div>
+    </aside>
+  </div>
+</section>

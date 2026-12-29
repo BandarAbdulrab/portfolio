@@ -1,0 +1,215 @@
+# Decision Log (`DECISION_LOG.md`)
+
+> Append-only tactical & architectural decision memory. **Always record explicitly REJECTED alternatives** so future sessions and teammates never waste time re-proposing dead ends.
+
+---
+
+### `[2026-12-29]` DL-001: Astro 7.5 + Strict TypeScript + Tailwind CSS v4 + Pure Static CSP Option A
+- **Context / Trigger:** Greenfield v2 rebuild of `bandarabdulrab.dev` on `v2-rebuild` targeting Tier 2.5 craft (`95–100` Lighthouse, `< 10 KiB` client JS, strict CSP, deterministic `1200×630` PNG OG cards, and zero vendor lock-in).
+- **Decision:** Lock **Astro 7 (`^7.5.x`, pure `output: 'static'`)**, **Strict TypeScript (`astro/tsconfigs/strictest`)**, **Tailwind CSS v4 (`^4.2.2+` via `@tailwindcss/vite`)**, **Pure Static `vercel.json` HTTP Security Headers (CSP Option A)** with an external synchronous `/theme-init.js` zero-FOUC loader, **Native `<dialog>` Vanilla TS** for Lightbox and `Ctrl/Cmd+K` Command Palette, and **Satori + `@resvg/resvg-js`** build-time raster OG PNG generation.
+- **Rejected Alternatives:**
+  - *Astro 5 / Astro 6:* Superseded by mature Astro 7.5.x (released June 2026; Rust `.astro` compiler, Vite 8 + Rolldown, Rust Sätteri Markdown, Node 24 compatible).
+  - *CSP Option B (`security.csp` + `@astrojs/vercel` `staticHeaders: true`):* Rejected to avoid Vercel build-adapter coupling when pure static `vercel.json` + `/theme-init.js` already achieves zero `'unsafe-inline'` in `script-src`.
+  - *Next.js 15 static export:* Rejected due to ~85–100 KiB React hydration payload violating our `< 10 KiB` JS budget.
+  - *Client-side React/Vue islands for Command Palette:* Rejected because native `<dialog>` + Vanilla TS delivers better accessibility and ~10× smaller bundle size.
+  - *Third-party analytics (Umami/Vercel Analytics):* Rejected to keep `default-src 'self'` with zero external requests and zero cookies.
+- **Invariants Created:**
+  - Zero `'unsafe-inline'` in `script-src`; `/theme-init.js` stays external.
+  - `src/domain/*` must never import `astro:*` or DOM globals so Vitest stays pure and instant.
+  - All layout CSS must use CSS Logical Properties (`inline`/`block`) for V2 Arabic RTL readiness.
+- **Links:** [ADR-0001](./adr/0001-stack-and-architecture.md)
+
+---
+
+### `[2026-12-29]` DL-002: External `@fontsource/*` CSS, `<script is:inline src="/theme-init.js">`, and Disabled Astro Telemetry
+- **Context / Trigger:** Iteration 0 (`T0-skeleton`, `0c0545b`) empirical verification of strict CSP Option A (`style-src 'self'`, `script-src 'self'`, `font-src 'self'`) on Astro 7.5.4 + Vite 8.4.6 + Biome 2.6.12.
+- **Decision:**
+  1. Load self-hosted Latin WOFF2 fonts via `@fontsource/instrument-serif`, `@fontsource/plus-jakarta-sans`, and `@fontsource/jetbrains-mono` imported in external `src/styles/fonts.css` (compiled into `/_astro/*.css` with `build.inlineStylesheets: 'never'`).
+  2. Reference the synchronous pre-paint theme script in `src/layouts/BaseLayout.astro` via `<script is:inline src="/theme-init.js"></script>` so Astro 7.5 leaves the external `public/` script unbundled and render-blocking without inline code.
+  3. Set `ASTRO_TELEMETRY_DISABLED=1` in `scripts/agent/verify.ps1`, `scripts/agent/verify.sh`, and `.github/workflows/ci.yml`, and scope `biome.json` away from Markdown docs with `.astro` template-variable overrides.
+- **Rejected Alternatives:**
+  - *Astro `<Font />` component:* Injects inline `<style>` `@font-face` blocks that violate `style-src 'self'` without `'unsafe-inline'` or build-coupled CSP hashes.
+  - *Unmarked `<script src="/theme-init.js">` in Astro 7.5:* Rejected by Astro 7.5's Vite plugin (requires `is:inline` for `public/` scripts to avoid bundling as deferred ES module).
+  - *`!important` inside `@media (prefers-reduced-motion: reduce)`:* Unnecessary under Tailwind v4 cascade layers—unlayered rules already beat `@layer utilities` with zero Biome warnings.
+- **Invariants Created:**
+  - Zero inline `<style>` tags or `style="..."` attributes in built HTML (`tests/e2e/smoke.spec.ts` asserts both `=== 0`).
+  - `ASTRO_TELEMETRY_DISABLED=1` keeps local/CI builds privacy-clean and prevents `@astrojs/telemetry` from writing `%APPDATA%\astro\Config`.
+- **Links:** `astro.config.mjs`, `src/styles/fonts.css`, `src/layouts/BaseLayout.astro`, `vercel.json`
+
+---
+
+### `[2026-12-29]` DL-003: Pure `zod/v4` Domain Schemas, SHA-256 Verified XOR+Offset Contact Cipher & Array/Glob Content Loaders
+- **Context / Trigger:** Slice 1 (`T1-domain-content`, `95c7f58`) implementing the framework-agnostic Hexagonal domain core and Astro 7.5 Content Layer collections.
+- **Decision:**
+  1. Import `zod/v4` directly inside `src/domain/schemas.ts` (using Zod 4 native `z.url({ protocol: /^https$/ })` and `.strict()` schemas) and pass those schemas straight into `src/content.config.ts` (`glob` for 6 per-slug flagship JSONs under `src/content/projects/`, `file` for 9 `{ id }`-array JSON collections under `src/content/`).
+  2. Encode the contact email via numeric XOR + offset char-code arrays (`contact-cipher.ts`) in `src/content/profile.json`, and verify exact correctness in `tests/unit/contact-cipher.test.ts` by comparing `SHA-256(decodeEmail(profile.contactCipher))` against the expected digest (plus 100-case deterministic property fuzzing).
+  3. Normalize command palette queries using Unicode-aware `/[^\p{L}\p{N}+]+/gu` so `C++`, Arabic, and Indonesian tokens work cleanly without mangling.
+- **Rejected Alternatives:**
+  - *Importing `astro/zod` inside `src/domain/schemas.ts`:* Violates Hexagonal purity and couples unit tests to Astro runtime exports, even though `astro/zod` re-exports the exact same `zod/v4` package (`4.6.7`).
+  - *Splitting email strings into `'user' + '@' + 'domain'` literals:* Vite 8 / Rolldown constant-folds static concatenations back into raw strings in `dist/`, and keeping the target address in tests leaks it into source files.
+  - *Zod 3 chained `z.string().url()`:* Deprecated in Zod 4 (`ts(6385)` hint under `astro check`).
+- **Invariants Created:**
+  - `src/domain/**` has zero `astro:*`/`astro/` imports and zero DOM globals (mechanically enforced in `tests/unit/content-guardrails.test.ts`).
+  - Zero raw email literals anywhere in `src/` or `tests/`, verified mechanically alongside banned topics, dead `kedaiparadise.my.id`, private phones, OS paths, and Slinga unpublished coursework manuscript honesty.
+- **Links:** `src/domain/schemas.ts`, `src/domain/contact-cipher.ts`, `src/domain/content-guardrails.ts`, `src/content.config.ts`
+
+---
+
+### `[2026-12-29]` DL-004: Pre-Optimized EXIF-Stripped Static WebPs, Pure RIFF/WebP Verification & Pure Presentation-Attribute Editorial SVGs
+- **Context / Trigger:** Slice 2 (`T2-media-assets`, `00c48ad`) ingesting Resume/CV PDFs, 12 verified source images, and 2 bespoke architecture/UX SVG plates under strict CSP Option A and `CLS = 0.000`.
+- **Decision:**
+  1. Pre-optimize all 12 source images once via `sharp` (`.rotate()` to bake EXIF orientation → `.resize({ withoutEnlargement: true })` → `.webp({ effort: 6 })` without `.withMetadata()`, stripping all EXIF/XMP) into `public/images/*.webp` (`6.9–132.0 KiB`, ~`903 KiB` total).
+  2. Extend `ProfileSchema` (`portraitWidth`/`portraitHeight`) and `SupportingLabSchema` (`thumbnailWidth`/`thumbnailHeight` + `.superRefine()` coupling) in `src/domain/schemas.ts` so every `<img>` rendered in Slices 3–4 pulls exact measured dimensions from `src/content/**` with zero hardcoded magic numbers.
+  3. Author `public/images/mediaverse-architecture.svg` and `public/images/k24klik-system-plate.svg` (`1200×720`) strictly with SVG presentation attributes (`fill`, `stroke`, `font-family`, etc.) — zero `style="..."`, zero `<style>`, zero `<script>`, zero external URLs — and verify both PDFs, all 12 WebPs (via pure RIFF/VP8/VP8L/VP8X header parsing), and both SVGs in `tests/unit/assets-contract.test.ts`.
+- **Rejected Alternatives:**
+  - *Committing raw multi-MB JPEGs/PNGs under `src/assets/` for Astro `<Image />` re-encoding every build:* Bloats Git history, risks leaking smartphone EXIF/GPS metadata, and slows CI builds unnecessarily when static WebPs already hit `6.9–132 KiB`.
+  - *Using `<style>` blocks or inline `style="..."` inside bespoke SVGs:* Violates CSP Option A (`style-src 'self'`, zero `'unsafe-inline'`).
+  - *Hardcoding `portrait.webp` and lab thumbnail dimensions inside Slice 3 `.astro` components:* Creates dimension drift risk and CLS regressions if an image is updated later.
+- **Invariants Created:**
+  - `1:1` bijection between `/images/*` paths referenced in `src/content/**` and files in `public/images/` (zero dead links, zero orphan files).
+  - Every WebP has valid `RIFF....WEBP` bytes, zero `EXIF`/`XMP ` chunks, `<= 500 KiB` cap, and exact `width`/`height` parity with `src/content/**`.
+  - Both bespoke SVGs have `<title>...</title>`, `role="img"`, exact `viewBox`/`width`/`height` parity, and zero inline styles/scripts/external refs.
+- **Links:** `src/domain/schemas.ts`, `tests/unit/assets-contract.test.ts`, `public/images/mediaverse-architecture.svg`, `public/images/k24klik-system-plate.svg`
+
+---
+
+### `[2026-12-29]` DL-005: `vite.build.assetsInlineLimit: 0`, Cancelable `portfolio:mailto` Event & Single-Table Responsive Benchmarks
+- **Context / Trigger:** Slice 3 (`T3-home-editorial`, `0398e82`) building the Royal Violet Swiss Editorial Home page (`/`) with 3 small client ES modules (`theme-toggle.ts`, `systems-filter.ts`, `bot-safe-contact.ts`) under strict CSP Option A (`script-src 'self'`, zero `'unsafe-inline'`).
+- **Decision:**
+  1. Set `vite: { build: { assetsInlineLimit: 0 } }` in `astro.config.mjs` so Astro 7's `plugin-scripts.js` emits every hoisted `<script>` chunk (`< 4 KiB`) as an external `/_astro/*.js` ES module rather than inlining `<script type="module">...</script>` into HTML.
+  2. Pass the numeric contact cipher exclusively via `data-cipher-*` attributes on `BotSafeContact.astro`, decode on click only inside `src/scripts/bot-safe-contact.ts`, dispatch a cancelable `portfolio:mailto` `CustomEvent` before calling `window.location.assign(href)`, and debounce the single `aria-live="polite"` copy toast.
+  3. Render `BenchmarksLedger.astro` as a single semantic `<table>` (`thead.sr-only md:not-sr-only`, `tr.grid md:table-row`) instead of duplicating DOM markup for mobile cards, and mechanically enforce zero physical directional CSS/Tailwind utilities (`ml-*`, `pr-*`, `border-l`, `text-left`, etc.) across `src/` via `tests/unit/logical-css.test.ts`.
+- **Rejected Alternatives:**
+  - *Allowing Astro 7 default script inlining + CSP SHA-256 hashes:* Couples static `vercel.json` headers to per-build script hashes and broke `script-src 'self'` immediately during Slice 3 E2E verification (`3` `script-src-elem: inline` violations).
+  - *Rendering an inline `mailto:` href or duplicating desktop table + mobile card DOM trees:* Leaked `mailto:` into static HTML or doubled screen-reader/DOM surface area.
+  - *Nested `<div><div><dt>...</dt></div></div>` inside `<dl>` or overriding visible `<kbd>` text via mismatched `aria-label`:* Flagged immediately as serious WCAG violations (`definition-list`, `dlitem`, `label-content-name-mismatch`) by `@axe-core/playwright`.
+- **Invariants Created:**
+  - `vite.build.assetsInlineLimit: 0` MUST remain set in `astro.config.mjs` so future client scripts (Slice 4 lightbox, Slice 5 command palette) stay externalized under `script-src 'self'`.
+  - Zero physical CSS/Tailwind directional utilities, zero `<style>` tags, zero `style=` attributes, and zero raw email literals in `src/styles`, `src/layouts`, `src/components`, `src/pages`, and `src/scripts` (`tests/unit/logical-css.test.ts`).
+- **Links:** `astro.config.mjs`, `src/scripts/bot-safe-contact.ts`, `src/components/BenchmarksLedger.astro`, `tests/unit/logical-css.test.ts`, `tests/e2e/home.spec.ts`
+
+---
+
+### `[2026-12-29]` DL-006: Native `<dialog>` Inner Flex Wrapper, Pre-Seeded Visual Slot & Matted `object-contain` Case Study Plates
+- **Context / Trigger:** Slice 4 (`T4-case-studies`, `e674e52`) implementing all 6 static `/projects/<slug>` case studies and a CSP-safe image/diagram zoom lightbox (`794 B` gzipped).
+- **Decision:**
+  1. Keep `<dialog data-lightbox-dialog>` at default UA display (`dialog:not([open]) { display: none }`) with `p-0` on the outer shell and place `flex flex-col` on a child container, so closed dialogs never leak on paint while backdrop clicks cleanly resolve as `event.target === dialog`.
+  2. Pre-seed `<img data-lightbox-image>` from `visuals[0]` (guaranteed non-empty by `FlagshipProjectSchema`) and update only DOM attributes/text inside `src/scripts/lightbox.ts` (zero `.style` writes), restoring focus to the triggering `<button>` via the native `'close'` event.
+  3. Render `VisualGallery.astro` plates inside a matted `object-contain` Swiss gallery frame (preserving `object-cover` only on compact Home cards in `SystemsIndex.astro`) so wide engineering schematics (e.g. Slinga rig blueprint) and portrait hardware photos never crop in case-study previews.
+- **Rejected Alternatives:**
+  - *Applying Tailwind `flex` directly on `<dialog>`:* Overrides UA `dialog:not([open]) { display: none }`, causing closed dialogs to render visibly on initial paint.
+  - *Empty `<img src="">` placeholder inside closed `<dialog>`:* Triggers redundant invalid image requests or broken-image attributes before first open.
+  - *Third-party JS lightbox / focus-trap library (~15–30 KiB):* Bloats the `< 10 KiB` total JS budget and often mutates inline `style="..."` attributes violating CSP Option A.
+- **Invariants Created:**
+  - All 6 canonical `/projects/<slug>` routes statically emit `200 OK` with sequential prev/next dossier pagination and `0` inline `<style>`/`style=` attributes even while `<dialog>` is open.
+  - Total site-wide gzipped client JS sits at `3.36 KiB` across 5 files (leaving `> 6.6 KiB` headroom for Slice 5 `Ctrl/Cmd+K` Command Palette).
+- **Links:** `src/pages/projects/[slug].astro`, `src/components/VisualGallery.astro`, `src/components/LightboxDialog.astro`, `src/scripts/lightbox.ts`, `tests/e2e/case-studies.spec.ts`
+
+---
+
+### `[2026-12-29]` DL-007: SSR `<li role="option">` Command Palette, Scrollable Listbox `tabindex="0"` & `Enter` Focus-Restoration Click Guard
+- **Context / Trigger:** Slice 5 (`T5-command-palette`, `e2ce4d9`) implementing the global native `<dialog>` Keyboard Command Palette (`Ctrl/Cmd+K` and header Search button) across all routes (`/`, 6 `/projects/<slug>`, `/404`) under strict CSP Option A and WCAG AA.
+- **Decision:**
+  1. Render all 18 deterministic `CommandItem` entries (built via pure `src/domain/command-index.ts`) directly as SSR `<li role="option" data-cmd-*>` nodes inside `src/components/CommandPalette.astro` mounted in `BaseLayout.astro`, passing `profile.contactCipher` via `data-cipher-*` attributes so bot-safe `Copy Email` works on every route (not only `/` where `BotSafeContact.astro` mounts).
+  2. Put `overflow-y-auto` and `tabindex="0"` directly on `<ul role="listbox">` (instead of an unfocusable wrapper `<div>`) so keyboard/Safari users can scroll the list region (`scrollable-region-focusable` WCAG 2.1.1 compliance) while keeping combobox focus + `aria-activedescendant` on `<input>`.
+  3. Guard `[data-command-palette-trigger]` clicks against Chromium `<dialog>` synchronous focus-restoration click leaks when executing an action via `Enter` (`if (event.detail === 0 && Date.now() - lastKeyboardCloseAt < 250) return;`), while keeping `dialog.close()` synchronous and real mouse clicks (`event.detail >= 1`) immediate.
+- **Rejected Alternatives:**
+  - *Embedding a `<script type="application/json">` command payload + `innerHTML` client rendering:* Introduces inline `<script>` tags in HTML and runtime DOM templating bloat under strict CSP Option A.
+  - *Dispatching `portfolio:copy-email` to `BotSafeContact.astro`:* Fails silently on `/projects/<slug>` and `/404` where `BotSafeContact.astro` is not mounted.
+  - *Nesting `<button>` or `<a>` inside `<li role="option">`:* Triggers serious ARIA `nested-interactive` violations in `@axe-core/playwright`.
+  - *Deferring `dialog.close()` via `setTimeout` on `Enter`:* Introduces async timing races for screen readers and automated E2E assertions compared to filtering leaked `event.detail === 0` synthetic clicks.
+- **Invariants Created:**
+  - `src/domain/command-index.ts` remains 100% pure (zero `astro:*`/DOM imports, zero raw email literals).
+  - Total site-wide gzipped client JS sits at `5.86 KiB` across 7 files (`command-palette.ts` + `command-search.ts` = `2.39 KiB` gz), keeping `> 4.1 KiB` headroom under the `< 10 KiB` budget.
+- **Links:** `src/domain/command-index.ts`, `src/components/CommandPalette.astro`, `src/scripts/command-palette.ts`, `src/components/Header.astro`, `src/layouts/BaseLayout.astro`, `tests/unit/command-index.test.ts`, `tests/e2e/command-palette.spec.ts`
+
+---
+
+### `[2026-12-29]` DL-008: Repo-Local Latin WOFF v1 Satori Buffers, Pure `og-template.ts` & CSP-Safe `application/ld+json`
+- **Context / Trigger:** Slice 6 (`T6-og-seo`, `78fdb73`) building deterministic `1200×630` raster PNG OG cards, per-page SEO metadata, XML sitemap, and `tests/unit/dist-contract.test.ts` under strict CSP Option A and zero third-party network calls.
+- **Decision:**
+  1. Stage 5 verified Latin `.woff` (v1) font buffers (`105.8 KiB` total) copied from `@fontsource/*` directly in `src/assets/fonts/` and read them via `path.resolve(process.cwd(), 'src/assets/fonts')` in build-time endpoints (`src/pages/og-card.png.ts` and `src/pages/og/[slug].png.ts` using `satori@0.67.2` + `@resvg/resvg-js@2.6.2`).
+  2. Keep `src/domain/og-template.ts` 100% pure (zero `astro:*`, DOM, or `node:fs` imports), using `formatFooterStack()` greedy width capping (`54` chars) + `flexShrink: 0` on canonical URLs so every card renders single-line Swiss editorial receipts and footers without wrapping or glyph tofu.
+  3. Emit `<script is:inline type="application/ld+json">` inside `src/components/SeoHead.astro` (`Person` on `/`, `CreativeWork` with `Person` author on `/projects/<slug>`, omitted + `noindex, nofollow` on `/404`), escaping `<` to `\u003c` and excluding all `email`/`telephone`/`mailto:` fields.
+  4. Generate `dist/sitemap.xml` via a 30-line static endpoint (`src/pages/sitemap.xml.ts`) driven by `FLAGSHIP_SLUGS` + `canonicalUrl()`.
+- **Rejected Alternatives:**
+  - *Passing `.woff2` files or reading deep `node_modules/@fontsource/*` paths via `import.meta.url`:* `satori`/`opentype.js` fails on `.woff2`, and `import.meta.url` breaks when Vite bundles Astro prerender chunks under `dist/`.
+  - *Runtime `@vercel/og` serverless functions:* Introduces cold starts, runtime compute, and Vercel adapter lock-in for 7 static pages.
+  - *`@astrojs/sitemap` integration:* Adds an unnecessary dependency and extra trailing-slash configuration surface compared to a 30-line `route-contract.ts`-backed endpoint.
+- **Invariants Created:**
+  - `tests/unit/dist-contract.test.ts` mechanically enforces all 10 preserved routes + 6 `/og/<slug>.png` + `/robots.txt` + `/sitemap.xml`, PNG 8-byte magic + exact `1200×630` IHDR + unique SHA-256 digests across all 7 cards, canonical/OG/Twitter/JSON-LD tags, zero inline `<style>`/`style=`, and a dist-wide zero raw email + guardrail scan across every emitted text artifact.
+  - Empirically confirmed via Playwright (`16/16` pass): `<script type="application/ld+json">` produces `0` CSP violations under `script-src 'self'`.
+- **Links:** `src/domain/og-template.ts`, `src/pages/og-card.png.ts`, `src/pages/og/[slug].png.ts`, `src/pages/sitemap.xml.ts`, `public/robots.txt`, `src/components/SeoHead.astro`, `tests/unit/dist-contract.test.ts`
+
+---
+
+### `[2026-12-29]` DL-009: `font-display: optional` + WOFF2 Preloads (`CLS = 0.000`), `lg:` Header Nav, Scoped `svgo` Overrides & Playwright-CDP Lighthouse Gate
+- **Context / Trigger:** Slice 7 (`T7-polish-audit`, `10dbddd`) enforcing `< 10 KiB` gzipped JS budget, Lighthouse `95–100` with exact `CLS = 0.000` across Mobile & Desktop, strict CSP/header proofs across all 18 contracted routes, `0` npm vulnerabilities, and Trivy CI enforcement (`exit-code: '1'`).
+- **Decision:**
+  1. Replace `@fontsource/*` default `font-display: swap` imports in `src/styles/fonts.css` with WOFF2-only `@font-face` rules using `font-display: optional`, add metric-adjusted local fallback faces (`size-adjust`, `ascent-override`, `descent-override`, `line-gap-override`) in `src/styles/fonts.css` & `src/styles/global.css`, and emit `<link rel="preload" as="font" type="font/woff2" crossorigin>` for the 3 primary above-the-fold WOFF2 faces in `src/layouts/BaseLayout.astro`.
+  2. Shift the single-row desktop nav breakpoint in `src/components/Header.astro` from `md:` (`768px`) to `lg:` (`1024px`) so `768px` tablets use the compact two-row nav with `0px` horizontal overflow (fixing a `105px` overflow caught by `tests/e2e/security-and-routes.spec.ts`).
+  3. Launch Playwright's bundled Chromium (`chromium.executablePath()`) directly on an ephemeral CDP port with a cleaned-up temp `--user-data-dir` inside `scripts/audit-lighthouse.mjs` (using `lighthouse@13.9.1` against `tests/e2e/static-server.mjs`), keeping Lighthouse as a dedicated `npm run audit:lighthouse` gate outside per-commit `verify.ps1`.
+  4. Resolve all 5 transitive `npm audit` advisories (`css-what <=8.0.0`, `domutils <=4.0.2`, `css-select <=6.0.0` under `astro -> svgo`) via scoped `package.json` `overrides` (`css-select@^7.0.0`, `css-what@^8.1.0`, `domutils@^4.1.2`), verify `svgo.optimize()` + `npm audit` (`0 vulnerabilities`), and flip `.github/workflows/ci.yml` Trivy `exit-code: '1'`.
+- **Rejected Alternatives:**
+  - *Keeping `@fontsource/*` default `font-display: swap` without WOFF2 preloads:* Produced real Lighthouse CLS (`0.001–0.235`) when narrow `Instrument Serif` swapped over `Georgia` and collapsed case-study `<h1>` line wraps.
+  - *Running `npm audit fix --force`:* Would downgrade `astro@7.5.4` to `astro@5.15.9`, breaking Astro 7.5 + Vite 8 + Zod 4 architecture.
+  - *Using `chrome-launcher` / system Chrome or placing Lighthouse inside per-commit `verify.ps1`:* Breaks portability across Windows/CI runners and introduces CPU-jitter flakiness on per-commit runs.
+- **Invariants Created:**
+  - `scripts/check-budgets.mjs` runs automatically inside `verify.ps1` and `verify.sh`, failing non-zero if `dist/` has `0` JS files or `>= 10,240 B` (`10 KiB`) gzipped total (`5.86 KiB` / `5,996 B` actual).
+  - `tests/e2e/security-and-routes.spec.ts` mechanically locks all 18 `200 OK` contracted routes + `404`/`405`/path-traversal guards + strict CSP Option A headers + `0` console errors/warnings/CSP violations/3P requests/cookies + `0px` overflow across `360px`/`768px`/`1280px`/`1440px`.
+  - `npm run audit:lighthouse` enforces `>= 95` Perf/A11y/BP/SEO and exact `CLS = 0.000` across all 7 canonical HTML routes in both Mobile & Desktop (`14/14` verified: 13× `100/100/100/100` + 1× `99/100/100/100`).
+- **Links:** `scripts/check-budgets.mjs`, `scripts/audit-lighthouse.mjs`, `tests/e2e/security-and-routes.spec.ts`, `src/styles/fonts.css`, `src/layouts/BaseLayout.astro`, `src/components/Header.astro`, `.github/workflows/ci.yml`, `README.md`
+
+---
+
+### `[2026-12-29]` DL-010: Clean-Slate Adversarial Review Fixes — SHA-Pinned CI + `trivy.yaml`, `source("../")` Tailwind Scope, Declarative `aria-pressed:*` & WHATWG `noopener` Popup Semantics
+- **Context / Trigger:** Final Gate 1 clean-slate `adversarial-review` (`4b84cc3`) surfaced 1 CRITICAL, 5 HIGH, and 4 MEDIUM defects across CI supply-chain pinning, Command Palette popup navigation & symbol-only search, active filter-pill hover cascade, Tailwind v4 scanning `tests/`/`docs/`, phantom `zod`, `404.astro` spec drift, `--passWithNoTests`, DRY duplication, and Light-mode theme label flash.
+- **Decision:**
+  1. Pin every GitHub Action in `.github/workflows/ci.yml` to immutable 40-char commit SHAs (upgrading `aquasecurity/trivy-action` from affected `0.30.0` → `v0.36.0` `ed142fd...`) and add `trivy.yaml` ignoring build-time `LGPL-3.0-or-later` (`@img/sharp-*`, `0` bytes shipped to `dist/`) while keeping `GPL`/`AGPL` enforced at `HIGH`/`CRITICAL`.
+  2. Scope Tailwind CSS v4 in `src/styles/global.css` via `@import "tailwindcss" source("../");` so `tests/` and `docs/` never leak physical directional rules (`ml-4`, `pr-2`, `border-l`, `text-left`, `float-right`) or Playwright locators into `dist/_astro/*.css` (`33,415 B` → `31,279 B`), and enforce compiled `dist/_astro/*.css` logical-CSS checks in `tests/unit/dist-contract.test.ts`.
+  3. Remove the broken `if (!opened) window.location.assign(target)` fallback in `src/scripts/command-palette.ts` (WHATWG HTML §7.2.2 mandates `window.open(..., 'noopener,noreferrer')` returns `null` even on success), distinguish empty (`query.trim().length === 0`) from symbol-only queries (`[]`) in `src/domain/command-search.ts`, and drive filter-pill active/hover states purely via Tailwind `aria-pressed:*` in `src/components/SystemsIndex.astro`.
+  4. Declare `"zod": "^4.6.7"` explicitly in `package.json`, remove `--passWithNoTests` from `test:dist`, wire `enCopy.notFound` + `/#systems` + body `⌘K` trigger in `src/pages/404.astro`, render pre-paint CSS `.theme-label-dark`/`.theme-label-light` in `src/components/Header.astro`, and deduplicate cipher dataset parsing (`parseCipherDataset()` in `src/domain/contact-cipher.ts`), build-time Satori/Resvg rendering (`src/lib/og-render.ts`), and `parsePngDimensions` across tests.
+- **Rejected Alternatives:**
+  - *Disabling Trivy's `license` scanner altogether:* Weakens copyleft supply-chain detection (`GPL`/`AGPL`/`SSPL`) when a narrow `trivy.yaml` exception for build-time `LGPL-3.0-or-later` keeps all strong copyleft protections active.
+  - *Keeping `if (!opened)` fallback on `window.open(..., 'noopener,noreferrer')`:* Unconditionally hijacks the opener tab to external/PDF URLs in every compliant browser.
+  - *Maintaining manual `ACTIVE_PILL_CLASSES` / `INACTIVE_PILL_CLASSES` JS arrays:* Causes hover-class drift against SSR markup and adds unnecessary client JS compared to `aria-pressed:*` utilities.
+- **Invariants Created:**
+  - `tests/unit/smoke.test.ts` mechanically locks 40-char SHA pinning in `.github/workflows/ci.yml`, `trivy.yaml` presence, explicit `zod` in `package.json`, and strict `test:dist` without `--passWithNoTests`.
+  - `tests/unit/dist-contract.test.ts` enforces zero physical directional CSS rules in compiled `dist/_astro/*.css`.
+  - Total client JS shrank from `5.86 KiB` → **`5.63 KiB` (`5,760 B`) gzipped** across 7 files (`4.38 KiB` headroom under `< 10 KiB`).
+- **Links:** `.github/workflows/ci.yml`, `trivy.yaml`, `package.json`, `src/styles/global.css`, `src/scripts/command-palette.ts`, `src/domain/command-search.ts`, `src/domain/contact-cipher.ts`, `src/lib/og-render.ts`, `src/components/SystemsIndex.astro`, `src/components/Header.astro`, `src/pages/404.astro`
+
+---
+
+### `[2026-12-30]` DL-011: Pre-Launch Audit Hardening — `200%` OS Font Reflow, `24px` Desktop Targets, SIL OFL 1.1 Notice, Edge Caching/COOP & `--ignore-scripts`
+- **Context / Trigger:** Final Gate 2 (`pre-launch-audit`, saved privately under gitignored `.local/security-audits/`) returned `CONDITIONAL GO` with 0 Critical blockers and 7 hardening items (`HIGH-01`, `MED-01..03`, `LOW-01..03`).
+- **Decision:**
+  1. **WCAG 2.2 Reflow (`375px` + `200%` OS font scaling, `32px` root):** Add `flex-wrap` + shrinkable brand/control groups in `src/components/Header.astro`, switch mobile `BenchmarksLedger.astro` `<table>` to `block md:table` with `md:whitespace-nowrap`, and add `min-w-0` + wrapping flex rows (preserving valid `<dl> > <div> > <dt>/<dd>` semantics) in `src/components/BackgroundLedger.astro` and `src/components/BotSafeContact.astro`.
+  2. **WCAG 2.2 SC 2.5.8 Target Size:** Upgrade desktop standalone action links in `BenchmarksLedger.astro`, `SupportingLabs.astro`, and `BackgroundLedger.astro` from `md:min-h-0`/`sm:min-h-0` to `md:min-h-6`/`sm:min-h-6` (`24px`), retaining `min-h-11` (`44px`) on mobile.
+  3. **Font License & Ops Readiness:** Add standalone SIL OFL 1.1 notice (`src/assets/fonts/OFL-LICENSES.txt`) covering all 5 committed `.woff` Satori font binaries and author static-edge `docs/RUNBOOK.md` (1-click Vercel rollback, `da52a11` v1 baseline, CDN failover header mapping, Rumahweb DNS/HSTS invariants, and synthetic monitoring).
+  4. **Supply-Chain & Edge Headers:** Switch CI/POSIX installs to `npm ci --ignore-scripts` (`.github/workflows/ci.yml`, `scripts/agent/verify.sh`), add `Cross-Origin-Opener-Policy: same-origin` on `/(.*)` and `Cache-Control: public, max-age=31536000, immutable` strictly on `/_astro/(.*)` in `vercel.json`, and harden `tests/e2e/static-server.mjs` to reject protocol-relative `//...` request lines (`404`, no `Location` redirect) and mirror `/_astro/(.*)` cache headers.
+- **Rejected Alternatives:**
+  - *Applying `overflow-x: hidden` on `<body>` to mask `200%` zoom overflow:* Clips text off-screen and violates WCAG 2.2 SC 1.4.10 Reflow.
+  - *Forcing `44px` height on desktop ledger links:* Inflates Swiss ledger row density unnecessarily when `24px` (`min-h-6`) cleanly satisfies WCAG 2.2 SC 2.5.8 on desktop while mobile keeps `44px` (`min-h-11`).
+  - *Setting global `Cross-Origin-Resource-Policy: same-origin` or `Cache-Control: immutable` on `/docs/*.pdf` / `/og-card.png`:* Risks breaking cross-origin social/OG card embedding and prevents timely updates to Resume/CV PDFs and OG images.
+- **Invariants Created:**
+  - `tests/e2e/security-and-routes.spec.ts` mechanically enforces `0px` horizontal overflow across all 7 canonical routes at `375×812` + `32px` root (`Page.setFontSizes`), `>= 24×24px` across all visible desktop interactive controls at `1440×900`, `COOP: same-origin` on all routes, immutable `Cache-Control` strictly on `/_astro/*`, and `404` on raw `GET //evil.example.com`.
+  - `tests/unit/assets-contract.test.ts` enforces `OFL-LICENSES.txt` parity with all 5 `.woff` files; `tests/unit/smoke.test.ts` locks `--ignore-scripts`, `docs/RUNBOOK.md`, and `vercel.json` `COOP`/caching rules.
+- **Links:** `src/components/Header.astro`, `src/components/BenchmarksLedger.astro`, `src/components/SupportingLabs.astro`, `src/components/BackgroundLedger.astro`, `src/components/BotSafeContact.astro`, `src/assets/fonts/OFL-LICENSES.txt`, `docs/RUNBOOK.md`, `.github/workflows/ci.yml`, `scripts/agent/verify.sh`, `vercel.json`, `tests/e2e/static-server.mjs`
+
+---
+
+### `[2026-12-30]` DL-012: Final Gate 3 CI Fixes — `.gitignore` Negation for Public `src/content/credentials.json` & Trivy Compound SPDX Matching
+- **Context / Trigger:** First remote GitHub Actions CI run (`52574508588`) on PR #1 (`v2-rebuild`) surfaced two environment-only issues that local runs could not see:
+  1. `.gitignore` matched `*credentials*.json`, silently excluding `src/content/credentials.json` (public certifications collection, zero secrets) from Git while leaving it present locally (`ENOENT` in CI Vitest and `[file-loader] File not found` in Astro build).
+  2. Trivy v0.70's `license.ignored` flagged build-time `@img/sharp-*` compound SPDX expressions (`Apache-2.0 AND LGPL-3.0-or-later`, `Apache-2.0 AND LGPL-3.0-or-later AND MIT`) when only `LGPL-3.0-or-later` was listed.
+- **Decision:**
+  1. Add an explicit narrow negation `!/src/content/credentials.json` immediately below `*credentials*.json` in `.gitignore` and track `src/content/credentials.json` in Git, keeping `*credentials*.json` blocked everywhere else in the repo.
+  2. Extend `trivy.yaml` `license.ignored` with permissive components (`Apache-2.0`, `MIT`) and the exact `@img/sharp-*` compound SPDX strings (`"Apache-2.0 AND LGPL-3.0-or-later"`, `"Apache-2.0 AND LGPL-3.0-or-later AND MIT"`), preserving `HIGH`/`CRITICAL` enforcement on strong copyleft (`GPL`, `AGPL`, `SSPL`, etc.).
+- **Rejected Alternatives:**
+  - *Removing `*credentials*.json` globally from `.gitignore`:* Weakens secret-leak prevention for accidental cloud/service credential files.
+  - *Disabling Trivy's `license` scanner in CI:* Sacrifices automated strong-copyleft compliance checking for future dependency updates.
+- **Invariants Created:**
+  - All 15 content JSON files under `src/content/**` (including `src/content/credentials.json`) are tracked in Git and validated identically in CI and Vercel Preview builds.
+  - Trivy remains enforced at `exit-code: '1'` across `vuln,secret,license` (`CRITICAL,HIGH`).
+- **Links:** `.gitignore`, `src/content/credentials.json`, `trivy.yaml`

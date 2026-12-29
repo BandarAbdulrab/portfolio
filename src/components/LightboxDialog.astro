@@ -1,0 +1,99 @@
+---
+import type { UiCopy } from '../domain/i18n/en.js';
+import type { ProjectVisual } from '../domain/schemas.js';
+
+export interface Props {
+  visuals: readonly ProjectVisual[];
+  copy: UiCopy;
+}
+
+const { visuals, copy } = Astro.props;
+const initialVisual = visuals[0];
+const hasMultiple = visuals.length > 1;
+const totalFormatted = String(visuals.length).padStart(2, '0');
+---
+
+{
+  initialVisual && (
+    <dialog
+      data-lightbox-dialog
+      aria-label={copy.lightbox.dialogLabel}
+      aria-modal="true"
+      class="m-auto max-h-[92dvh] w-[min(94vw,72rem)] overflow-hidden rounded border border-[var(--border-strong)] bg-[var(--bg-dialog)] p-0 text-[var(--text-primary)] backdrop:bg-black/80"
+    >
+      <div class="flex max-h-[92dvh] flex-col">
+        <div class="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--border-hairline)] px-4 py-3 sm:px-5">
+          <div class="flex flex-wrap items-center gap-3 tabular-nums-mono text-xs">
+            <span data-lightbox-counter class="font-medium text-[var(--accent-text)]">
+              01 / {totalFormatted}
+            </span>
+            <span
+              data-lightbox-kind
+              class="rounded border border-[var(--border-hairline)] bg-[var(--bg-raised)] px-2 py-0.5 uppercase tracking-wider text-[var(--text-muted)]"
+            >
+              {initialVisual.kind}
+            </span>
+          </div>
+
+          <div class="flex items-center gap-2">
+            <button
+              type="button"
+              data-lightbox-prev
+              hidden={!hasMultiple}
+              class="inline-flex min-h-11 cursor-pointer items-center gap-1 rounded border border-[var(--border-strong)] bg-[var(--bg-surface)] px-3 py-1.5 text-xs font-medium text-[var(--text-primary)] transition-colors duration-150 hover:bg-[var(--bg-raised)]"
+            >
+              <span aria-hidden="true">←</span>
+              <span>Prev</span>
+            </button>
+            <button
+              type="button"
+              data-lightbox-next
+              hidden={!hasMultiple}
+              class="inline-flex min-h-11 cursor-pointer items-center gap-1 rounded border border-[var(--border-strong)] bg-[var(--bg-surface)] px-3 py-1.5 text-xs font-medium text-[var(--text-primary)] transition-colors duration-150 hover:bg-[var(--bg-raised)]"
+            >
+              <span>Next</span>
+              <span aria-hidden="true">→</span>
+            </button>
+            <button
+              type="button"
+              data-lightbox-close
+              class="inline-flex min-h-11 cursor-pointer items-center gap-1.5 rounded border border-[var(--border-strong)] bg-[var(--bg-surface)] px-3.5 py-1.5 text-xs font-medium text-[var(--text-primary)] transition-colors duration-150 hover:bg-[var(--bg-raised)]"
+            >
+              <span>Close</span>
+              <span class="sr-only">{copy.lightbox.closeLabel.replace(/^Close\b/i, '')}</span>
+              <span aria-hidden="true" class="tabular-nums-mono text-[var(--text-muted)]">
+                Esc
+              </span>
+            </button>
+          </div>
+        </div>
+
+        <div class="flex min-h-0 flex-1 items-center justify-center overflow-auto bg-[var(--bg-canvas)] p-3 sm:p-6">
+          <img
+            data-lightbox-image
+            src={initialVisual.src}
+            alt={initialVisual.alt}
+            width={initialVisual.width}
+            height={initialVisual.height}
+            loading="lazy"
+            decoding="async"
+            class="max-h-[68dvh] h-auto w-auto max-w-full rounded-sm border border-[var(--border-hairline)] bg-[var(--bg-surface)] object-contain"
+          />
+        </div>
+
+        <div class="border-t border-[var(--border-hairline)] bg-[var(--bg-dialog)] px-4 py-3.5 sm:px-5">
+          <p
+            data-lightbox-caption
+            class="max-w-[75ch] text-sm leading-relaxed text-[var(--text-secondary)] editorial-wrap"
+          >
+            {initialVisual.caption}
+          </p>
+        </div>
+      </div>
+    </dialog>
+  )
+}
+
+<script>
+  import '../scripts/lightbox.ts';
+</script>

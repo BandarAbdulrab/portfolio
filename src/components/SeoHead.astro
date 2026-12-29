@@ -1,0 +1,104 @@
+---
+import { OG_HEIGHT, OG_WIDTH } from '../domain/og-template.js';
+import { canonicalUrl, PRIMARY_OG_ROUTE } from '../domain/route-contract.js';
+import type { FlagshipProject, Profile } from '../domain/schemas.js';
+
+export interface Props {
+  title: string;
+  description: string;
+  canonicalPath: string;
+  ogImagePath?: string;
+  ogImageAlt?: string;
+  ogType?: 'website' | 'article';
+  noindex?: boolean;
+  profile: Profile;
+  project?: FlagshipProject;
+}
+
+const {
+  title,
+  description,
+  canonicalPath,
+  ogImagePath = PRIMARY_OG_ROUTE,
+  ogImageAlt,
+  ogType = 'website',
+  noindex = false,
+  profile,
+  project,
+} = Astro.props;
+
+const canonicalHref = canonicalUrl(canonicalPath);
+const ogImageHref = canonicalUrl(ogImagePath);
+const resolvedOgImageAlt =
+  ogImageAlt ??
+  (project
+    ? `${project.title} — Engineering Case Study by ${profile.brandName}`
+    : `${profile.brandName} — Software & Systems Engineering Dossier`);
+
+let jsonLdPayload: Record<string, unknown> | null = null;
+
+if (!noindex) {
+  if (project) {
+    jsonLdPayload = {
+      '@context': 'https://schema.org',
+      '@type': 'CreativeWork',
+      name: project.title,
+      headline: project.shortTitle,
+      description: project.tagline,
+      url: canonicalHref,
+      image: ogImageHref,
+      keywords: project.stack.join(', '),
+      author: {
+        '@type': 'Person',
+        name: profile.brandName,
+        url: canonicalUrl('/'),
+      },
+      sameAs: project.links.map((link) => link.href),
+    };
+  } else {
+    jsonLdPayload = {
+      '@context': 'https://schema.org',
+      '@type': 'Person',
+      name: profile.brandName,
+      alternateName: profile.legalName,
+      url: canonicalUrl('/'),
+      image: canonicalUrl(profile.portraitSrc),
+      jobTitle: 'Software & Systems Engineer',
+      description: profile.tagline,
+      sameAs: [profile.githubUrl, profile.linkedinUrl],
+      knowsLanguage: ['Arabic', 'English', 'Indonesian'],
+      alumniOf: {
+        '@type': 'CollegeOrUniversity',
+        name: 'Universitas Islam Negeri Prof. K.H. Saifuddin Zuhri Purwokerto',
+      },
+    };
+  }
+}
+
+const jsonLdScript = jsonLdPayload ? JSON.stringify(jsonLdPayload).replace(/</g, '\\u003c') : null;
+---
+
+{noindex ? (
+  <meta name="robots" content="noindex, nofollow" />
+) : (
+  <link rel="canonical" href={canonicalHref} />
+)}
+
+<meta property="og:type" content={ogType} />
+<meta property="og:site_name" content={profile.brandName} />
+<meta property="og:title" content={title} />
+<meta property="og:description" content={description} />
+<meta property="og:url" content={canonicalHref} />
+<meta property="og:image" content={ogImageHref} />
+<meta property="og:image:type" content="image/png" />
+<meta property="og:image:width" content={String(OG_WIDTH)} />
+<meta property="og:image:height" content={String(OG_HEIGHT)} />
+<meta property="og:image:alt" content={resolvedOgImageAlt} />
+
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:title" content={title} />
+<meta name="twitter:description" content={description} />
+<meta name="twitter:image" content={ogImageHref} />
+<meta name="twitter:image:alt" content={resolvedOgImageAlt} />
+
+{jsonLdScript && <script is:inline type="application/ld+json" set:html={jsonLdScript} />}

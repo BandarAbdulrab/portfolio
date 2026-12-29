@@ -1,0 +1,53 @@
+---
+import type { ProjectMetric } from '../domain/schemas.js';
+
+export interface Props {
+  metrics: readonly ProjectMetric[];
+  heading: string;
+}
+
+const { metrics, heading } = Astro.props;
+---
+
+<section
+  data-case-metrics
+  aria-labelledby="case-metrics-heading"
+  class="border-t border-[var(--border-hairline)] py-10 sm:py-12"
+>
+  <div class="space-y-1.5">
+    <p class="tabular-nums-mono text-xs font-medium tracking-widest uppercase text-[var(--accent-text)]">
+      01 / {heading}
+    </p>
+    <h2
+      id="case-metrics-heading"
+      class="font-display text-2xl leading-tight text-[var(--text-primary)] sm:text-3xl"
+    >
+      {heading}
+    </h2>
+  </div>
+
+  <dl class="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+    {
+      metrics.map((metric) => (
+        <div
+          data-case-metric
+          class="flex flex-col justify-between rounded border border-[var(--border-hairline)] bg-[var(--bg-surface)] p-4 sm:p-5"
+        >
+          <dt class="tabular-nums-mono text-xs font-medium uppercase tracking-wider text-[var(--text-muted)]">
+            {metric.label}
+          </dt>
+          <dd class="mt-2 space-y-1.5">
+            <p class="tabular-nums-mono text-base font-medium leading-snug text-[var(--status-verified)] editorial-wrap sm:text-lg">
+              {metric.value}
+            </p>
+            {metric.context && (
+              <p class="text-xs leading-relaxed text-[var(--text-secondary)] editorial-wrap">
+                {metric.context}
+              </p>
+            )}
+          </dd>
+        </div>
+      ))
+    }
+  </dl>
+</section>

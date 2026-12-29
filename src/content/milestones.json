@@ -1,0 +1,26 @@
+[
+  {
+    "id": "milestone-jeddah",
+    "order": 1,
+    "period": "2019 – 2022",
+    "location": "Jeddah, KSA",
+    "title": "Academic Distinction & Early Systems",
+    "summary": "Graduated Ishbelia Secondary School (99.68%, Ranked 3rd, Qiyas GAT 92%) while building embedded Arduino C++ controllers (SABIC Summer Innovation entry) and early Python/VB.NET utilities."
+  },
+  {
+    "id": "milestone-purwokerto",
+    "order": 2,
+    "period": "2024 – Present",
+    "location": "Purwokerto, Indonesia",
+    "title": "UIN Saizu International Scholar",
+    "summary": "B.Sc. Informatics (GPA 3.78/4.00). Leading multidisciplinary engineering teams and writing core production code across PHP/MySQL, Kotlin/Compose, Docker/S3, ESP32/ML, Flutter, and Godot 4."
+  },
+  {
+    "id": "milestone-industry",
+    "order": 3,
+    "period": "2027 – Post-Grad",
+    "location": "Indonesia -> Jeddah, KSA",
+    "title": "Industry & Production Scale",
+    "summary": "Targeting a high-impact domestic software engineering internship (KP/Magang) in Indonesia, shipping solo systems & research, then returning to Jeddah to engineer software at scale."
+  }
+]

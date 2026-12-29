@@ -1,0 +1,141 @@
+---
+import type { UiCopy } from '../domain/i18n/en.js';
+
+export interface Props {
+  brandName: string;
+  resumePdfPath: string;
+  copy: UiCopy;
+}
+
+const { brandName, resumePdfPath, copy } = Astro.props;
+
+const navLinks = [
+  { href: '/#systems', label: copy.nav.systems },
+  { href: '/#benchmarks', label: copy.nav.benchmarks },
+  { href: '/#labs', label: copy.nav.labs },
+  { href: '/#background', label: copy.nav.background },
+  { href: '/#contact', label: copy.nav.contact },
+] as const;
+---
+
+<header class="sticky top-0 z-40 border-b border-[var(--border-hairline)] bg-[var(--bg-canvas)]">
+  <div class="mx-auto max-w-6xl px-4 sm:px-8">
+    <div class="flex min-h-16 flex-wrap items-center justify-between gap-x-3 gap-y-2 py-2">
+      <a
+        href="/"
+        class="inline-flex min-h-11 min-w-0 max-w-full items-center gap-2 text-[var(--text-primary)] no-underline hover:text-[var(--accent-text)] transition-colors duration-150 sm:gap-2.5"
+      >
+        <span
+          class="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded border border-[var(--border-strong)] bg-[var(--bg-surface)] tabular-nums-mono text-xs font-medium text-[var(--accent-text)]"
+          aria-hidden="true"
+        >
+          BA
+        </span>
+        <span class="font-display text-lg leading-tight tracking-tight sm:whitespace-nowrap sm:text-2xl">
+          {brandName}
+        </span>
+      </a>
+
+      <nav aria-label="Primary sections" class="hidden lg:flex lg:items-center lg:gap-1">
+        {
+          navLinks.map((link) => (
+            <a
+              href={link.href}
+              class="inline-flex min-h-11 items-center rounded px-3 text-sm font-medium text-[var(--text-secondary)] no-underline transition-colors duration-150 hover:bg-[var(--bg-raised)] hover:text-[var(--text-primary)]"
+            >
+              {link.label}
+            </a>
+          ))
+        }
+      </nav>
+
+      <div class="flex flex-wrap items-center gap-2">
+        <a
+          href={resumePdfPath}
+          target="_blank"
+          rel="noopener noreferrer"
+          class="hidden min-h-11 items-center rounded border border-[var(--border-strong)] bg-[var(--bg-surface)] px-3 text-xs font-medium text-[var(--text-primary)] no-underline transition-colors duration-150 hover:bg-[var(--bg-raised)] lg:inline-flex"
+        >
+          {copy.nav.resume}
+        </a>
+
+        <button
+          type="button"
+          data-command-palette-trigger
+          aria-haspopup="dialog"
+          aria-keyshortcuts="Control+K Meta+K"
+          class="inline-flex min-h-11 cursor-pointer items-center gap-2 rounded border border-[var(--border-strong)] bg-[var(--bg-surface)] px-2.5 text-xs font-medium text-[var(--text-secondary)] transition-colors duration-150 hover:bg-[var(--bg-raised)] hover:text-[var(--text-primary)] sm:px-3"
+        >
+          <span>{copy.nav.searchTrigger}</span>
+          <kbd
+            aria-hidden="true"
+            class="hidden rounded border border-[var(--border-hairline)] bg-[var(--bg-raised)] px-1.5 py-0.5 tabular-nums-mono text-[0.7rem] text-[var(--text-muted)] sm:inline"
+          >
+            {copy.nav.searchShortcut}
+          </kbd>
+        </button>
+
+        <button
+          type="button"
+          data-theme-toggle
+          aria-pressed="true"
+          aria-label={copy.nav.themeToggleLabel}
+          class="inline-flex min-h-11 min-w-11 cursor-pointer items-center justify-center gap-1.5 rounded border border-[var(--border-strong)] bg-[var(--bg-surface)] px-3 text-xs font-medium text-[var(--text-primary)] transition-colors duration-150 hover:bg-[var(--bg-raised)]"
+        >
+          <svg
+            class="theme-icon-moon h-4 w-4 shrink-0 text-[var(--accent-text)]"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.8"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+          >
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+          </svg>
+          <svg
+            class="theme-icon-sun h-4 w-4 shrink-0 text-[var(--accent-text)]"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.8"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+          >
+            <circle cx="12" cy="12" r="4"></circle>
+            <path d="M12 2v2"></path>
+            <path d="M12 20v2"></path>
+            <path d="m4.93 4.93 1.41 1.41"></path>
+            <path d="m17.66 17.66 1.41 1.41"></path>
+            <path d="M2 12h2"></path>
+            <path d="M20 12h2"></path>
+            <path d="m6.34 17.66-1.41 1.41"></path>
+            <path d="m19.07 4.93-1.41 1.41"></path>
+          </svg>
+          <span data-theme-label class="hidden tabular-nums-mono sm:inline">
+            <span class="theme-label-dark">Dark</span>
+            <span class="theme-label-light">Light</span>
+          </span>
+        </button>
+      </div>
+    </div>
+
+    <nav
+      aria-label="Mobile sections"
+      class="flex flex-wrap items-center justify-between gap-x-2 gap-y-1 border-t border-[var(--border-hairline)] py-1.5 lg:hidden"
+    >
+      {
+        navLinks.map((link) => (
+          <a
+            href={link.href}
+            class="inline-flex min-h-11 items-center text-xs font-medium text-[var(--text-secondary)] no-underline hover:text-[var(--accent-text)]"
+          >
+            {link.label}
+          </a>
+        ))
+      }
+    </nav>
+  </div>
+</header>

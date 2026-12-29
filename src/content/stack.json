@@ -1,0 +1,63 @@
+[
+  {
+    "id": "stack-languages",
+    "order": 1,
+    "category": "Languages",
+    "items": [
+      "Python",
+      "Kotlin",
+      "PHP 8.2",
+      "Dart",
+      "JavaScript",
+      "TypeScript",
+      "C / C++",
+      "SQL",
+      "GDScript"
+    ]
+  },
+  {
+    "id": "stack-web-mobile",
+    "order": 2,
+    "category": "Web & Mobile",
+    "items": [
+      "Jetpack Compose (Material 3)",
+      "Flutter (Riverpod)",
+      "Tailwind CSS",
+      "HTML5 / CSS3",
+      "Room SQLite",
+      "Firebase"
+    ]
+  },
+  {
+    "id": "stack-cloud-infra-security",
+    "order": 3,
+    "category": "Cloud, Infra & Security",
+    "items": [
+      "Docker Compose",
+      "Nginx",
+      "Ubuntu Linux",
+      "MySQL / MariaDB (3NF)",
+      "S3 + Rclone FUSE",
+      "Cloudflare CDN",
+      "MQTT",
+      "UFW / Fail2ban",
+      "Git & CI/CD"
+    ]
+  },
+  {
+    "id": "stack-testing-ml-practices",
+    "order": 4,
+    "category": "Testing, ML & Practices",
+    "items": [
+      "JUnit & Compose UI Tests",
+      "Grafana k6",
+      "Apache JMeter",
+      "Lighthouse",
+      "scikit-learn",
+      "TensorFlow / Keras",
+      "IEEE 830 SRS",
+      "OWASP Defense",
+      "Figma"
+    ]
+  }
+]
