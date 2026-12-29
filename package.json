@@ -21,6 +21,7 @@
     "audit:lighthouse": "node scripts/audit-lighthouse.mjs"
   },
   "dependencies": {
+    "@fontsource/ibm-plex-sans-arabic": "^6.0.0",
     "@fontsource/instrument-serif": "^5.2.5",
     "@fontsource/jetbrains-mono": "^5.2.5",
     "@fontsource/plus-jakarta-sans": "^5.2.5",

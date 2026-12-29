@@ -1,5 +1,6 @@
 ---
 import { enCopy } from '../domain/i18n/en.js';
+import { localeHomeRoute, localizedSectionHref } from '../domain/route-contract.js';
 import BaseLayout from '../layouts/BaseLayout.astro';
 
 const copy = enCopy;
@@ -14,7 +15,7 @@ const copy = enCopy;
 >
   <section class="border-t border-[var(--border-hairline)] pt-8">
     <p class="tabular-nums-mono text-xs tracking-widest uppercase text-[var(--accent-text)]">
-      {copy.notFound.code} / {copy.notFound.heading}
+      <span dir="ltr">{copy.notFound.code}</span> / {copy.notFound.heading}
     </p>
     <h1 class="font-display mt-4 text-4xl leading-tight sm:text-6xl text-[var(--text-primary)]">
       {copy.notFound.heading}
@@ -24,13 +25,13 @@ const copy = enCopy;
     </p>
     <div class="mt-8 flex flex-wrap items-center gap-3">
       <a
-        href="/"
+        href={localeHomeRoute(copy.locale)}
         class="inline-flex min-h-11 items-center rounded bg-[var(--accent-solid)] px-5 py-2.5 text-sm font-medium text-white no-underline transition-colors duration-150 hover:bg-[var(--accent-solid-hover)]"
       >
         {copy.notFound.backHome}
       </a>
       <a
-        href="/#systems"
+        href={localizedSectionHref(copy.sections.systems.id, copy.locale)}
         class="inline-flex min-h-11 items-center rounded border border-[var(--border-strong)] bg-[var(--bg-surface)] px-4 py-2.5 text-sm font-medium text-[var(--text-primary)] no-underline transition-colors duration-150 hover:bg-[var(--bg-raised)]"
       >
         {copy.caseStudy.backToSystems}
@@ -44,6 +45,7 @@ const copy = enCopy;
       >
         <span>{copy.nav.searchTrigger}</span>
         <kbd
+          dir="ltr"
           aria-hidden="true"
           class="rounded border border-[var(--border-hairline)] bg-[var(--bg-raised)] px-1.5 py-0.5 tabular-nums-mono text-[0.7rem] text-[var(--text-muted)]"
         >

@@ -1,5 +1,5 @@
 ---
-import type { UiCopy } from '../domain/i18n/en.js';
+import type { UiCopy } from '../domain/i18n/types.js';
 import type { SupportingLab } from '../domain/schemas.js';
 
 export interface Props {
@@ -18,7 +18,7 @@ const section = copy.sections.labs;
 >
   <div class="space-y-2">
     <p class="tabular-nums-mono text-xs font-medium tracking-widest uppercase text-[var(--accent-text)]">
-      {section.number} / {section.title}
+      <span dir="ltr">{section.number}</span> / {section.title}
     </p>
     <h2
       id="labs-heading"
@@ -48,9 +48,11 @@ const section = copy.sections.labs;
           >
             <div class="space-y-1 md:col-span-2">
               <p class="tabular-nums-mono text-xs font-medium text-[var(--accent-text)]">
-                LAB {indexLabel}
+                {copy.labs.badgePrefix} <span dir="ltr">{indexLabel}</span>
               </p>
-              <p class="tabular-nums-mono text-xs text-[var(--text-muted)]">{lab.year}</p>
+              <p class="tabular-nums-mono text-xs text-[var(--text-muted)]">
+                <span dir="ltr">{lab.year}</span>
+              </p>
             </div>
 
             <div class:list={['space-y-3', hasThumb ? 'md:col-span-7' : 'md:col-span-10']}>
@@ -62,9 +64,15 @@ const section = copy.sections.labs;
                 {lab.summary}
               </p>
 
-              <ul class="flex flex-wrap gap-1.5" aria-label={`${lab.title} technologies`}>
+              <ul
+                class="flex flex-wrap gap-1.5"
+                aria-label={`${lab.title} ${copy.labs.techAriaSuffix}`}
+              >
                 {lab.stack.map((tech) => (
-                  <li class="rounded border border-[var(--border-hairline)] bg-[var(--bg-canvas)] px-2 py-0.5 tabular-nums-mono text-[0.72rem] text-[var(--text-secondary)] editorial-wrap">
+                  <li
+                    dir="ltr"
+                    class="rounded border border-[var(--border-hairline)] bg-[var(--bg-canvas)] px-2 py-0.5 tabular-nums-mono text-[0.72rem] text-[var(--text-secondary)] editorial-wrap"
+                  >
                     {tech}
                   </li>
                 ))}
@@ -75,9 +83,10 @@ const section = copy.sections.labs;
                   href={lab.repoUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  class="inline-flex min-h-11 items-center text-[var(--accent-text)] underline-offset-4 hover:underline md:min-h-6"
+                  class="inline-flex min-h-11 items-center gap-1 text-[var(--accent-text)] underline-offset-4 hover:underline md:min-h-6"
                 >
-                  GitHub Repository ↗
+                  <span>{copy.labs.repoLink}</span>
+                  <span aria-hidden="true">{copy.arrows.external}</span>
                 </a>
 
                 {lab.liveUrl && (
@@ -85,9 +94,10 @@ const section = copy.sections.labs;
                     href={lab.liveUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    class="inline-flex min-h-11 items-center text-[var(--status-verified)] underline-offset-4 hover:underline md:min-h-6"
+                    class="inline-flex min-h-11 items-center gap-1 text-[var(--status-verified)] underline-offset-4 hover:underline md:min-h-6"
                   >
-                    Live Interactive Tool ↗
+                    <span>{copy.labs.liveLink}</span>
+                    <span aria-hidden="true">{copy.arrows.external}</span>
                   </a>
                 )}
 
@@ -96,9 +106,10 @@ const section = copy.sections.labs;
                     href={lab.videoUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    class="inline-flex min-h-11 items-center text-[var(--text-secondary)] underline-offset-4 hover:text-[var(--text-primary)] hover:underline md:min-h-6"
+                    class="inline-flex min-h-11 items-center gap-1 text-[var(--text-secondary)] underline-offset-4 hover:text-[var(--text-primary)] hover:underline md:min-h-6"
                   >
-                    Video Walkthrough ↗
+                    <span>{copy.labs.videoLink}</span>
+                    <span aria-hidden="true">{copy.arrows.external}</span>
                   </a>
                 )}
               </div>

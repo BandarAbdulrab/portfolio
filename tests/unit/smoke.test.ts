@@ -2,6 +2,11 @@ import { readFile } from 'node:fs/promises';
 import path from 'node:path';
 import vm from 'node:vm';
 import { describe, expect, it } from 'vitest';
+import { encodeEmailParts } from '../../src/domain/contact-cipher.js';
+import { initBotSafeContact } from '../../src/scripts/bot-safe-contact.js';
+import { initCommandPalette } from '../../src/scripts/command-palette.js';
+import { initLightbox } from '../../src/scripts/lightbox.js';
+import { initSystemsFilter } from '../../src/scripts/systems-filter.js';
 import {
   loadVercelHeaders,
   resolveStaticPath,
@@ -211,7 +216,7 @@ describe('Iteration 0: Pure Static CSP Option A & Build Contracts', () => {
     expect(verifyShRaw).toContain('npm ci --ignore-scripts');
     expect(verifyShRaw).not.toMatch(/"Install JS deps"\s+npm ci\s*$/m);
 
-    // MED-03: Concrete production ops runbook must exist and cover rollback, failover, DNS & preserved routes
+    // MED-03 / V2 Pre-Launch: Concrete production ops runbook must cover rollback, failover, DNS, preserved & V2 localized routes
     const runbookRaw = await readFile(path.join(ROOT, 'docs/RUNBOOK.md'), 'utf8');
     expect(runbookRaw).toContain('bandarabdulrab.dev');
     expect(runbookRaw).toMatch(/rollback/i);
@@ -220,6 +225,10 @@ describe('Iteration 0: Pure Static CSP Option A & Build Contracts', () => {
     expect(runbookRaw).toContain('/docs/Bandar_Abdulrab_Resume.pdf');
     expect(runbookRaw).toContain('/docs/Bandar_Abdulrab_CV.pdf');
     expect(runbookRaw).toContain('/og-card.png');
+    expect(runbookRaw).toContain('/id');
+    expect(runbookRaw).toContain('/ar');
+    expect(runbookRaw).toContain('cbc9567');
+    expect(runbookRaw).toContain('32');
 
     const trivyRaw = await readFile(path.join(ROOT, 'trivy.yaml'), 'utf8');
     expect(trivyRaw).toContain('LGPL-3.0-or-later');
@@ -230,5 +239,320 @@ describe('Iteration 0: Pure Static CSP Option A & Build Contracts', () => {
     };
     expect(pkg.dependencies?.zod, 'zod must be declared explicitly in package.json').toBeTruthy();
     expect(pkg.scripts?.['test:dist']).toBe('vitest run tests/unit/dist-contract.test.ts');
+  });
+});
+
+describe('V2 Slice 3 (T10): Arabic Font Provenance & Localized Client Script Behavior', () => {
+  it('declares @fontsource/ibm-plex-sans-arabic in package.json dependencies', async () => {
+    const pkg = JSON.parse(await readFile(path.join(ROOT, 'package.json'), 'utf8')) as {
+      dependencies?: Record<string, string>;
+    };
+    expect(
+      pkg.dependencies?.['@fontsource/ibm-plex-sans-arabic'],
+      '@fontsource/ibm-plex-sans-arabic must be installed in dependencies',
+    ).toBeTruthy();
+  });
+
+  it('formats systems-filter live count in label-first mode for Arabic and prefix-unit mode for EN/ID', () => {
+    const makeFilterDoc = (dataset: Record<string, string>) => {
+      const listeners: Array<() => void> = [];
+      const countEl = { dataset, textContent: '' };
+      const allBtn = {
+        dataset: { filterCategory: 'All' },
+        setAttribute: () => {},
+        addEventListener: (_type: string, cb: () => void) => listeners.push(cb),
+      };
+      const kotlinBtn = {
+        dataset: { filterCategory: 'Native Android (Kotlin)' },
+        setAttribute: () => {},
+        addEventListener: (_type: string, cb: () => void) => listeners.push(cb),
+      };
+      const cards = [
+        { dataset: { projectCategory: 'Native Android (Kotlin)' }, hidden: false },
+        { dataset: { projectCategory: 'Cloud & DevOps' }, hidden: false },
+      ];
+      const root = {
+        dataset: {} as Record<string, string>,
+        querySelectorAll: (sel: string) => {
+          if (sel === '[data-filter-category]') return [allBtn, kotlinBtn];
+          if (sel === '[data-project-card]') return cards;
+          return [];
+        },
+        querySelector: (sel: string) => (sel === '[data-filter-count]' ? countEl : null),
+      };
+      const doc = {
+        querySelector: (sel: string) => (sel === '[data-systems-root]' ? root : null),
+      } as unknown as Document;
+      return { doc, countEl, triggerKotlin: () => listeners[1]?.() };
+    };
+
+    const ar = makeFilterDoc({
+      countFormat: 'label-first',
+      prefix: 'المعروض:',
+      singular: 'نظام',
+      plural: 'أنظمة',
+    });
+    initSystemsFilter(ar.doc);
+    expect(ar.countEl.textContent).toBe('المعروض: 2');
+    ar.triggerKotlin();
+    expect(ar.countEl.textContent).toBe('المعروض: 1');
+
+    const en = makeFilterDoc({
+      countFormat: 'prefix-unit',
+      prefix: 'Showing',
+      singular: 'system',
+      plural: 'systems',
+    });
+    initSystemsFilter(en.doc);
+    expect(en.countEl.textContent).toBe('Showing 2 systems');
+    en.triggerKotlin();
+    expect(en.countEl.textContent).toBe('Showing 1 system');
+  });
+
+  it('mirrors Lightbox ArrowLeft/ArrowRight stepping when document dir is rtl', () => {
+    const runLightbox = (dir: 'ltr' | 'rtl') => {
+      const dialogListeners = new Map<string, (ev: unknown) => void>();
+      const triggerListeners: Array<() => void> = [];
+      const imageEl = { src: '', alt: '', width: 0, height: 0 };
+      const captionEl = { textContent: '' };
+      const kindEl = { textContent: '' };
+      const counterEl = { textContent: '' };
+      const prevBtn = { hidden: false, addEventListener: () => {} };
+      const nextBtn = { hidden: false, addEventListener: () => {} };
+      const closeBtn = { addEventListener: () => {} };
+
+      const dialog = {
+        open: false,
+        dataset: {} as Record<string, string>,
+        showModal() {
+          this.open = true;
+        },
+        close() {
+          this.open = false;
+        },
+        querySelector: (sel: string) => {
+          if (sel === '[data-lightbox-image]') return imageEl;
+          if (sel === '[data-lightbox-caption]') return captionEl;
+          if (sel === '[data-lightbox-kind]') return kindEl;
+          if (sel === '[data-lightbox-counter]') return counterEl;
+          if (sel === '[data-lightbox-close]') return closeBtn;
+          if (sel === '[data-lightbox-prev]') return prevBtn;
+          if (sel === '[data-lightbox-next]') return nextBtn;
+          return null;
+        },
+        addEventListener: (type: string, cb: (ev: unknown) => void) => {
+          dialogListeners.set(type, cb);
+        },
+      };
+
+      const triggers = ['0', '1', '2'].map((idx) => ({
+        dataset: {
+          lightboxSrc: `/img-${idx}.webp`,
+          lightboxAlt: `alt-${idx}`,
+          lightboxCaption: `cap-${idx}`,
+          lightboxWidth: '800',
+          lightboxHeight: '600',
+          lightboxKind: idx === '0' ? 'لقطة شاشة' : 'مخطط معماري',
+        },
+        addEventListener: (_type: string, cb: () => void) => {
+          triggerListeners.push(cb);
+        },
+      }));
+
+      const doc = {
+        documentElement: { dir },
+        querySelector: (sel: string) => (sel === 'dialog[data-lightbox-dialog]' ? dialog : null),
+        querySelectorAll: (sel: string) => (sel === '[data-lightbox-trigger]' ? triggers : []),
+      } as unknown as Document;
+
+      initLightbox(doc);
+      // Open on index 0
+      triggerListeners[0]?.();
+      return {
+        imageEl,
+        kindEl,
+        counterEl,
+        pressKey: (key: string) => {
+          dialogListeners.get('keydown')?.({ key, preventDefault: () => {} });
+        },
+      };
+    };
+
+    const rtl = runLightbox('rtl');
+    expect(rtl.kindEl.textContent).toBe('لقطة شاشة');
+    rtl.pressKey('ArrowLeft');
+    expect(rtl.imageEl.src).toBe('/img-1.webp');
+    expect(rtl.counterEl.textContent).toBe('02 / 03');
+    rtl.pressKey('ArrowRight');
+    expect(rtl.imageEl.src).toBe('/img-0.webp');
+
+    const ltr = runLightbox('ltr');
+    ltr.pressKey('ArrowRight');
+    expect(ltr.imageEl.src).toBe('/img-1.webp');
+    ltr.pressKey('ArrowLeft');
+    expect(ltr.imageEl.src).toBe('/img-0.webp');
+  });
+
+  it('uses localized data-mailto-subject in bot-safe-contact.ts when assembling mailto href', () => {
+    const cipher = encodeEmailParts('hello', 'example.test', 42, 7);
+    let capturedHref = '';
+    let clickCb: (() => void) | undefined;
+
+    const composeBtn = {
+      addEventListener: (_type: string, cb: () => void) => {
+        clickCb = cb;
+      },
+      dispatchEvent: (ev: CustomEvent<{ href: string }>) => {
+        capturedHref = ev.detail.href;
+        return false;
+      },
+    };
+    const root = {
+      dataset: {
+        cipherXor: String(cipher.xorKey),
+        cipherOffset: String(cipher.offset),
+        cipherUser: cipher.userCodes.join(','),
+        cipherDomain: cipher.domainCodes.join(','),
+        mailtoSubject: 'استفسار هندسي — bandarabdulrab.dev',
+      } as Record<string, string>,
+      querySelector: (sel: string) => (sel === '[data-contact-compose]' ? composeBtn : null),
+    };
+    const doc = {
+      querySelectorAll: (sel: string) => (sel === '[data-contact-root]' ? [root] : []),
+    } as unknown as Document;
+
+    initBotSafeContact(doc);
+    clickCb?.();
+
+    const expectedPrefix = `mailto:hello${String.fromCharCode(64)}example.test?subject=`;
+    expect(capturedHref).toBe(
+      `${expectedPrefix}${encodeURIComponent('استفسار هندسي — bandarabdulrab.dev')}`,
+    );
+  });
+
+  it('uses localized label-first command count and theme toast strings in command-palette.ts', () => {
+    const optionClickListeners: Array<() => void> = [];
+    let triggerClickCb: ((ev: { preventDefault: () => void; detail: number }) => void) | undefined;
+
+    const optionEl = {
+      id: 'cmd-opt-action-toggle-theme',
+      hidden: false,
+      dataset: {
+        cmdId: 'action-toggle-theme',
+        cmdLabel: 'تبديل المظهر الداكن / الفاتح',
+        cmdSubtitle: 'التبديل بين المظهر الداكن والفاتح',
+        cmdGroup: 'Actions',
+        cmdAction: 'toggle-theme',
+        cmdTarget: 'toggle-theme',
+        cmdKeywords: 'المظهر',
+      },
+      setAttribute: () => {},
+      scrollIntoView: () => {},
+      addEventListener: (type: string, cb: () => void) => {
+        if (type === 'click') optionClickListeners.push(cb);
+      },
+    };
+
+    const countEl = {
+      dataset: {
+        countFormat: 'label-first',
+        countLabel: 'الأوامر:',
+        countSingular: 'أمر',
+        countPlural: 'أوامر',
+      },
+      textContent: '',
+    };
+    const toastEl = { textContent: '', hidden: true };
+    const inputEl = {
+      value: '',
+      focus: () => {},
+      setAttribute: () => {},
+      removeAttribute: () => {},
+      addEventListener: () => {},
+    };
+    const listEl = {
+      hidden: false,
+      querySelectorAll: (sel: string) => (sel === '[data-command-option]' ? [optionEl] : []),
+      appendChild: () => {},
+    };
+    const emptyEl = { hidden: true };
+    const triggerEl = {
+      addEventListener: (
+        type: string,
+        cb: (ev: { preventDefault: () => void; detail: number }) => void,
+      ) => {
+        if (type === 'click') triggerClickCb = cb;
+      },
+    };
+    const dialog = {
+      open: false,
+      dataset: {
+        toastThemeDark: 'تم التبديل إلى المظهر الداكن.',
+        toastThemeLight: 'تم التبديل إلى المظهر الفاتح.',
+      } as Record<string, string>,
+      showModal() {
+        this.open = true;
+      },
+      close() {
+        this.open = false;
+      },
+      querySelector: (sel: string) => {
+        if (sel === '[data-command-input]') return inputEl;
+        if (sel === '[data-command-list]') return listEl;
+        if (sel === '[data-command-empty]') return emptyEl;
+        if (sel === '[data-command-count]') return countEl;
+        return null;
+      },
+      addEventListener: () => {},
+    };
+
+    const docElement = { dataset: { theme: 'dark' } };
+    const doc = {
+      documentElement: docElement,
+      activeElement: null,
+      querySelector: (sel: string) => {
+        if (sel === 'dialog[data-command-dialog]') return dialog;
+        if (sel === '[data-command-toast]') return toastEl;
+        return null;
+      },
+      querySelectorAll: (sel: string) => {
+        if (sel === '[data-command-palette-trigger]') return [triggerEl];
+        if (sel === 'dialog[open]') return [];
+        return [];
+      },
+      addEventListener: () => {},
+    } as unknown as Document;
+
+    const prevWindow = (globalThis as { window?: unknown }).window;
+    const prevHtmlElement = (globalThis as { HTMLElement?: unknown }).HTMLElement;
+    (globalThis as { HTMLElement?: unknown }).HTMLElement = class {};
+    (globalThis as { window?: unknown }).window = {
+      dispatchEvent: (ev: Event) => {
+        if (ev.type === 'portfolio:toggle-theme') {
+          docElement.dataset.theme = docElement.dataset.theme === 'dark' ? 'light' : 'dark';
+        }
+        return true;
+      },
+    };
+
+    try {
+      initCommandPalette(doc);
+      triggerClickCb?.({ preventDefault: () => {}, detail: 1 });
+      expect(countEl.textContent).toBe('الأوامر: 1');
+
+      optionClickListeners[0]?.();
+      expect(toastEl.textContent).toBe('تم التبديل إلى المظهر الفاتح.');
+    } finally {
+      if (prevWindow === undefined) {
+        delete (globalThis as { window?: unknown }).window;
+      } else {
+        (globalThis as { window?: unknown }).window = prevWindow;
+      }
+      if (prevHtmlElement === undefined) {
+        delete (globalThis as { HTMLElement?: unknown }).HTMLElement;
+      } else {
+        (globalThis as { HTMLElement?: unknown }).HTMLElement = prevHtmlElement;
+      }
+    }
   });
 });

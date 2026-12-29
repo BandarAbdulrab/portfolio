@@ -3,7 +3,7 @@
 - **Architecture Style:** Hexagonal Static Modular Monolith (Pure Static SSG + Zero-Adapter Edge Delivery)
 - **Primary Stack:** Astro 7 (`^7.5.x`, Rust `.astro` compiler + Vite 8 / Rolldown + Sätteri Markdown) · Strict TypeScript (`astro/tsconfigs/strictest`) · Tailwind CSS v4 (`^4.2.2+` via `@tailwindcss/vite`) · Zod 4 · Satori + `@resvg/resvg-js`
 - **Hosting:** Vercel Hobby (`$0/mo`, automatic CI/CD on `main`, untouched `bandarabdulrab.dev` apex DNS)
-- **ADR Reference:** [ADR-0001](./adr/0001-stack-and-architecture.md)
+- **ADR References:** [ADR-0001](./adr/0001-stack-and-architecture.md) · [ADR-0002 (V2 Trilingual i18n & RTL)](./adr/0002-v2-trilingual-i18n-rtl.md)
 - **Verified Public Content:** [CONTENT_BRIEF.md](./CONTENT_BRIEF.md)
 
 ---
@@ -31,12 +31,12 @@ flowchart LR
 ```mermaid
 flowchart TD
     subgraph BuildTime["Build & Verification Pipeline (Node 24 + Astro 7.5 + Vite 8 / Rolldown)"]
-        Content["src/content/* (JSON + Markdown Collections)"]
-        Zod["Zod 4 Schema Gate (src/content.config.ts)"]
+        Content["src/content/* (Canonical EN Core) + src/content/i18n/{id,ar}/* (Strict Locale Overlays)"]
+        Zod["Zod 4 Schema & Overlay Merger Gate (src/content.config.ts + src/domain/i18n/localize.ts)"]
         Domain["Hexagonal Domain Core (src/domain/* — Pure TS, Zero Astro Imports)"]
-        Pages["Astro 7 Presentation Layer (src/pages/*, src/components/*, src/layouts/*)"]
-        OGGen["Deterministic OG PNG Generator (Satori + @resvg/resvg-js)"]
-        Fonts["Astro 7 Fonts API / Self-Hosted WOFF2"]
+        Pages["Astro 7 Shared Views & Thin Locale Routes (/, /id, /ar + 18 Case Studies)"]
+        OGGen["Deterministic EN OG PNG Generator (Satori + @resvg/resvg-js)"]
+        Fonts["Self-Hosted WOFF2: Latin (EN/ID) + Conditional IBM Plex Sans Arabic (AR Only)"]
         StaticOut["Pure Static Bundle (dist/ + public/docs/*.pdf + public/theme-init.js)"]
     end
 
@@ -80,7 +80,7 @@ flowchart LR
     Pages["src/pages/* & src/components/* (Astro UI)"]
     Client["src/scripts/* (Browser DOM Adapters)"]
     OG["src/pages/og-card.png.ts & og/[slug].png.ts (Build Adapter)"]
-    Domain["src/domain/* (Pure TS Core: schemas, queries, filter, command-search, contact-cipher, route-contract, i18n/en)"]
+    Domain["src/domain/* (Pure TS Core: schemas, queries, filter, command-search, contact-cipher, route-contract, i18n/{types,en,id,ar,index,localize})"]
     Content["src/content/* (Declarative Data)"]
 
     Pages --> Domain
@@ -97,7 +97,34 @@ flowchart LR
 | `project-filter.ts` | Pure category extraction, counts, and deterministic filtering (`O(N)` over 6 items) | Vitest |
 | `command-search.ts` | Pure weighted token/prefix scoring for `Ctrl/Cmd+K` Command Palette (`O(K · Q)`) | Vitest |
 | `contact-cipher.ts` | Numeric XOR/offset char-code encoder + runtime click decoder (`mailto:` assembly) preventing Vite 8/Rolldown constant-folding into `dist/` JS/HTML | Vitest + Playwright |
-| `i18n/en.ts` | Centralized typed UI labels & microcopy (V2-ready seam for `id.ts` and `ar.ts`) | Vitest + TypeScript |
+| `i18n/{types,en,id,ar,index}.ts` | Typed UI chrome dictionaries (`UiCopy`), localized category labels, `dir`-aware arrows, and SEO locale metadata | Vitest + TypeScript |
+| `i18n/localize.ts` | Strict Zod 4 overlay schemas (`DossierOverlaySchema`, `ProjectOverlaySchema`) and pure build-time merger enforcing 100% key/index parity for `id` & `ar` | Vitest |
+
+---
+
+## 3.5 V2 Trilingual Static Routing & Conditional Arabic Font Pipeline
+
+```mermaid
+flowchart TD
+    RouteEN["/ & /projects/[slug] (en, ltr)"]
+    RouteID["/id & /id/projects/[slug] (id, ltr)"]
+    RouteAR["/ar & /ar/projects/[slug] (ar, rtl)"]
+    Loader["src/lib/localized-content.ts (Static ES JSON Imports + Zod Overlay Merge)"]
+    Views["Shared Views: HomeDossierView.astro & CaseStudyView.astro"]
+    Base["BaseLayout.astro (lang, dir, hreflang alternates, <slot name='head' />)"]
+    LatinFonts["global.css + fonts.css (Latin WOFF2 preloads ONLY when locale !== 'ar')"]
+    ArabicFonts["ArabicFontsHead.astro -> arabic-fonts.css (IBM Plex Sans Arabic WOFF2 + unlayered ligature reset)"]
+
+    RouteEN --> Loader --> Views --> Base
+    RouteID --> Loader
+    RouteAR --> Loader
+    Base --> LatinFonts
+    RouteAR -.->|"Passed via <slot name='head' /> ONLY from src/pages/ar/**"| ArabicFonts
+```
+
+- **Zero-Duplicate Pages:** All 3 locales render through the same two shared view components (`HomeDossierView.astro` and `CaseStudyView.astro`); the 6 route files under `src/pages/` are thin ~20-line locale binders.
+- **Zero Extra Bytes on EN/ID & Zero Unused Preloads:** `BaseLayout.astro` **NEVER** statically imports `ArabicFontsHead.astro` (avoiding Astro 7 / Vite 8 static CSS hoisting into `/` and `/id/*`). Instead, `BaseLayout.astro` exposes `<slot name="head" />`, and only `src/pages/ar/index.astro` and `src/pages/ar/projects/[slug].astro` import and pass `<ArabicFontsHead slot="head" />`. Meanwhile, `BaseLayout.astro` emits `Instrument Serif` and `Plus Jakarta Sans` `<link rel="preload">` tags **only when `copy.locale !== 'ar'`** (keeping `JetBrains Mono` preloaded on all locales), preventing Chromium unused-preload console warnings.
+- **Zero-JS Locale Switching & `/404` Fallback:** `Header.astro` renders semantic `<a href={alternateHref} hreflang={loc} aria-current={...}>` links (`EN | ID | AR`), and `CommandPalette.astro` reuses `actionType: 'navigate'` for 2 locale-switch commands in `'Actions'` (`20` total commands, `0 B` extra JS). On `noindex` `/404`, `SeoHead.astro` omits `hreflang` and `getAlternateRoutes('/404')` falls back to `{ en: '/', id: '/id', ar: '/ar' }`. `systems-filter.ts` continues matching canonical `ProjectCategory` keys on `data-filter-category` while rendering localized button labels (`0 B` extra JS).
 
 ---
 
@@ -111,7 +138,7 @@ flowchart LR
 2. **External Compiled CSS & Zero Inline Stylesheets:**
    - `astro.config.mjs` MUST set `site: 'https://bandarabdulrab.dev'`, `trailingSlash: 'never'`, and `build: { inlineStylesheets: 'never' }` so Astro never inlines `<style>` blocks `< 4 KiB` that `style-src 'self'` would block.
    - Tailwind CSS v4 (`@tailwindcss/vite >= 4.2.2`) compiles into external static CSS files under `/_astro/`.
-   - Self-hosted fonts (`Instrument Serif`, `Plus Jakarta Sans`, `JetBrains Mono`) are verified empirically under `style-src 'self'` in Iteration 0 (if Astro 7 `<Font />` emits an inline `@font-face` `<style>` tag, load WOFF2 via an external `src/styles/fonts.css` imported into `global.css`).
+   - Self-hosted fonts (`Instrument Serif`, `Plus Jakarta Sans`, `JetBrains Mono`, plus conditional `IBM Plex Sans Arabic` on `/ar/*`) are loaded via external `src/styles/fonts.css` and `src/styles/arabic-fonts.css` (compiled into `/_astro/*.css` under `style-src 'self'`, `font-display: optional`, `DL-002`).
    - Zero HTML `style="..."` attributes in `.astro` or SVG markup.
 3. **Exact `vercel.json` Routing & HTTP Security Headers:**
    - Routing: `"cleanUrls": true, "trailingSlash": false` (matching `trailingSlash: 'never'` for `200 OK` without `308` slash redirects).
@@ -148,4 +175,7 @@ Social scrapers (LinkedIn, WhatsApp, Discord, X) ignore SVG `og:image` tags and 
 | **Astro `security.csp` + `@astrojs/vercel` `staticHeaders` (CSP Option B)** | Couples static security headers to the Vercel adapter and Build Output API. Option A (`output: 'static'` + `vercel.json` + `/theme-init.js`) achieves zero `'unsafe-inline'`, stays 100% portable across any static host, and is directly auditable in one file. |
 | **React / Vue / Alpine Islands for Command Palette & Filters** | Unnecessary runtime payload for 4 small DOM interactions. Native `<dialog>` + Vanilla TypeScript modules compiled by Vite 8/Rolldown stay `< 10 KiB` gzipped total with superior native accessibility semantics. |
 | **Runtime Serverless OG Image Generation (`@vercel/og`)** | Adds serverless cold starts and vendor coupling for 7 static pages whose content changes only at deploy time. Build-time Satori + Resvg produces identical deterministic PNGs with zero runtime compute. |
-| **Third-Party Analytics (GA4 / Plausible / Umami)** | User selected strict zero-third-party privacy posture (`default-src 'self'`, zero external requests, zero cookies). Can be cleanly added in V2 if ever desired. |
+| **Third-Party Analytics (GA4 / Plausible / Umami)** | User selected strict zero-third-party privacy posture (`default-src 'self'`, zero external requests, zero cookies). Can be cleanly added in V3 if ever desired. |
+| **3× Duplicated Locale JSON Trees or `Accept-Language` Redirects on `/`** | Duplicating structural fields (`contactCipher`, URLs, image dimensions, slugs) invites drift; redirecting `/` violates our 10-route `200 OK` preservation contract. Solved via canonical core + strict Zod 4 overlays and prefixed static routes (`/id`, `/ar`). |
+| **Google Fonts CDN or Global Arabic Font Loading** | CDN fonts violate strict CSP `font-src 'self'` and zero third-party requests; loading Arabic WOFF2 globally penalizes EN/ID pages. Solved via conditional self-hosted `@fontsource/ibm-plex-sans-arabic` mounted strictly on `/ar/*`. |
+| **Localized Arabic Satori OG PNGs in V2** | Satori (`opentype.js`) has RTL shaping/ligature pitfalls and would require committing heavy Arabic `.woff` v1 buffers. Reusing canonical EN `1200×630` PNGs keeps builds fast and crisp while still emitting localized `og:title`, `og:description`, and `og:locale`. |

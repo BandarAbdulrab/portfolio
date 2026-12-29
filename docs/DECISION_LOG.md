@@ -213,3 +213,128 @@
   - All 15 content JSON files under `src/content/**` (including `src/content/credentials.json`) are tracked in Git and validated identically in CI and Vercel Preview builds.
   - Trivy remains enforced at `exit-code: '1'` across `vuln,secret,license` (`CRITICAL,HIGH`).
 - **Links:** `.gitignore`, `src/content/credentials.json`, `trivy.yaml`
+
+---
+
+### `[2026-12-30]` DL-013: V2 Trilingual `EN / ID / AR` & Arabic RTL Expansion Architecture (Deferring `/writing` to V3)
+- **Context / Trigger:** V2 `plan-and-grill` discovery interview following V1 production launch (`main @ cbc9567`) to serve Indonesian internship leads (`id`) and Jeddah/Saudi full-time recruiters (`ar`, `dir="rtl"`).
+- **Decision:**
+  1. Scope V2 strictly to **full trilingual localization (`EN / ID / AR`)** across UI chrome, Home dossier, `Ctrl/Cmd+K` Command Palette, and all 6 Flagship Case Studies; defer `/writing` to V3 until 1–2 real technical articles are ready.
+  2. Serve pure static prefixed routes (`/id`, `/ar`, `/id/projects/<slug>`, `/ar/projects/<slug>`) with **zero automatic redirects on `/`** so all 10 published English canonical routes remain `200 OK`, backed by reciprocal `hreflang` (`en`/`id`/`ar`/`x-default`) and `sitemap.xml` `xhtml:link` alternates.
+  3. Keep the 15 canonical V1 JSON files intact as the single source of truth for structural/security invariants (`slug`, `order`, `category` enum key, `contactCipher`, `https://` URLs, `width`/`height` dimensions, `ogImagePath`, stack names) and author strict Zod 4 text-only overlays under `src/content/i18n/{id,ar}/` merged by pure `src/domain/i18n/localize.ts`.
+  4. Self-host `@fontsource/ibm-plex-sans-arabic` (`OFL-1.1`, `font-display: optional`) mounted via `BaseLayout.astro`'s `<slot name="head" />` **strictly inside `src/pages/ar/**`** (never statically imported by `BaseLayout.astro`, preventing Astro 7 / Vite 8 CSS hoisting; suppress Latin `Instrument Serif`/`Plus Jakarta Sans` preloads on `/ar/*` to prevent Chromium unused-preload warnings). Use unlayered `src/styles/arabic-fonts.css` to zero Tailwind `--tracking-*` variables (protecting Arabic cursive ligatures), append `"IBM Plex Sans Arabic"` to `--font-mono` (so Arabic text in `.tabular-nums-mono` stays crisp), keep `"Plus Jakarta Sans"` in the Latin fallback chain for proper nouns, and wrap technical receipts (`C / C++`, `3.78/4`, `01 / 03`, `⌘K`, metrics) in `dir="ltr"`.
+  5. Reuse canonical EN `1200×630` PNG OG cards (`/og-card.png`, `/og/<slug>.png`) and canonical EN Resume/CV PDFs (labeled `(EN)` across all 5 UI placements in `ID`/`AR`), implement header `EN | ID | AR` switching as pure `<a href hreflang>` links (`0 B` extra JS, with `/404` falling back to `/`, `/id`, `/ar`), normalize Arabic diacritics/hamza/ta-marbuta/alef-maqsura in `command-search.ts`, and use label-first count formatting in Arabic (`المعروض: 6`, `الأوامر: 20`).
+- **Rejected Alternatives:**
+  - *Launching `/writing` alongside i18n with empty/placeholder posts:* Dilutes craft and expands V2 scope before real articles exist.
+  - *Full 3× duplicated content trees (`en/`, `id/`, `ar/`) or inline `{ en, id, ar }` fields inside V1 JSONs:* Duplicates structural invariants (URLs, pixel dimensions, cipher payloads) or mutates all 15 V1 files unnecessarily.
+  - *`Accept-Language` middleware redirects on `/`:* Violates the 10-route `200 OK` canonical URL preservation invariant and introduces Vercel runtime/edge routing coupling.
+  - *Loading Google Fonts CDN or loading `IBM Plex Sans Arabic` globally on all routes:* Violates strict CSP Option A (`font-src 'self'`, zero 3P requests) or adds unnecessary CSS/font bytes to EN/ID pages.
+  - *Generating Arabic Satori OG PNGs in V2:* Risks Satori RTL shaping/ligature defects and bloats Git with Arabic `.woff` v1 buffers.
+- **Invariants Created:**
+  - All 10 V1 English routes stay `200 OK` alongside 14 new localized routes (`24` static routes total).
+  - EN/ID built HTML MUST contain `0` references to `ibm-plex-sans-arabic`; AR built HTML MUST render Arabic headings/eyebrows at `letter-spacing: 0px`.
+  - Slinga Flood EWS unpublished coursework manuscript honesty and banned-topic guardrails are mechanically enforced in EN, ID, and AR.
+- **Links:** [ADR-0002](./adr/0002-v2-trilingual-i18n-rtl.md), `docs/SPEC.md`, `docs/ARCHITECTURE.md`, `docs/PLAN.md`, `docs/design.md`
+
+---
+
+### `[2026-12-30]` DL-014: Acyclic `SUPPORTED_LOCALES` in `route-contract.ts`, Strict Optional-Field Parity in `localize.ts`, Lightweight Arabic Search Folding & `.gitattributes` LF Enforcement
+- **Context / Trigger:** V2 Slice 1 (`T8-v2-i18n-core`, `6448dfc`) implementing the pure Hexagonal i18n domain core under `exactOptionalPropertyTypes: true`, `< 10 KiB` client JS budget, and Windows Biome LF checks.
+- **Decision:**
+  1. Define `SUPPORTED_LOCALES` (`['en', 'id', 'ar']`) and `NON_DEFAULT_LOCALES` (`['id', 'ar']`) in `src/domain/route-contract.ts` (consumed by `src/domain/schemas.ts`), keeping the domain import graph strictly acyclic while preserving the exact 10 `PRESERVED_ROUTES`.
+  2. Enforce exact key bijection, exact array-length parity (including `honestyNotes: 0 === 0`), and exact optional-field presence/absence parity (`thumbnailAlt`, `detail`, `details`, `context`) in `src/domain/i18n/localize.ts` via conditional property spreads compatible with `exactOptionalPropertyTypes: true`.
+  3. Normalize Arabic queries in `src/domain/command-search.ts` via 4 lightweight Unicode regex passes (stripping diacritics `[\u064B-\u065F\u0670]` + tatweel `\u0640`, folding `[أإآ]->ا`, `ة->ه`, `ى->ي`), adding only `~149 B` gzipped (`5.77 KiB` total client JS).
+  4. Add `.gitattributes` (`* text=auto eol=lf` + explicit `binary` rules for PDF/WebP/PNG/WOFF assets) so Windows checkouts stay permanently LF-clean for Biome without CRLF drift.
+- **Rejected Alternatives:**
+  - *Defining `Locale` only in `schemas.ts` and importing `schemas.ts` inside `route-contract.ts`:* Creates a circular dependency between `route-contract.ts` and `schemas.ts`.
+  - *Allowing missing optional fields in overlays to silently fall back to English prose:* Risks shipping untranslated English captions/context strings on `/id` and `/ar` pages without build failures.
+  - *Adding an external Arabic stemmer/NLP package to `command-search.ts`:* Would add `15–40 KiB` to the client bundle, breaching our `< 10 KiB` total gzipped client JS budget.
+- **Invariants Created:**
+  - `en.ts` re-exports `UiCopy` and `SectionHeadingCopy` from `./types.js`; all 5 Resume/CV PDF UI placements (`nav.resume`, `hero.secondaryCta`, `hero.cvCta`) include `(EN)` in `id` and `ar`.
+  - `buildCommandIndex` emits `20` Zod-valid commands across the `5` canonical `CommandGroup` keys (with `2` locale-switch `navigate` commands in `'Actions'` falling back to `/`, `/id`, `/ar` on `/404`).
+  - `validateSlingaManuscriptHonesty(project, locale)` and `scanTextForGuardrailViolations` enforce content honesty and banned-topic exclusions across EN, ID, and AR.
+- **Links:** `.gitattributes`, `src/domain/route-contract.ts`, `src/domain/i18n/*`, `src/domain/command-search.ts`, `src/domain/command-index.ts`, `src/domain/content-guardrails.ts`, `tests/unit/i18n-domain.test.ts`
+
+---
+
+### `[2026-12-30]` DL-015: `astro:content`-Free Static ES Overlay Resolver (`src/lib/localized-content.ts`) & Consolidated `dossier.json` Overlays
+- **Context / Trigger:** V2 Slice 2 (`T9-v2-localized-content`, `ac943d4`) authoring complete Indonesian (`id`) and Modern Standard Arabic (`ar`) content overlays (14 JSON files) and wiring build-time resolution testable directly inside plain Node Vitest (`vitest.config.ts`).
+- **Decision:**
+  1. Consolidate all 9 non-project collections (`profile`, `labs`, `benchmarks`, `credentials`, `education`, `languages`, `reading`, `milestones`, `stack`) into `src/content/i18n/{id,ar}/dossier.json` plus 6 `src/content/i18n/{id,ar}/projects/<slug>.json` files (`14` files total, zero `*credentials*.json` matching `.gitignore:12`, zero duplicated structural URLs/dimensions/ciphers/stack).
+  2. Implement `src/lib/localized-content.ts` with static ES JSON imports (leveraging `resolveJsonModule: true` from `astro/tsconfigs/base.json`) and eager module-init Zod 4 validation (`DossierOverlaySchema.parse` / `ProjectOverlaySchema.parse`), exposing pure canonical-in resolvers (`resolveLocalizedDossier`, `resolveLocalizedProject`, `resolveLocalizedProjects`, `resolveLocalizedHomeData`) that take canonical `DossierBundle` / `FlagshipProject[]` inputs from Astro's `getCollection(...)` in views (Slices 3–4) or canonical JSON fixtures in Vitest.
+- **Rejected Alternatives:**
+  - *Importing `astro:content` (statically or via literal `await import('astro:content')`) inside `src/lib/localized-content.ts`:* Vite's `import-analysis` plugin fails to resolve virtual `astro:content` imports inside plain Node Vitest, blocking direct unit testing of the real loader module.
+  - *Loading overlay JSONs via `node:fs/promises` + `process.cwd()`:* Loses Vite 8 HMR, adds path fragility across bundled build chunks, and hides missing overlay files until runtime instead of failing at TS/Vite compile time.
+- **Invariants Created:**
+  - `tests/unit/i18n-contract.test.ts` mechanically enforces exact 14-file inventory, zero `*credentials*.json`, zero duplicated `https://`/`/images/`/`contactCipher`/`ogImagePath`, static ES import purity (zero `node:fs`/`process.cwd`/`astro:` in `src/lib/localized-content.ts`), 100% Zod/key/array-length/optional-field parity, narrative non-verbatim EN + Arabic Unicode (`[\u0600-\u06FF]`), `(EN)` PDF labels across all 5 UI placements (incl. `CommandPalette`), and Slinga unpublished coursework manuscript honesty across EN, ID, and AR.
+- **Links:** `src/content/i18n/**`, `src/lib/localized-content.ts`, `tests/unit/i18n-contract.test.ts`
+
+---
+
+### `[2026-12-30]` DL-016: Slot-Forwarded Conditional Arabic Fonts, Arabic `unicode-range`, WCAG 2.5.3 Switcher/Lightbox Naming, Selective `dir="ltr"` Isolation & `xl:` Header Breakpoint
+- **Context / Trigger:** V2 Slice 3 (`T10-v2-arabic-typography-chrome`, `d66ee3c`) installing `@fontsource/ibm-plex-sans-arabic@6.0.0` (`OFL-1.1`, `0` vulnerabilities), adding the zero-JS `EN | ID | AR` header switcher, localizing all chrome/scripts, and extracting shared `HomeDossierView.astro` & `CaseStudyView.astro`.
+- **Decision:**
+  1. Forward `<slot name="head" slot="head" />` from `HomeDossierView.astro` and `CaseStudyView.astro` into `BaseLayout.astro` (never statically importing `ArabicFontsHead.astro` or `arabic-fonts.css` in layouts or shared views), and declare `@fontsource/ibm-plex-sans-arabic` weights `400`/`500`/`600`/`700` in unlayered `src/styles/arabic-fonts.css` using the official Arabic `unicode-range` with `font-display: optional`, metric-adjusted fallback, `--font-mono` Arabic fallback, and `:root[lang="ar"] :not([dir="ltr"]) { letter-spacing: 0; }`.
+  2. Render `Header.astro` locale switcher links with visible `<span>{shortLabel}</span><span class="sr-only"> — {nativeName}</span>` (no mismatching `aria-label`), remove the broken English-only `Close` regex + overriding `aria-label` on `LightboxDialog.astro`'s `[data-lightbox-close]` (matching `CommandPalette.astro` so visible `Esc` never triggers axe-core `label-content-name-mismatch`), and bump single-row desktop nav + desktop Resume pill in `Header.astro` from `lg:` (`1024px`) to `xl:` (`1280px`).
+  3. Apply `dir="ltr"` unconditionally on canonical Latin tokens (stack tags `<li>`, `BA`, `brandName`, `legalName`, `3.78/4`, `EF C2`, `⌘K`, `Esc`, numeric indices/counters) and conditionally via `!/[\u0600-\u06FF]/` on localized values (year ranges, metric values, benchmark cells, dates) so Arabic-containing receipts (`1.38 ± 0.60 سم`, `2026 (نوفمبر – ديسمبر 2026)`) stay naturally RTL with `letter-spacing: 0`.
+- **Rejected Alternatives:**
+  - *Using `aria-label={copy.languageSwitcher.switchTo[loc]}` on `EN | ID | AR` links or `aria-label={copy.lightbox.closeLabel}` on `[data-lightbox-close]` alongside visible `Esc`:* Triggers WCAG 2.5.3 `label-content-name-mismatch` in `@axe-core/playwright` (`ID` not in `Bahasa Indonesia`, `AR` not in `العربية`, `Esc` not in `Close visual preview`).
+  - *Omitting `unicode-range` on `IBM Plex Sans Arabic` `@font-face` or applying `dir="ltr"` blindly to all metric/year values:* Forces Latin proper nouns into IBM Plex's missing Latin subset or inverts Arabic units/dates while bypassing `:not([dir="ltr"])` ligature protection.
+  - *Keeping single-row desktop nav at `lg:` (`1024px`) with the new `EN | ID | AR` switcher + localized nav labels:* Exceeds `960px` inner width at `1024px` in `id`/`ar`, causing row wrapping.
+- **Invariants Created:**
+  - `tests/unit/logical-css.test.ts` mechanically enforces unlayered `arabic-fonts.css`, zero static `ArabicFontsHead`/`arabic-fonts.css` imports in `BaseLayout.astro` and shared views, Latin preload suppression on `ar`, zero broken `Close` regex, and zero hardcoded EN chrome across `src/components/**`.
+  - `tests/unit/smoke.test.ts` mechanically tests `systems-filter.ts` (`label-first` vs `prefix-unit`), `command-palette.ts` (`label-first` count + localized theme toast), `lightbox.ts` (RTL `ArrowLeft`/`ArrowRight` mirroring), and `bot-safe-contact.ts` (`data-mailto-subject`).
+  - Empirically verified `0` `ibm-plex-sans-arabic` references in built EN `dist/` and `5.93 KiB` (`6,075 B`) total gzipped client JS (`4.07 KiB` headroom under `< 10 KiB`).
+- **Links:** `src/styles/arabic-fonts.css`, `src/components/ArabicFontsHead.astro`, `src/layouts/BaseLayout.astro`, `src/components/Header.astro`, `src/components/LightboxDialog.astro`, `src/components/views/HomeDossierView.astro`, `src/components/views/CaseStudyView.astro`, `src/scripts/*`, `tests/unit/logical-css.test.ts`, `tests/unit/smoke.test.ts`
+
+---
+
+### `[2026-12-30]` DL-017: Thin Static Locale Routes, Page-Scoped `<ArabicFontsHead slot="head" />`, Unified `getAlternateRoutes()` SEO/Sitemap & 32-Route Dist Proof
+- **Context / Trigger:** V2 Slice 4 (`T11-v2-routes-seo`, `70481cd`) emitting all 14 localized `/id/**` and `/ar/**` static HTML routes, reciprocal `hreflang` metadata, `21`-URL `xmlns:xhtml` sitemap, and mechanical verification of Astro 7 conditional Arabic font isolation.
+- **Decision:**
+  1. Wire 4 thin Astro page files (`src/pages/id/index.astro`, `src/pages/ar/index.astro`, `src/pages/id/projects/[slug].astro`, `src/pages/ar/projects/[slug].astro`) delegating to `HomeDossierView.astro` and `CaseStudyView.astro`; mount `<ArabicFontsHead slot="head" />` strictly inside `src/pages/ar/**` so Vite emits an isolated `ArabicFontsHead.*.css` chunk never linked by EN or ID HTML.
+  2. Resolve localized `Profile` inside `src/pages/{id,ar}/projects/[slug].astro` via `getDossierOverlay(locale).profile` merged onto canonical `profileEntries[0].data` alongside `resolveLocalizedProjects(...)`, avoiding unnecessary loads of non-project dossier collections on case study routes.
+  3. Pass `copy` from `BaseLayout.astro` into `SeoHead.astro` and drive both HTML `<link rel="alternate" hreflang>` (omitted on `noindex` `/404`) and `src/pages/sitemap.xml.ts` (`xmlns:xhtml` across all `21` `INDEXABLE_HTML_ROUTES`) from the single pure `getAlternateRoutes()` helper; emit `og:locale` + 2 `og:locale:alternate`, canonical EN `og:image`, and localized JSON-LD (`Person` on Home + `CreativeWork` with `inLanguage` on Case Studies).
+- **Rejected Alternatives:**
+  - *Dynamic `[locale]` catch-all routing for all 3 locales:* Risks mutating or colliding with the 10 preserved root-level English routes (`/`, `/projects/<slug>`) and makes conditional `<ArabicFontsHead>` static import isolation impossible without Vite hoisting Arabic CSS onto EN/ID.
+  - *Computing `hreflang` pairs separately in `SeoHead.astro` and `sitemap.xml.ts`:* Invites URL drift between HTML `<head>` alternates and `sitemap.xml` `<xhtml:link>` blocks.
+  - *Loading all 9 dossier collections in `[slug].astro` to localize only `Profile`:* Adds unnecessary build-time collection reads when only `profile` + `projects` are needed for `CaseStudyView.astro`, `Footer.astro`, and `SeoHead.astro`.
+- **Invariants Created:**
+  - `tests/unit/dist-contract.test.ts` mechanically proves all `32` HTTP 200 artifacts (+ `/404.html`), directed `hreflang` reciprocity across all `21` indexable pages (omitted on `/404.html`), empirical conditional Arabic font isolation (`0` `ibm-plex-sans-arabic` refs in EN/ID HTML & linked CSS; `0` Latin display/sans preloads on `/ar/**`), `21`-URL `xmlns:xhtml` sitemap, logical compiled CSS, and dist-wide zero raw email + multilingual guardrails.
+- **Links:** `src/pages/id/**`, `src/pages/ar/**`, `src/pages/sitemap.xml.ts`, `src/components/SeoHead.astro`, `src/layouts/BaseLayout.astro`, `tests/unit/dist-contract.test.ts`
+
+---
+
+### `[2026-12-30]` DL-018: Arabic WCAG 2.5.3 Theme-Toggle Naming, 200% Hero Reflow Hardening & 32-Route / 22-Audit Multilingual QA Gates
+- **Context / Trigger:** V2 Slice 5 (`T12-v2-rtl-qa-lighthouse`, `a126a5c`) locking full trilingual & Arabic RTL Playwright E2E coverage, 32-route HTTP invariants, 21-route `200%` OS font-scaling reflow, EN/ID/AR WCAG 2.2 target sizing, and 22-audit Mobile + Desktop Lighthouse (`95–100`, `CLS = 0.000`).
+- **Decision:**
+  1. Update `arCopy.nav.themeToggleLabel` in `src/domain/i18n/ar.ts` from definite `'التبديل بين المظهر الداكن والفاتح'` to `'تبديل المظهر: داكن أو فاتح'` so the visible indefinite labels (`داكن` / `فاتح`) match exact word boundaries in the accessible name, resolving serious WCAG 2.5.3 `label-content-name-mismatch` caught by `@axe-core/playwright` on `/ar` in both Dark & Light modes.
+  2. Harden `src/components/HeroDossier.astro` with `min-w-0` on both grid columns (`div.lg:col-span-8`, `aside.lg:col-span-4`), `editorial-wrap text-4xl sm:text-6xl lg:text-7xl` on `<h1>`, and `max-w-full text-center editorial-wrap` on the 3 Hero CTA links, eliminating `56px` horizontal overflow on `/ar` at `375px` + `200%` OS font scale (`32px` root) where Latin fallback `Plus Jakarta Sans` at `text-5xl` (`96px`) + Arabic PDF CTA buttons stretched the grid track to `399px`.
+  3. Split `tests/e2e/security-and-routes.spec.ts` into parallel test blocks (`32`-route `maxRedirects: 0` HTTP contract, `21`-route console/CSP/3P/cookie/`360px–1440px` matrix, `21`-route `375px` + `200%` CDP reflow, EN/ID/AR `>= 24×24px` desktop & `>= 44px` mobile target sizing, and `< 10 KiB` JS budget CLI), pair it with `tests/e2e/i18n-rtl.spec.ts` (switcher + `/404`, `letter-spacing: 0px`, conditional font loading, Arabic-normalized `⌘K`, RTL lightbox mirroring, localized filter/contact, Dark & Light axe-core), and extend `scripts/audit-lighthouse.mjs` to `11` routes (`22` Mobile + Desktop audits).
+- **Rejected Alternatives:**
+  - *Changing visible Arabic theme button labels to definite `الداكن`/`الفاتح` or removing `aria-label`:* Definite standalone button text is less idiomatic than `داكن`/`فاتح`, and removing `aria-label` loses screen-reader context on `<640px` mobile where the visible text span is hidden (`hidden sm:inline`).
+  - *Suppressing `/ar` 200% zoom overflow with `overflow-x: hidden`:* Clips heading/button text off-screen and violates WCAG 2.2 SC 1.4.10 Reflow.
+  - *Running all 21 routes sequentially inside a single Playwright test block:* Risks hitting Playwright's `30s` default timeout on slower CI runners compared to parallelizing independent contract tests.
+- **Invariants Created:**
+  - All `32` contracted routes pass `200 OK` with `maxRedirects: 0`; all `21` indexable EN/ID/AR pages pass `0` console errors/warnings (zero unused-preload warnings), `0` CSP/3P/cookie violations, and `0px` horizontal overflow across `360px–1440px` AND `375px` + `200%` OS font scaling.
+  - `npm run audit:lighthouse` passes `22/22` audits (`11/11` Desktop `100/100/100/100`, `11/11` Mobile `98–100/100/100/100`, exact `CLS = 0.000`).
+- **Links:** `tests/e2e/i18n-rtl.spec.ts`, `tests/e2e/security-and-routes.spec.ts`, `scripts/audit-lighthouse.mjs`, `src/domain/i18n/ar.ts`, `src/components/HeroDossier.astro`, `README.md`
+
+---
+
+### `[2026-12-30]` DL-019: V2 Final Gates 1 & 2 — 5-Block Arabic `unicode-range` Fallback Scoping, UAX #9 LRI…PDI Bidi Isolation, Shared Profile Merger & V2 32-Route Runbook
+- **Context / Trigger:** V2 Final Gate 1 clean-slate `adversarial-review` (`1faf549`) surfaced 2 HIGH + 3 MEDIUM defects via Chromium CDP `CSS.getPlatformFontsForNode` and UAX #9 visual-order probing, and V2 Final Gate 2 `pre-launch-audit` (saved privately in gitignored `.local/security-audits/audit-2026-12-30.md`) flagged 1 MEDIUM ops-readiness gap in `docs/RUNBOOK.md`.
+- **Decision:**
+  1. Scope `@font-face { font-family: "IBM Plex Sans Arabic Fallback" }` and all 4 `IBM Plex Sans Arabic` weights in `src/styles/arabic-fonts.css` to the 5 contiguous Arabic Unicode blocks (`U+0600-06FF, U+0750-077F, U+08A0-08FF, U+FB50-FDFF, U+FE70-FEFF`), eliminating both Latin font shadowing (`Segoe UI` intercepting `Plus Jakarta Sans` on `/ar/**`) and 5× 120-segment CSS bloat (`ArabicFontsHead.*.css` shrank 70% from `5,980 B` → `1,815 B`, lifting `mobile /ar` Lighthouse Perf to `97` with `CLS = 0.000`).
+  2. Adjust Arabic desktop header optical sizing (`sm:text-xl` on `ar` in `src/components/Header.astro` + concise `arCopy.nav.resume: 'السيرة PDF (EN)'`) so the wider `Plus Jakarta Sans` wordmark keeps the Arabic desktop header cleanly single-row at `1280px–1440px`.
+  3. Isolate all bidi-sensitive numeric/operator/range/Latin-receipt expressions inside Arabic overlays (`src/content/i18n/ar/**` and `arCopy.categories['Cloud & DevOps']`) with ASCII-escaped UAX #9 Left-to-Right Isolate pairs (`\u2066...\u2069`), replace rightward ASCII `->` in Arabic sentences with `←`, and lock balanced LRI/PDI + visual-order invariants in `tests/unit/i18n-contract.test.ts` and `tests/e2e/i18n-rtl.spec.ts`.
+  4. Extract `mergeLocalizedProfile` (`src/domain/i18n/localize.ts`) + `resolveLocalizedProfile` (`src/lib/localized-content.ts`) for `src/pages/{id,ar}/projects/[slug].astro`, export shared `isPureLtrToken` (`src/domain/i18n/index.ts`), remove dead WCAG-retired `UiCopy` keys (`languageSwitcher.switchTo`, `lightbox.closeLabel`), and update `docs/RUNBOOK.md` (+ `tests/unit/smoke.test.ts`) for V2's `32` routes, `cbc9567` rollback target, and `/id` + `/ar` synthetic probes.
+- **Rejected Alternatives:**
+  - *Keeping the 120-segment Google Fonts `unicode-range` verbatim across all 5 `@font-face` blocks:* Bloated render-blocking `ArabicFontsHead.*.css` to `5,980 B` and added `~110ms` TBT on `mobile /ar` (`Perf 94`), whereas the 5 contiguous Arabic Unicode blocks cut CSS by 70% and brought `mobile /ar` to `97 / 100 / 100 / 100` (`CLS = 0.000`).
+  - *Runtime DOM regex-splitting for `<bdi dir="ltr">` wrapping of Arabic metrics:* Adds client JS or fragile HTML injection compared to build-time `\u2066...\u2069` JSON escapes (zero client JS, zero GitHub Trojan-Source raw bidi-control diffs, automatically stripped by `command-search.ts`).
+  - *Leaving `docs/RUNBOOK.md` scoped to V1's 18 routes:* Leaves on-call/post-deploy verification blind to V2's 14 localized routes and conditional Arabic font isolation.
+- **Invariants Created:**
+  - `tests/unit/logical-css.test.ts` & `tests/e2e/i18n-rtl.spec.ts` mechanically enforce Arabic `unicode-range` on `IBM Plex Sans Arabic Fallback`, CDP `Plus Jakarta Sans` rendering on Arabic Latin headings, and UAX #9 visual left-to-right ordering for `≥ 90`, `-39.2%`, `1.38 ± 0.60`, and `~530–570`.
+  - `tests/unit/i18n-contract.test.ts` enforces balanced LRI/PDI isolates, zero bare bidi traps (`>=`, `±`, `-N%`, `~N`, `N–M`, `->`, `15-Fold`), and `resolveLocalizedProfile` delegation on `[slug].astro`.
+  - `tests/unit/smoke.test.ts` locks V2 `/id`, `/ar`, `cbc9567`, and `32`-route coverage in `docs/RUNBOOK.md`.
+- **Links:** `src/styles/arabic-fonts.css`, `src/components/Header.astro`, `src/content/i18n/ar/**`, `src/domain/i18n/*`, `src/lib/localized-content.ts`, `src/pages/{id,ar}/projects/[slug].astro`, `docs/RUNBOOK.md`, `tests/unit/i18n-contract.test.ts`, `tests/e2e/i18n-rtl.spec.ts`, `tests/unit/smoke.test.ts`

@@ -59,6 +59,7 @@ const commandItems = buildCommandIndex({
   projects: resolvedProjects,
   profile: resolvedProfile,
   copy,
+  currentPath: canonicalPath,
 });
 ---
 
@@ -68,9 +69,16 @@ const commandItems = buildCommandIndex({
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <script is:inline src="/theme-init.js"></script>
-    <link rel="preload" href={instrumentSerif400Url} as="font" type="font/woff2" crossorigin />
-    <link rel="preload" href={plusJakarta400Url} as="font" type="font/woff2" crossorigin />
+    {
+      copy.locale !== 'ar' && (
+        <>
+          <link rel="preload" href={instrumentSerif400Url} as="font" type="font/woff2" crossorigin />
+          <link rel="preload" href={plusJakarta400Url} as="font" type="font/woff2" crossorigin />
+        </>
+      )
+    }
     <link rel="preload" href={jetbrainsMono400Url} as="font" type="font/woff2" crossorigin />
+    <slot name="head" />
     <title>{title}</title>
     <meta name="description" content={description} />
     <SeoHead
@@ -81,6 +89,7 @@ const commandItems = buildCommandIndex({
       ogType={ogType}
       noindex={noindex}
       profile={resolvedProfile}
+      copy={copy}
       {...(ogImageAlt !== undefined ? { ogImageAlt } : {})}
       {...(project !== undefined ? { project } : {})}
     />
@@ -91,6 +100,7 @@ const commandItems = buildCommandIndex({
     <Header
       brandName={resolvedProfile.brandName}
       resumePdfPath={resolvedProfile.resumePdfPath}
+      currentPath={canonicalPath}
       copy={copy}
     />
     <main id="main-content" class="mx-auto w-full max-w-6xl flex-1 px-4 py-8 sm:px-8 sm:py-12">

@@ -175,9 +175,16 @@ describe('content collections & guardrail contracts', () => {
   it('catches every banned content pattern, dead URL, phone, OS path, raw email & false publication claim', async () => {
     const badSamples = [
       'Played at Academy Football club in Jeddah',
+      'Pengalaman akademi sepak bola di Jeddah',
+      'خبرة في أكاديمية كرة القدم في جدة',
       'Graduated Middle School with honors',
+      'Lulusan Sekolah Menengah Pertama terbaik',
+      'تخرج من المدرسة الإعدادية بتفوق',
       'Served as Class Leader and Broadcasting Coordinator',
+      'Menjabat sebagai Ketua Kelas dan Penyiaran Sekolah',
+      'شغل منصب رئيس فصل في الإذاعة المدرسية',
       'Completed Hour of Code certificate',
+      'أكمل شهادة ساعة برمجة',
       'Attended 2020 IFERP webinar series',
       'Reading The Plant Was Never the Problem',
       'Demo at https://kedaiparadise.my.id',
@@ -203,6 +210,56 @@ describe('content collections & guardrail contracts', () => {
       honestyNotes: ['Published in Jurnal Surya Informatika (2026).'],
     };
     expect(validateSlingaManuscriptHonesty(overclaimedSlinga).length).toBeGreaterThan(0);
+
+    // Indonesian Slinga honesty validation
+    const honestSlingaId: FlagshipProject = {
+      ...slingaRaw,
+      links: slingaRaw.links.map((l) =>
+        l.kind === 'manuscript'
+          ? {
+              ...l,
+              label: 'Manuskrip Teknis Mata Kuliah yang Belum Dipublikasikan (PDF 6 Halaman)',
+            }
+          : l,
+      ),
+      honestyNotes: [
+        'Dokumen IMRaD 6 halaman ini adalah manuskrip teknis mata kuliah yang belum dipublikasikan.',
+      ],
+    };
+    expect(validateSlingaManuscriptHonesty(honestSlingaId, 'id')).toEqual([]);
+
+    const falseSlingaId: FlagshipProject = {
+      ...honestSlingaId,
+      honestyNotes: ['Artikel ini telah dipublikasikan di Jurnal Surya Informatika.'],
+    };
+    expect(validateSlingaManuscriptHonesty(falseSlingaId, 'id').length).toBeGreaterThan(0);
+
+    // Arabic Slinga honesty validation
+    const honestSlingaAr: FlagshipProject = {
+      ...slingaRaw,
+      links: slingaRaw.links.map((l) =>
+        l.kind === 'manuscript'
+          ? { ...l, label: 'مخطوطة تقنية لمقرر دراسي غير منشورة (PDF من 6 صفحات)' }
+          : l,
+      ),
+      honestyNotes: ['هذه الوثيقة هي مخطوطة تقنية لمقرر دراسي غير منشورة وليست ورقة محكمة.'],
+    };
+    expect(validateSlingaManuscriptHonesty(honestSlingaAr, 'ar')).toEqual([]);
+
+    const falseSlingaAr: FlagshipProject = {
+      ...honestSlingaAr,
+      honestyNotes: ['الورقة منشورة في مجلة Jurnal Surya Informatika.'],
+    };
+    expect(validateSlingaManuscriptHonesty(falseSlingaAr, 'ar').length).toBeGreaterThan(0);
+
+    const missingHonestyAr: FlagshipProject = {
+      ...slingaRaw,
+      links: slingaRaw.links.map((l) =>
+        l.kind === 'manuscript' ? { ...l, label: 'ملف PDF بحثي' } : l,
+      ),
+      honestyNotes: ['بيانات حقيقية من خزان اختبار.'],
+    };
+    expect(validateSlingaManuscriptHonesty(missingHonestyAr, 'ar').length).toBeGreaterThan(0);
   });
 
   it('verifies zero guardrail violations across all src/content/** and src/domain/** files', async () => {

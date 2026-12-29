@@ -1,0 +1,62 @@
+---
+import { getCollection } from 'astro:content';
+import type { GetStaticPaths } from 'astro';
+import ArabicFontsHead from '../../../components/ArabicFontsHead.astro';
+import CaseStudyView from '../../../components/views/CaseStudyView.astro';
+import type { FlagshipProject, Profile } from '../../../domain/schemas.js';
+import {
+  resolveLocalizedProfile,
+  resolveLocalizedProjects,
+} from '../../../lib/localized-content.js';
+
+export interface Props {
+  project: FlagshipProject;
+  projects: readonly FlagshipProject[];
+  previousProject: FlagshipProject | null;
+  nextProject: FlagshipProject | null;
+  profile: Profile;
+}
+
+export const getStaticPaths: GetStaticPaths = async () => {
+  const [projectEntries, profileEntries] = await Promise.all([
+    getCollection('projects'),
+    getCollection('profile'),
+  ]);
+
+  const canonicalProfile = profileEntries[0]?.data;
+  if (!canonicalProfile) {
+    throw new Error('Missing profile entry in src/content/profile.json');
+  }
+
+  const profile = resolveLocalizedProfile(canonicalProfile, 'ar');
+
+  const ordered = resolveLocalizedProjects(
+    projectEntries.map((entry) => entry.data),
+    'ar',
+  );
+
+  return ordered.map((project, index) => ({
+    params: { slug: project.slug },
+    props: {
+      project,
+      projects: ordered,
+      previousProject: index > 0 ? (ordered[index - 1] ?? null) : null,
+      nextProject: index < ordered.length - 1 ? (ordered[index + 1] ?? null) : null,
+      profile,
+    },
+  }));
+};
+
+const { project, projects, previousProject, nextProject, profile } = Astro.props;
+---
+
+<CaseStudyView
+  locale="ar"
+  project={project}
+  projects={projects}
+  previousProject={previousProject}
+  nextProject={nextProject}
+  profile={profile}
+>
+  <ArabicFontsHead slot="head" />
+</CaseStudyView>

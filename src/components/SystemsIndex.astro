@@ -1,7 +1,7 @@
 ---
-import type { UiCopy } from '../domain/i18n/en.js';
+import { isPureLtrToken, type UiCopy } from '../domain/i18n/index.js';
 import { ALL_CATEGORY, type CategoryCount } from '../domain/project-filter.js';
-import { projectRoute } from '../domain/route-contract.js';
+import { localizedProjectRoute } from '../domain/route-contract.js';
 import type { FlagshipProject } from '../domain/schemas.js';
 
 export interface Props {
@@ -12,6 +12,10 @@ export interface Props {
 
 const { projects, categoryCounts, copy } = Astro.props;
 const section = copy.sections.systems;
+const initialCountText =
+  copy.filter.countFormat === 'label-first'
+    ? `${copy.filter.showingPrefix} ${projects.length}`
+    : `${copy.filter.showingPrefix} ${projects.length} ${projects.length === 1 ? copy.filter.showingUnitSingular : copy.filter.showingUnitPlural}`;
 ---
 
 <section
@@ -23,7 +27,7 @@ const section = copy.sections.systems;
   <div class="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
     <div class="space-y-2">
       <p class="tabular-nums-mono text-xs font-medium tracking-widest uppercase text-[var(--accent-text)]">
-        {section.number} / {section.title}
+        <span dir="ltr">{section.number}</span> / {section.title}
       </p>
       <h2
         id="systems-heading"
@@ -38,6 +42,7 @@ const section = copy.sections.systems;
 
     <p
       data-filter-count
+      data-count-format={copy.filter.countFormat}
       data-prefix={copy.filter.showingPrefix}
       data-singular={copy.filter.showingUnitSingular}
       data-plural={copy.filter.showingUnitPlural}
@@ -45,8 +50,7 @@ const section = copy.sections.systems;
       aria-live="polite"
       class="shrink-0 tabular-nums-mono text-xs font-medium text-[var(--text-muted)]"
     >
-      {copy.filter.showingPrefix} {projects.length}{' '}
-      {projects.length === 1 ? copy.filter.showingUnitSingular : copy.filter.showingUnitPlural}
+      {initialCountText}
     </p>
   </div>
 
@@ -65,8 +69,10 @@ const section = copy.sections.systems;
             aria-pressed={isAll ? 'true' : 'false'}
             class="inline-flex min-h-11 cursor-pointer items-center gap-2 rounded border border-[var(--border-strong)] bg-[var(--bg-surface)] px-3.5 py-2 text-xs font-medium text-[var(--text-secondary)] transition-colors duration-150 hover:bg-[var(--bg-raised)] hover:text-[var(--text-primary)] aria-pressed:border-[var(--accent-solid)] aria-pressed:bg-[var(--accent-solid)] aria-pressed:text-white aria-pressed:hover:border-[var(--accent-solid-hover)] aria-pressed:hover:bg-[var(--accent-solid-hover)] aria-pressed:hover:text-white"
           >
-            <span>{item.category}</span>
-            <span class="tabular-nums-mono text-[0.7rem] opacity-85">({item.count})</span>
+            <span>{copy.categories[item.category]}</span>
+            <span dir="ltr" class="tabular-nums-mono text-[0.7rem] opacity-85">
+              ({item.count})
+            </span>
           </button>
         );
       })
@@ -80,6 +86,7 @@ const section = copy.sections.systems;
         const githubLink = project.links.find((link) => link.kind === 'github');
         const indexLabel = String(project.order).padStart(2, '0');
         const isDiagram = primaryVisual?.kind === 'diagram';
+        const href = localizedProjectRoute(project.slug, copy.locale);
 
         return (
           <article
@@ -90,7 +97,7 @@ const section = copy.sections.systems;
           >
             {primaryVisual && (
               <a
-                href={projectRoute(project.slug)}
+                href={href}
                 class="block aspect-[16/10] w-full overflow-hidden border-b border-[var(--border-hairline)] bg-[var(--bg-raised)]"
               >
                 <img
@@ -111,14 +118,16 @@ const section = copy.sections.systems;
             <div class="flex flex-1 flex-col p-5 sm:p-6">
               <div class="flex flex-wrap items-center justify-between gap-2 tabular-nums-mono text-xs text-[var(--text-muted)]">
                 <span class="text-[var(--accent-text)]">
-                  {indexLabel} · {project.category}
+                  <span dir="ltr">{indexLabel}</span> · {copy.categories[project.category]}
                 </span>
-                <span>{project.yearRange}</span>
+                <span dir={isPureLtrToken(project.yearRange) ? 'ltr' : undefined}>
+                  {project.yearRange}
+                </span>
               </div>
 
               <h3 class="mt-3 text-lg font-semibold leading-snug text-[var(--text-primary)] editorial-wrap sm:text-xl">
                 <a
-                  href={projectRoute(project.slug)}
+                  href={href}
                   class="no-underline hover:text-[var(--accent-text)] transition-colors duration-150"
                 >
                   {project.title}
@@ -130,7 +139,10 @@ const section = copy.sections.systems;
               </p>
 
               <p class="mt-2 text-xs text-[var(--text-muted)]">
-                <span class="font-medium text-[var(--text-secondary)]">Role:</span> {project.role}
+                <span class="font-medium text-[var(--text-secondary)]">
+                  {copy.systemsCard.roleLabel}
+                </span>{' '}
+                {project.role}
               </p>
 
               <dl class="mt-4 grid grid-cols-2 gap-2.5">
@@ -140,15 +152,23 @@ const section = copy.sections.systems;
                       {metric.label}
                     </dt>
                     <dd class="mt-1 tabular-nums-mono text-xs font-medium text-[var(--text-primary)] editorial-wrap">
-                      {metric.value}
+                      <span dir={isPureLtrToken(metric.value) ? 'ltr' : undefined}>
+                        {metric.value}
+                      </span>
                     </dd>
                   </div>
                 ))}
               </dl>
 
-              <ul class="mt-4 mb-5 flex flex-wrap gap-1.5" aria-label={`${project.shortTitle} stack`}>
+              <ul
+                class="mt-4 mb-5 flex flex-wrap gap-1.5"
+                aria-label={`${project.shortTitle} ${copy.systemsCard.stackAriaSuffix}`}
+              >
                 {project.stack.slice(0, 5).map((tech) => (
-                  <li class="rounded border border-[var(--border-hairline)] bg-[var(--bg-canvas)] px-2 py-0.5 tabular-nums-mono text-[0.72rem] text-[var(--text-secondary)] editorial-wrap">
+                  <li
+                    dir="ltr"
+                    class="rounded border border-[var(--border-hairline)] bg-[var(--bg-canvas)] px-2 py-0.5 tabular-nums-mono text-[0.72rem] text-[var(--text-secondary)] editorial-wrap"
+                  >
                     {tech}
                   </li>
                 ))}
@@ -156,11 +176,11 @@ const section = copy.sections.systems;
 
               <div class="mt-auto flex flex-wrap items-center justify-between gap-3 border-t border-[var(--border-hairline)] pt-4">
                 <a
-                  href={projectRoute(project.slug)}
+                  href={href}
                   class="inline-flex min-h-11 items-center gap-1.5 text-sm font-medium text-[var(--accent-text)] underline-offset-4 hover:underline"
                 >
                   <span>{copy.benchmarksTable.inspectAction}</span>
-                  <span aria-hidden="true">→</span>
+                  <span aria-hidden="true">{copy.arrows.forward}</span>
                 </a>
 
                 {githubLink && (
@@ -168,9 +188,10 @@ const section = copy.sections.systems;
                     href={githubLink.href}
                     target="_blank"
                     rel="noopener noreferrer"
-                    class="inline-flex min-h-11 items-center text-xs font-medium text-[var(--text-secondary)] underline-offset-4 hover:text-[var(--text-primary)] hover:underline"
+                    class="inline-flex min-h-11 items-center gap-1 text-xs font-medium text-[var(--text-secondary)] underline-offset-4 hover:text-[var(--text-primary)] hover:underline"
                   >
-                    GitHub ↗
+                    <span dir="ltr">{copy.systemsCard.githubLabel}</span>
+                    <span aria-hidden="true">{copy.arrows.external}</span>
                   </a>
                 )}
               </div>

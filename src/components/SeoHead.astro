@@ -1,6 +1,13 @@
 ---
+import { enCopy, getUiCopy, type UiCopy } from '../domain/i18n/index.js';
 import { OG_HEIGHT, OG_WIDTH } from '../domain/og-template.js';
-import { canonicalUrl, PRIMARY_OG_ROUTE } from '../domain/route-contract.js';
+import {
+  canonicalUrl,
+  getAlternateRoutes,
+  localeHomeRoute,
+  PRIMARY_OG_ROUTE,
+  SUPPORTED_LOCALES,
+} from '../domain/route-contract.js';
 import type { FlagshipProject, Profile } from '../domain/schemas.js';
 
 export interface Props {
@@ -13,6 +20,7 @@ export interface Props {
   noindex?: boolean;
   profile: Profile;
   project?: FlagshipProject;
+  copy?: UiCopy;
 }
 
 const {
@@ -25,6 +33,7 @@ const {
   noindex = false,
   profile,
   project,
+  copy = enCopy,
 } = Astro.props;
 
 const canonicalHref = canonicalUrl(canonicalPath);
@@ -32,8 +41,22 @@ const ogImageHref = canonicalUrl(ogImagePath);
 const resolvedOgImageAlt =
   ogImageAlt ??
   (project
-    ? `${project.title} — Engineering Case Study by ${profile.brandName}`
-    : `${profile.brandName} — Software & Systems Engineering Dossier`);
+    ? `${project.title} — ${copy.seo.caseStudyOgAltSuffix} · ${profile.brandName}`
+    : `${profile.brandName} — ${copy.seo.homeTitleSuffix}`);
+
+const alternates = getAlternateRoutes(canonicalPath);
+const hreflangLinks = !noindex
+  ? [
+      { hreflang: 'en', href: canonicalUrl(alternates.en) },
+      { hreflang: 'id', href: canonicalUrl(alternates.id) },
+      { hreflang: 'ar', href: canonicalUrl(alternates.ar) },
+      { hreflang: 'x-default', href: canonicalUrl(alternates.en) },
+    ]
+  : [];
+
+const alternateOgLocales = SUPPORTED_LOCALES.filter((loc) => loc !== copy.locale).map(
+  (loc) => getUiCopy(loc).seo.ogLocale,
+);
 
 let jsonLdPayload: Record<string, unknown> | null = null;
 
@@ -42,6 +65,7 @@ if (!noindex) {
     jsonLdPayload = {
       '@context': 'https://schema.org',
       '@type': 'CreativeWork',
+      inLanguage: copy.locale,
       name: project.title,
       headline: project.shortTitle,
       description: project.tagline,
@@ -51,7 +75,7 @@ if (!noindex) {
       author: {
         '@type': 'Person',
         name: profile.brandName,
-        url: canonicalUrl('/'),
+        url: canonicalUrl(localeHomeRoute(copy.locale)),
       },
       sameAs: project.links.map((link) => link.href),
     };
@@ -61,12 +85,12 @@ if (!noindex) {
       '@type': 'Person',
       name: profile.brandName,
       alternateName: profile.legalName,
-      url: canonicalUrl('/'),
+      url: canonicalHref,
       image: canonicalUrl(profile.portraitSrc),
-      jobTitle: 'Software & Systems Engineer',
+      jobTitle: copy.seo.jobTitle,
       description: profile.tagline,
       sameAs: [profile.githubUrl, profile.linkedinUrl],
-      knowsLanguage: ['Arabic', 'English', 'Indonesian'],
+      knowsLanguage: [...copy.seo.knowsLanguages],
       alumniOf: {
         '@type': 'CollegeOrUniversity',
         name: 'Universitas Islam Negeri Prof. K.H. Saifuddin Zuhri Purwokerto',
@@ -81,11 +105,20 @@ const jsonLdScript = jsonLdPayload ? JSON.stringify(jsonLdPayload).replace(/</g,
 {noindex ? (
   <meta name="robots" content="noindex, nofollow" />
 ) : (
-  <link rel="canonical" href={canonicalHref} />
+  <>
+    <link rel="canonical" href={canonicalHref} />
+    {hreflangLinks.map((alt) => (
+      <link rel="alternate" hreflang={alt.hreflang} href={alt.href} />
+    ))}
+  </>
 )}
 
 <meta property="og:type" content={ogType} />
 <meta property="og:site_name" content={profile.brandName} />
+<meta property="og:locale" content={copy.seo.ogLocale} />
+{alternateOgLocales.map((altLocale) => (
+  <meta property="og:locale:alternate" content={altLocale} />
+))}
 <meta property="og:title" content={title} />
 <meta property="og:description" content={description} />
 <meta property="og:url" content={canonicalHref} />

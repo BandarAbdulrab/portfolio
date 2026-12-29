@@ -1,0 +1,51 @@
+{
+  "slug": "godot-gamedev-exhibition",
+  "locale": "id",
+  "title": "Pameran Pengembangan Gim Godot 4 (3 Gim Mandiri)",
+  "shortTitle": "Pameran Godot 4",
+  "tagline": "Tiga gim mandiri Godot 4 mencakup 2D, shader laut 3D seluler, dan FPS bertahan hidup gelombang PBR Forward+ berlatar hujan—dipamerkan langsung dengan nol gangguan stan.",
+  "yearRange": "2026 (Okt – Des 2026)",
+  "role": "Pengembang Tunggal untuk 3 Judul Pameran (Techno Creative Fest, UIN Saizu)",
+  "problem": "Membangun tiga gim siap pameran lintas 2D, 3D seluler, dan 3D PBR desktop yang tahan menghadapi arus pengunjung stan publik tanpa henti dan tanpa crash.",
+  "architecturePoints": [
+    "Platform Jumper: gim platformer seni piksel 2D di atas renderer GL Compatibility dengan kontrol joystick virtual sentuh yang responsif.",
+    "Game Dev Saintek 3D: petualangan pulau 3D pada renderer Mobile dengan shader laut khusus desktop/seluler, diekspor ke Windows (.exe) dan Android (.apk).",
+    "BREACHPOINT: SAIZU: gim unggulan FPS bertahan hidup gelombang 3D PBR Forward+ berlatar hujan 45m dengan 3 senjata, hitbox headshot pelacakan tulang, gelombang musuh Mixamo plus bos Armored Brute, ekonomi peningkatan terminal, attract mode, dan papan peringkat pameran persisten."
+  ],
+  "honestyNotes": [],
+  "metrics": [
+    {
+      "label": "Judul Dirilis",
+      "value": "3 Gim Mandiri",
+      "context": "Platform Jumper, Game Dev Saintek 3D, dan BREACHPOINT: SAIZU"
+    },
+    {
+      "label": "Pipeline Rendering",
+      "value": "3 Renderer",
+      "context": "GL Compatibility (2D), Mobile (3D), dan Forward+ PBR (FPS)"
+    },
+    {
+      "label": "Pameran Langsung",
+      "value": "Nol Gangguan Stan",
+      "context": "Pameran publik Techno Creative Fest dengan attract mode & papan peringkat persisten"
+    }
+  ],
+  "visuals": [
+    {
+      "alt": "Adegan permainan FPS bertahan hidup gelombang 3D PBR Forward+ berlatar hujan BREACHPOINT: SAIZU di Godot 4",
+      "caption": "BREACHPOINT: SAIZU — arena 3D PBR Forward+ 45m berlatar hujan dengan hitbox pelacakan tulang dan ekonomi terminal gelombang."
+    },
+    {
+      "alt": "Stan pameran publik pada Techno Creative Fest UIN Saizu tempat pengunjung memainkan ketiga gim Godot 4",
+      "caption": "Stan publik Techno Creative Fest yang menjalankan ketiga judul Godot 4 tanpa henti dengan papan peringkat persisten."
+    }
+  ],
+  "links": [
+    {
+      "label": "Repositori GitHub"
+    },
+    {
+      "label": "Rilis Siap Main (v2.0.0-exhibition)"
+    }
+  ]
+}

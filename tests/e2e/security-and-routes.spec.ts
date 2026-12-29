@@ -10,16 +10,26 @@ import { parsePngDimensions } from '../../src/domain/og-template.js';
 import {
   CANONICAL_ORIGIN,
   CV_PDF_ROUTE,
-  FLAGSHIP_SLUGS,
+  INDEXABLE_HTML_ROUTES,
+  localizedProjectRoute,
   PER_PROJECT_OG_ROUTES,
   PRESERVED_ROUTES,
   PRIMARY_OG_ROUTE,
   projectRoute,
   RESUME_PDF_ROUTE,
+  V2_LOCALIZED_HTML_ROUTES,
 } from '../../src/domain/route-contract.js';
 
 const execFileAsync = promisify(execFile);
-const HTML_CANONICAL_ROUTES = ['/', ...FLAGSHIP_SLUGS.map((slug) => projectRoute(slug))] as const;
+
+const TARGET_SIZE_ROUTES = [
+  '/',
+  '/id',
+  '/ar',
+  projectRoute('slinga-flood-ews'),
+  localizedProjectRoute('slinga-flood-ews', 'id'),
+  localizedProjectRoute('slinga-flood-ews', 'ar'),
+] as const;
 
 const REQUIRED_CSP_DIRECTIVES = [
   "default-src 'self'",
@@ -115,8 +125,8 @@ async function runBudgetCli(
   }
 }
 
-test.describe('Slice 7: Route Preservation, Strict CSP Option A Headers & JS Performance Budget', () => {
-  test('serves all 18 contracted routes with 200 OK, verified MIME/payloads, strict security headers, and enforces 404/405/traversal guards', async ({
+test.describe('Route Preservation (32 Routes), Strict CSP Option A Headers, WCAG Reflow & JS Performance Budget', () => {
+  test('serves all 32 contracted routes with 200 OK (zero redirects), verified MIME/payloads, strict security headers, and enforces 404/405/traversal guards', async ({
     request,
     baseURL,
   }) => {
@@ -127,16 +137,17 @@ test.describe('Slice 7: Route Preservation, Strict CSP Option A Headers & JS Per
 
     const contractedRoutes = [
       ...PRESERVED_ROUTES,
+      ...V2_LOCALIZED_HTML_ROUTES,
       ...PER_PROJECT_OG_ROUTES,
       '/robots.txt',
       '/sitemap.xml',
     ] as const;
 
-    expect(contractedRoutes).toHaveLength(18);
+    expect(contractedRoutes).toHaveLength(32);
 
     for (const route of contractedRoutes) {
-      const response = await request.get(route);
-      expect(response.status(), `Expected 200 OK for ${route}`).toBe(200);
+      const response = await request.get(route, { maxRedirects: 0 });
+      expect(response.status(), `Expected 200 OK (no redirect) for ${route}`).toBe(200);
       const headers = response.headers();
       assertStrictSecurityHeaders(headers, route);
 
@@ -167,11 +178,22 @@ test.describe('Slice 7: Route Preservation, Strict CSP Option A Headers & JS Per
         expect(contentType, `${route} Content-Type`).toContain('application/xml');
         const text = body.toString('utf8');
         expect(text).toContain('<urlset');
+        expect(text).toContain('xmlns:xhtml="http://www.w3.org/1999/xhtml"');
         expect(text).toContain(`${CANONICAL_ORIGIN}/`);
+        expect(text).toContain(`${CANONICAL_ORIGIN}/id`);
+        expect(text).toContain(`${CANONICAL_ORIGIN}/ar`);
+        expect(Array.from(text.matchAll(/<url>/g))).toHaveLength(21);
       } else {
         expect(contentType, `${route} Content-Type`).toContain('text/html');
         const html = body.toString('utf8');
         expect(html).toContain('<!DOCTYPE html>');
+        if (route === '/ar' || route.startsWith('/ar/')) {
+          expect(html, `${route} lang/dir`).toMatch(/<html[^>]*\blang="ar"[^>]*\bdir="rtl"/);
+        } else if (route === '/id' || route.startsWith('/id/')) {
+          expect(html, `${route} lang/dir`).toMatch(/<html[^>]*\blang="id"[^>]*\bdir="ltr"/);
+        } else {
+          expect(html, `${route} lang/dir`).toMatch(/<html[^>]*\blang="en"[^>]*\bdir="ltr"/);
+        }
       }
     }
 
@@ -213,7 +235,7 @@ test.describe('Slice 7: Route Preservation, Strict CSP Option A Headers & JS Per
     assertStrictSecurityHeaders(protocolRelativeRes.headers, '//evil.example.com');
   });
 
-  test('loads all 7 canonical HTML routes with 0 console errors/warnings, 0 CSP violations, 0 third-party requests, 0 cookies, and 0px overflow across 360px-1440px', async ({
+  test('loads all 21 indexable EN/ID/AR HTML routes with 0 console errors/warnings, 0 CSP violations, 0 third-party requests, 0 cookies, and 0px overflow across 360px-1440px', async ({
     page,
     baseURL,
   }) => {
@@ -247,7 +269,7 @@ test.describe('Slice 7: Route Preservation, Strict CSP Option A Headers & JS Per
 
     const viewports = [360, 768, 1280, 1440] as const;
 
-    for (const route of HTML_CANONICAL_ROUTES) {
+    for (const route of INDEXABLE_HTML_ROUTES) {
       await page.setViewportSize({ width: 1440, height: 900 });
       const response = await page.goto(route, { waitUntil: 'networkidle' });
       expect(response?.status(), `Expected 200 OK for ${route}`).toBe(200);
@@ -278,11 +300,10 @@ test.describe('Slice 7: Route Preservation, Strict CSP Option A Headers & JS Per
     expect(pageErrors).toEqual([]);
   });
 
-  test('prevents horizontal overflow at 375px + 200% OS font scaling (32px root) and meets WCAG 2.2 SC 2.5.8 24x24px desktop target sizing (HIGH-01 & MED-02)', async ({
+  test('prevents horizontal overflow at 375px + 200% OS font scaling (32px root) across all 21 EN/ID/AR routes', async ({
     browser,
     baseURL,
   }) => {
-    // 1. HIGH-01: 375x812 viewport under 200% OS font scale (standard: 32px, fixed: 26px)
     const scaledContext = await browser.newContext({
       viewport: { width: 375, height: 812 },
       ...(baseURL ? { baseURL } : {}),
@@ -291,7 +312,7 @@ test.describe('Slice 7: Route Preservation, Strict CSP Option A Headers & JS Per
     const cdp = await scaledContext.newCDPSession(scaledPage);
     await cdp.send('Page.setFontSizes', { fontSizes: { standard: 32, fixed: 26 } });
 
-    for (const route of HTML_CANONICAL_ROUTES) {
+    for (const route of INDEXABLE_HTML_ROUTES) {
       const response = await scaledPage.goto(route, { waitUntil: 'networkidle' });
       expect(response?.status(), `200 OK at 200% font scale on ${route}`).toBe(200);
 
@@ -307,46 +328,99 @@ test.describe('Slice 7: Route Preservation, Strict CSP Option A Headers & JS Per
       ).toBeLessThanOrEqual(0);
     }
     await scaledContext.close();
+  });
 
-    // 2. MED-02: Every visible interactive control at 1440x900 meets WCAG 2.2 SC 2.5.8 (>= 24x24px)
+  test('meets WCAG 2.2 SC 2.5.8 >= 24x24px desktop target floor and >= 44px mobile hit height on EN, ID, and AR routes', async ({
+    browser,
+    baseURL,
+  }) => {
+    // 1. Desktop (1440x900): every visible interactive control >= 24x24px
     const desktopContext = await browser.newContext({
       viewport: { width: 1440, height: 900 },
       ...(baseURL ? { baseURL } : {}),
     });
     const desktopPage = await desktopContext.newPage();
-    await desktopPage.goto('/', { waitUntil: 'networkidle' });
 
-    const undersizedTargets = await desktopPage.evaluate(() => {
-      const controls = Array.from(document.querySelectorAll<HTMLElement>('a[href], button'));
-      const failures: Array<{ text: string; width: number; height: number }> = [];
-      for (const el of controls) {
-        if (el.classList.contains('skip-link') || el.closest('dialog:not([open])')) {
-          continue;
-        }
-        const style = getComputedStyle(el);
-        if (style.display === 'none' || style.visibility === 'hidden') {
-          continue;
-        }
-        const rect = el.getBoundingClientRect();
-        if (rect.width === 0 && rect.height === 0) {
-          continue;
-        }
-        if (rect.width < 24 || rect.height < 24) {
-          failures.push({
-            text: (el.textContent ?? el.getAttribute('aria-label') ?? '').trim().slice(0, 50),
-            width: Math.round(rect.width * 10) / 10,
-            height: Math.round(rect.height * 10) / 10,
-          });
-        }
-      }
-      return failures;
-    });
+    for (const route of TARGET_SIZE_ROUTES) {
+      const res = await desktopPage.goto(route, { waitUntil: 'networkidle' });
+      expect(res?.status(), `Desktop target-size route ${route}`).toBe(200);
 
-    expect(
-      undersizedTargets,
-      `Desktop interactive controls below 24x24px: ${JSON.stringify(undersizedTargets)}`,
-    ).toEqual([]);
+      const undersizedDesktop = await desktopPage.evaluate(() => {
+        const controls = Array.from(document.querySelectorAll<HTMLElement>('a[href], button'));
+        const failures: Array<{ text: string; width: number; height: number }> = [];
+        for (const el of controls) {
+          if (el.classList.contains('skip-link') || el.closest('dialog:not([open])')) {
+            continue;
+          }
+          const style = getComputedStyle(el);
+          if (style.display === 'none' || style.visibility === 'hidden') {
+            continue;
+          }
+          const rect = el.getBoundingClientRect();
+          if (rect.width === 0 && rect.height === 0) {
+            continue;
+          }
+          if (rect.width < 24 || rect.height < 24) {
+            failures.push({
+              text: (el.textContent ?? el.getAttribute('aria-label') ?? '').trim().slice(0, 50),
+              width: Math.round(rect.width * 10) / 10,
+              height: Math.round(rect.height * 10) / 10,
+            });
+          }
+        }
+        return failures;
+      });
+
+      expect(
+        undersizedDesktop,
+        `${route}: Desktop interactive controls below 24x24px: ${JSON.stringify(undersizedDesktop)}`,
+      ).toEqual([]);
+    }
     await desktopContext.close();
+
+    // 2. Mobile (360x800): every visible interactive control >= 44px hit height
+    const mobileContext = await browser.newContext({
+      viewport: { width: 360, height: 800 },
+      ...(baseURL ? { baseURL } : {}),
+    });
+    const mobilePage = await mobileContext.newPage();
+
+    for (const route of TARGET_SIZE_ROUTES) {
+      const res = await mobilePage.goto(route, { waitUntil: 'networkidle' });
+      expect(res?.status(), `Mobile target-size route ${route}`).toBe(200);
+
+      const undersizedMobile = await mobilePage.evaluate(() => {
+        const controls = Array.from(document.querySelectorAll<HTMLElement>('a[href], button'));
+        const failures: Array<{ text: string; width: number; height: number }> = [];
+        for (const el of controls) {
+          if (el.classList.contains('skip-link') || el.closest('dialog:not([open])')) {
+            continue;
+          }
+          const style = getComputedStyle(el);
+          if (style.display === 'none' || style.visibility === 'hidden') {
+            continue;
+          }
+          const rect = el.getBoundingClientRect();
+          if (rect.width === 0 && rect.height === 0) {
+            continue;
+          }
+          if (rect.height < 44) {
+            failures.push({
+              text: (el.textContent ?? el.getAttribute('aria-label') ?? '').trim().slice(0, 50),
+              width: Math.round(rect.width * 10) / 10,
+              height: Math.round(rect.height * 10) / 10,
+            });
+          }
+        }
+        return failures;
+      });
+
+      expect(
+        undersizedMobile,
+        `${route}: Mobile interactive controls below 44px height: ${JSON.stringify(undersizedMobile)}`,
+      ).toEqual([]);
+    }
+    await mobileContext.close();
   });
 
   test('enforces < 10 KiB gzipped total client JS budget via scripts/check-budgets.mjs and rejects over-budget or empty builds', async () => {

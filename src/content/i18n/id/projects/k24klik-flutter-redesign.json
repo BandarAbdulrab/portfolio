@@ -1,0 +1,58 @@
+{
+  "slug": "k24klik-flutter-redesign",
+  "locale": "id",
+  "title": "K24Klik Redesign MVP — Aplikasi UI/UX Apotek Lintas Platform",
+  "shortTitle": "K24Klik Redesign MVP",
+  "tagline": "MVP apotek Flutter, Riverpod, dan Firebase hasil audit heuristik yang meraih skor kegunaan SUS 78,33 pada rilis Web langsung dan APK Android.",
+  "yearRange": "2026 (Mei – Jun 2026)",
+  "role": "Penulis Tunggal, Peneliti UI/UX & Pengembang",
+  "problem": "Audit 10 Heuristik Nielsen terhadap aplikasi apotek asli mengungkap kepadatan visual yang berat, pop-up yang mengganggu, serta beban kognitif tinggi saat pembelian obat mendesak.",
+  "architecturePoints": [
+    "Arsitektur Flutter berbasis fitur menggunakan manajemen state flutter_riverpod untuk state reaktif yang terprediksi di seluruh pencarian katalog, keranjang, dan pelacakan pesanan.",
+    "Firebase Authentication dan sinkronisasi Cloud Firestore waktu nyata yang menopang Web Hosting langsung yang persisten serta APK Android yang dapat dipasang.",
+    "Perancangan ulang berbasis riset dengan 32+ responden survei dan wawancara pemangku kepentingan, menghadirkan CTA zona ibu jari ergonomis 44x44pt, dukungan dwibahasa EN/ID, tata letak adaptif seluler-ke-desktop, serta Mode Gelap."
+  ],
+  "honestyNotes": [],
+  "metrics": [
+    {
+      "label": "Skor Kegunaan SUS",
+      "value": "78,33",
+      "context": "Dievaluasi bersama 12 pengguna nyata pasca-perancangan ulang"
+    },
+    {
+      "label": "Basis Riset Pengguna",
+      "value": "32+ Responden",
+      "context": "Survei + wawancara pemangku kepentingan + audit 10 Heuristik Nielsen"
+    },
+    {
+      "label": "Target Ergonomis",
+      "value": "CTA 44×44pt",
+      "context": "Aksi utama zona ibu jari, dwibahasa EN/ID + Mode Gelap"
+    },
+    {
+      "label": "Platform Dirilis",
+      "value": "Web Langsung + APK",
+      "context": "Rilis web Firebase Hosting persisten & rilis APK Android"
+    }
+  ],
+  "visuals": [
+    {
+      "alt": "Pelat arsitektur dan verifikasi UX K24Klik Flutter Redesign yang menyoroti alur state Riverpod, sinkronisasi Cloud Firestore, dan metrik kegunaan SUS 78,33",
+      "caption": "Cetak biru arsitektur lintas platform Flutter + Riverpod + Firebase dan perancangan ulang UX heuristik (SUS 78,33)."
+    }
+  ],
+  "links": [
+    {
+      "label": "Aplikasi Web Langsung (Firebase Hosting)"
+    },
+    {
+      "label": "Repositori GitHub"
+    },
+    {
+      "label": "Rilis APK Android"
+    },
+    {
+      "label": "Prototipe Figma Hi-Fi"
+    }
+  ]
+}

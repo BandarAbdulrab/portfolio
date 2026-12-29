@@ -39,7 +39,7 @@ All text and UI controls strictly satisfy **WCAG AA (`≥ 4.5:1` body text, `≥
 
 ---
 
-## 3. Typography System (Self-Hosted WOFF2 via Astro 7 Fonts API)
+## 3. Typography System (Self-Hosted WOFF2 via `@fontsource/*` + External CSS)
 
 Zero external font requests (strict CSP `'self'`). Automatic fallback font metrics eliminate CLS (`0.000`).
 
@@ -47,6 +47,17 @@ Zero external font requests (strict CSP `'self'`). Automatic fallback font metri
 - **UI & Technical Prose:** `Plus Jakarta Sans` (400, 500, 600, 700) — clean geometric readability for case studies, navigation, and credentials.
 - **Monospace / Telemetry & Receipts:** `JetBrains Mono` (400, 500) with `font-variant-numeric: tabular-nums` — used for section coordinates (`01 / SYSTEMS`), verified benchmarks, stack tags, dates, keyboard shortcut hints (`⌘K`), and LOC/MAE metrics.
 - **Headline Polish:** `text-wrap: balance` on H1/H2; `text-wrap: pretty` on case-study paragraphs; max prose measure `65ch`.
+
+### V2 Arabic (`lang="ar"`, `dir="rtl"`) Typography & Bidi Craft Rules
+- **Conditional Self-Hosted Typeface (Zero Hoisting):** Load `@fontsource/ibm-plex-sans-arabic` (`OFL-1.1`, weights `400`, `500`, `600`, `700`, `arabic` WOFF2 subset, `font-display: optional`) via `src/styles/arabic-fonts.css` + `src/components/ArabicFontsHead.astro` passed through `BaseLayout.astro`'s `<slot name="head" />` **strictly from `src/pages/ar/**`** (`BaseLayout.astro` NEVER statically imports `ArabicFontsHead.astro`). Preload only weights actively painted above the fold (`arabic-400` + `arabic-600` + `jetbrains-mono-400`) and suppress `Instrument Serif` / `Plus Jakarta Sans` preloads on `/ar/*` so Chromium emits `0` unused-preload warnings.
+- **Arabic Display, Body & Monospace Pairing:** On `:root[lang="ar"]` (unlayered in `arabic-fonts.css`):
+  - `--font-display`: `"IBM Plex Sans Arabic", "IBM Plex Sans Arabic Fallback", "Plus Jakarta Sans", "Plus Jakarta Sans Fallback", "Segoe UI", Tahoma, sans-serif` (preserving crisp Latin proper nouns like `Bandar Abdulrab`, `MediaVerse`, `KharisMart` inside Arabic headings).
+  - `--font-sans`: `"IBM Plex Sans Arabic", "IBM Plex Sans Arabic Fallback", "Plus Jakarta Sans", "Plus Jakarta Sans Fallback", ui-sans-serif, system-ui, sans-serif`.
+  - `--font-mono`: `"JetBrains Mono", "JetBrains Mono Fallback", "IBM Plex Sans Arabic", "IBM Plex Sans Arabic Fallback", ui-monospace, monospace` (so tabular digits/ASCII stay `JetBrains Mono` while Arabic text inside `.tabular-nums-mono` eyebrows, table headers, metric labels, and toasts renders cleanly in `IBM Plex Sans Arabic` instead of OS Courier/Arial).
+- **Cursive Ligature Protection (Unlayered Tailwind v4 Override):** Positive `letter-spacing` (`tracking-wider`, `tracking-widest`) disconnects joined Arabic letters. Unlayered `src/styles/arabic-fonts.css` (beating Tailwind `@layer theme` and `@layer utilities`) resets `--tracking-tight: 0; --tracking-wider: 0; --tracking-widest: 0;` on `:root[lang="ar"]` plus `:root[lang="ar"] :not([dir="ltr"]) { letter-spacing: 0; }`.
+- **Bidi Isolation (`dir="ltr"`):** Wrap Latin/numeric technical tokens — every stack tag `<li>` (e.g. `C / C++`, preventing `++C` flip), numeric ratios/deltas (`3.78/4`, `01 / 03`, `1.38 ± 0.60 cm`, `-39.2%`, `P95 < 100ms`, `2025/2026`), `EF C2`, `BA`, `⌘K` `<kbd>`, and URLs — in explicit HTML `dir="ltr"` spans.
+- **Directional Arrow Mirroring & Arabic Count Formatting:** Render `copy.arrows.forward` (`→` in LTR, `←` in RTL), `copy.arrows.back` (`←` in LTR, `→` in RTL), and `copy.arrows.external` (`↗` in LTR, `↖` in RTL). Mirror `ArrowLeft`/`ArrowRight` stepping in `src/scripts/lightbox.ts` when `document.documentElement.dir === 'rtl'`. Use label-first count formatting in Arabic (`المعروض: 6`, `الأوامر: 20`) to avoid 4-form Arabic pluralization mismatches in `systems-filter.ts` and `command-palette.ts`.
+- **Header Locale Switcher (`EN | ID | AR`) & Breakpoint Safety:** Render a compact semantic `<nav aria-label={copy.languageSwitcher.label}>` with 3 `<a href hreflang>` links (`aria-current="page"` on active locale), explicit `min-w-7 min-h-7` (`>= 28×28px`, satisfying WCAG 2.2 SC 2.5.8 `>= 24×24px`) on desktop and `min-h-11 px-2.5` on mobile. Bump single-row desktop nav in `Header.astro` from `lg:` (`1024px`) to `xl:` (`1280px`) if localized nav items + switcher exceed `960px` at `1024px`, keeping `0px` horizontal overflow at `360px–1440px` and `375px` + `200%` OS font scaling (`32px` root).
 
 ---
 

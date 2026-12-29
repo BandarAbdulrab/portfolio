@@ -9,6 +9,10 @@ function updateLiveCount(countEl: HTMLElement | null, visibleCount: number): voi
     return;
   }
   const prefix = countEl.dataset.prefix ?? 'Showing';
+  if (countEl.dataset.countFormat === 'label-first') {
+    countEl.textContent = `${prefix} ${visibleCount}`;
+    return;
+  }
   const singular = countEl.dataset.singular ?? 'system';
   const plural = countEl.dataset.plural ?? 'systems';
   const unit = visibleCount === 1 ? singular : plural;

@@ -5,10 +5,19 @@ export interface CommandSearchResult<T extends CommandItem = CommandItem> {
   readonly score: number;
 }
 
+const ARABIC_DIACRITICS_AND_TATWEEL_REGEX = /[\u064B-\u065F\u0670\u0640]/g;
+const ARABIC_ALEF_VARIANTS_REGEX = /[أإآ]/g;
 const NON_TOKEN_CHARS_REGEX = /[^\p{L}\p{N}+]+/gu;
 
 export function normalizeSearchText(input: string): string {
-  return input.toLowerCase().replace(NON_TOKEN_CHARS_REGEX, ' ').trim();
+  return input
+    .replace(ARABIC_DIACRITICS_AND_TATWEEL_REGEX, '')
+    .replace(ARABIC_ALEF_VARIANTS_REGEX, 'ا')
+    .replace(/ة/g, 'ه')
+    .replace(/ى/g, 'ي')
+    .toLowerCase()
+    .replace(NON_TOKEN_CHARS_REGEX, ' ')
+    .trim();
 }
 
 export function scoreCommandItem(item: CommandItem, query: string): number {

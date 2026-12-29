@@ -1,7 +1,7 @@
 {
   "project": "bandarabdulrab.dev-v2",
   "tier": "Tier 2.5",
-  "branch": "v2-rebuild",
+  "branch": "v2-i18n",
   "tasks": [
     {
       "id": "T0-skeleton",
@@ -98,6 +98,66 @@
       ],
       "verify_cmd": "powershell -File scripts/agent/verify.ps1",
       "commit_sha": "10dbddd"
+    },
+    {
+      "id": "T8-v2-i18n-core",
+      "title": "V2 Slice 1: Pure Hexagonal i18n Domain Core, Locale Routes & Multilingual Guardrails",
+      "status": "passing",
+      "acceptance_criteria": [
+        "Typed UiCopy dictionaries exist for en, id, and ar (en.ts re-exports UiCopy) covering all UI chrome, category labels, dir-aware arrows, Command Palette strings, and SEO metadata",
+        "Pure locale route helpers (/404 fallback to /, /id, /ar) and exactOptionalPropertyTypes-safe Zod 4 overlay schemas enforce key bijection, array-length parity, and optional-field parity",
+        "Arabic search normalization (diacritics/hamza/ta-marbuta/alef-maqsura), 20-command index (+ command-palette.spec.ts), multilingual guardrails, and ci.yml v2-i18n trigger pass"
+      ],
+      "verify_cmd": "powershell -File scripts/agent/verify.ps1",
+      "commit_sha": "6448dfc"
+    },
+    {
+      "id": "T9-v2-localized-content",
+      "title": "V2 Slice 2: Full Indonesian (id) & Arabic (ar) Content Overlays",
+      "status": "passing",
+      "acceptance_criteria": [
+        "Complete id and ar dossier.json (no *credentials*.json) + 6 projects/<slug>.json overlays validate cleanly under strict Zod 4 schemas with full key/array/optional-field parity",
+        "src/lib/localized-content.ts uses static ES JSON imports to merge canonical structural invariants with locale overlays without duplicating URLs, dimensions, or contactCipher",
+        "Vitest i18n-contract tests verify narrative non-verbatim-EN + Arabic Unicode, (EN) PDF labels across all 5 placements, and Slinga honesty across all 3 locales"
+      ],
+      "verify_cmd": "powershell -File scripts/agent/verify.ps1",
+      "commit_sha": "ac943d4"
+    },
+    {
+      "id": "T10-v2-arabic-typography-chrome",
+      "title": "V2 Slice 3: Conditional IBM Plex Sans Arabic, Zero-JS Switcher & Shared Locale Views",
+      "status": "passing",
+      "acceptance_criteria": [
+        "@fontsource/ibm-plex-sans-arabic (OFL-1.1, npm audit 0) + unlayered arabic-fonts.css (--tracking-*: 0, --font-mono Arabic fallback) & BaseLayout <slot name='head' /> (never statically importing ArabicFontsHead; suppressing Latin preloads on ar)",
+        "Accessible semantic EN | ID | AR switcher in Header.astro (min-w-7 min-h-7 desktop, xl: nav if needed) and 0 B JS locale switching across HomeDossierView and CaseStudyView",
+        "All 35+ hardcoded EN chrome strings, broken LightboxDialog Close regex, RTL lightbox arrow stepping, label-first Arabic counts, and dir='ltr' bidi receipts are cleanly localized"
+      ],
+      "verify_cmd": "powershell -File scripts/agent/verify.ps1",
+      "commit_sha": "d66ee3c"
+    },
+    {
+      "id": "T11-v2-routes-seo",
+      "title": "V2 Slice 4: Static /id & /ar Routes, Reciprocal hreflang SEO & Multilingual Sitemap",
+      "status": "passing",
+      "acceptance_criteria": [
+        "All 32 HTTP 200 routes (10 preserved + 14 localized HTML + 6 OG PNGs + robots.txt + sitemap.xml) emit 200 OK with zero redirects; ArabicFontsHead mounted strictly in src/pages/ar/**",
+        "Every indexable HTML page (21 total) emits self-canonical, 4 reciprocal hreflang links (omitted on /404), og:locale + alternates, canonical EN og:image, and localized JSON-LD",
+        "dist-contract.test.ts verifies conditional Arabic font isolation (0 Arabic refs on EN/ID; 0 Latin display preloads on AR), 21-URL xhtml:link sitemap, logical CSS, and zero raw emails"
+      ],
+      "verify_cmd": "powershell -File scripts/agent/verify.ps1",
+      "commit_sha": "70481cd"
+    },
+    {
+      "id": "T12-v2-rtl-qa-lighthouse",
+      "title": "V2 Slice 5: RTL Browser QA, Axe-Core A11y, 200% Reflow, JS Budget & Lighthouse 95-100",
+      "status": "passing",
+      "acceptance_criteria": [
+        "Playwright verifies EN/ID/AR switching (incl. /404 fallback), dir='rtl', Arabic letter-spacing: 0px, Arabic-normalized ⌘K, localized filter/RTL lightbox/bot-safe email, 0 axe-core issues, and 0 console warnings/CSP/3P/cookie violations",
+        "0px horizontal overflow across 360px-1440px and 375px at 200% OS font scaling (32px root), plus >= 24x24px desktop target floor & >= 44px mobile hit height on EN/ID/AR",
+        "Total site-wide client JS < 10 KiB gzipped and Lighthouse passes 95-100 (CLS = 0.000) across 22 Mobile + Desktop audits (7 EN + /id, /ar, /id/projects/slinga-flood-ews, /ar/projects/slinga-flood-ews); README updated"
+      ],
+      "verify_cmd": "powershell -File scripts/agent/verify.ps1",
+      "commit_sha": "a126a5c"
     }
   ]
 }
