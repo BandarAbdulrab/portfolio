@@ -87,3 +87,20 @@
   - `vite.build.assetsInlineLimit: 0` MUST remain set in `astro.config.mjs` so future client scripts (Slice 4 lightbox, Slice 5 command palette) stay externalized under `script-src 'self'`.
   - Zero physical CSS/Tailwind directional utilities, zero `<style>` tags, zero `style=` attributes, and zero raw email literals in `src/styles`, `src/layouts`, `src/components`, `src/pages`, and `src/scripts` (`tests/unit/logical-css.test.ts`).
 - **Links:** `astro.config.mjs`, `src/scripts/bot-safe-contact.ts`, `src/components/BenchmarksLedger.astro`, `tests/unit/logical-css.test.ts`, `tests/e2e/home.spec.ts`
+
+---
+
+### `[2026-12-29]` DL-006: Native `<dialog>` Inner Flex Wrapper, Pre-Seeded Visual Slot & Matted `object-contain` Case Study Plates
+- **Context / Trigger:** Slice 4 (`T4-case-studies`, `e674e52`) implementing all 6 static `/projects/<slug>` case studies and a CSP-safe image/diagram zoom lightbox (`794 B` gzipped).
+- **Decision:**
+  1. Keep `<dialog data-lightbox-dialog>` at default UA display (`dialog:not([open]) { display: none }`) with `p-0` on the outer shell and place `flex flex-col` on a child container, so closed dialogs never leak on paint while backdrop clicks cleanly resolve as `event.target === dialog`.
+  2. Pre-seed `<img data-lightbox-image>` from `visuals[0]` (guaranteed non-empty by `FlagshipProjectSchema`) and update only DOM attributes/text inside `src/scripts/lightbox.ts` (zero `.style` writes), restoring focus to the triggering `<button>` via the native `'close'` event.
+  3. Render `VisualGallery.astro` plates inside a matted `object-contain` Swiss gallery frame (preserving `object-cover` only on compact Home cards in `SystemsIndex.astro`) so wide engineering schematics (e.g. Slinga rig blueprint) and portrait hardware photos never crop in case-study previews.
+- **Rejected Alternatives:**
+  - *Applying Tailwind `flex` directly on `<dialog>`:* Overrides UA `dialog:not([open]) { display: none }`, causing closed dialogs to render visibly on initial paint.
+  - *Empty `<img src="">` placeholder inside closed `<dialog>`:* Triggers redundant invalid image requests or broken-image attributes before first open.
+  - *Third-party JS lightbox / focus-trap library (~15–30 KiB):* Bloats the `< 10 KiB` total JS budget and often mutates inline `style="..."` attributes violating CSP Option A.
+- **Invariants Created:**
+  - All 6 canonical `/projects/<slug>` routes statically emit `200 OK` with sequential prev/next dossier pagination and `0` inline `<style>`/`style=` attributes even while `<dialog>` is open.
+  - Total site-wide gzipped client JS sits at `3.36 KiB` across 5 files (leaving `> 6.6 KiB` headroom for Slice 5 `Ctrl/Cmd+K` Command Palette).
+- **Links:** `src/pages/projects/[slug].astro`, `src/components/VisualGallery.astro`, `src/components/LightboxDialog.astro`, `src/scripts/lightbox.ts`, `tests/e2e/case-studies.spec.ts`

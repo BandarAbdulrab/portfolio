@@ -54,14 +54,14 @@
     {
       "id": "T4-case-studies",
       "title": "Slice 4: 6 Flagship Case Study Pages & Native Dialog Lightbox",
-      "status": "not_started",
+      "status": "passing",
       "acceptance_criteria": [
         "All 6 exact /projects/<slug> routes render verified content, metrics, caveats, and external links",
         "Native <dialog> lightbox opens/closes via click and keyboard (Esc) and restores focus",
         "Playwright + axe-core pass across all 6 routes in Dark & Light modes"
       ],
       "verify_cmd": "powershell -File scripts/agent/verify.ps1",
-      "commit_sha": ""
+      "commit_sha": "e674e52"
     },
     {
       "id": "T5-command-palette",
