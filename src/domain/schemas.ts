@@ -111,9 +111,36 @@ export const SupportingLabSchema = z
     videoUrl: HttpsUrl.optional(),
     thumbnailSrc: LocalImagePath.optional(),
     thumbnailAlt: NonEmptyString.optional(),
+    thumbnailWidth: z.int().positive().optional(),
+    thumbnailHeight: z.int().positive().optional(),
     locale: LocaleSchema.optional(),
   })
-  .strict();
+  .strict()
+  .superRefine((data, ctx) => {
+    if (data.thumbnailSrc !== undefined) {
+      if (data.thumbnailAlt === undefined) {
+        ctx.addIssue({
+          code: 'custom',
+          path: ['thumbnailAlt'],
+          message: 'thumbnailAlt is required when thumbnailSrc is set',
+        });
+      }
+      if (data.thumbnailWidth === undefined) {
+        ctx.addIssue({
+          code: 'custom',
+          path: ['thumbnailWidth'],
+          message: 'thumbnailWidth is required when thumbnailSrc is set',
+        });
+      }
+      if (data.thumbnailHeight === undefined) {
+        ctx.addIssue({
+          code: 'custom',
+          path: ['thumbnailHeight'],
+          message: 'thumbnailHeight is required when thumbnailSrc is set',
+        });
+      }
+    }
+  });
 export type SupportingLab = z.infer<typeof SupportingLabSchema>;
 
 export const BenchmarkRowSchema = z
@@ -221,6 +248,8 @@ export const ProfileSchema = z
     cvPdfPath: z.literal(CV_PDF_ROUTE),
     portraitSrc: LocalImagePath,
     portraitAlt: NonEmptyString,
+    portraitWidth: z.int().positive(),
+    portraitHeight: z.int().positive(),
     contactCipher: EmailCipherPayloadSchema,
     locale: LocaleSchema.optional(),
   })

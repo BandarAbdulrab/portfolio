@@ -9,7 +9,9 @@
     "repoUrl": "https://github.com/BandarAbdulrab/computer-network-security-labs",
     "liveUrl": "https://bandarabdulrab.github.io/computer-network-security-labs/practice-10-steganography-watermarking/praktikum10.html",
     "thumbnailSrc": "/images/security-stego.webp",
-    "thumbnailAlt": "Client-side HTML5 Canvas LSB steganography and watermarking practicum tool"
+    "thumbnailAlt": "Client-side HTML5 Canvas LSB steganography and watermarking practicum tool",
+    "thumbnailWidth": 1200,
+    "thumbnailHeight": 1101
   },
   {
     "id": "deep-learning-image-study",
@@ -39,7 +41,9 @@
     "stack": ["PHP 8", "MySQL", "AdminLTE 4", "Chart.js", "DataTables"],
     "repoUrl": "https://github.com/BandarAbdulrab/task-meneger",
     "thumbnailSrc": "/images/habit-dashboard.webp",
-    "thumbnailAlt": "Habit Tracker and Student Task Manager dashboard with analytics charts"
+    "thumbnailAlt": "Habit Tracker and Student Task Manager dashboard with analytics charts",
+    "thumbnailWidth": 1200,
+    "thumbnailHeight": 539
   },
   {
     "id": "arduino-traffic-control",

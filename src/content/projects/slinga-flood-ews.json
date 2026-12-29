@@ -51,8 +51,8 @@
       "src": "/images/slinga-exhibition.webp",
       "alt": "Live demonstration of the Slinga Flood EWS prototype tank, ESP32 hardware, and Flutter Android dashboard",
       "caption": "End-to-end hardware and Flutter Android dashboard demonstration showing autonomous Edge Mode and alert states.",
-      "width": 1600,
-      "height": 1066,
+      "width": 960,
+      "height": 1280,
       "kind": "photo"
     },
     {
@@ -60,7 +60,7 @@
       "alt": "15-Fold LOGO cross-validation comparison chart of OLS Regression vs. Persistence and 3x Linear Extrapolation",
       "caption": "15-Fold LOGO CV evaluation across 667 leak-free rows proving -39.2% MAE reduction vs. Persistence.",
       "width": 1600,
-      "height": 1000,
+      "height": 852,
       "kind": "chart"
     },
     {
@@ -68,7 +68,7 @@
       "alt": "Physical water-level test tank equipped with HC-SR04-P ultrasonic sensor, FC-37 rain module, DHT22, and mechanical float switch",
       "caption": "3.3V multi-sensor calibration rig used to record all 16 real physical flood simulation cycles.",
       "width": 1600,
-      "height": 1066,
+      "height": 893,
       "kind": "photo"
     }
   ],

@@ -17,6 +17,8 @@
     "cvPdfPath": "/docs/Bandar_Abdulrab_CV.pdf",
     "portraitSrc": "/images/portrait.webp",
     "portraitAlt": "Portrait of Bandar Abdulrab, Software and Systems Engineer",
+    "portraitWidth": 400,
+    "portraitHeight": 400,
     "contactCipher": {
       "xorKey": 90,
       "offset": 19,

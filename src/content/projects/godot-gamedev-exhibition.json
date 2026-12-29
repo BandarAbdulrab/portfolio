@@ -44,15 +44,15 @@
       "alt": "BREACHPOINT: SAIZU rain-lit Forward+ PBR 3D first-person wave-survival gameplay scene in Godot 4",
       "caption": "BREACHPOINT: SAIZU — rain-lit 45m Forward+ PBR arena with bone-tracked hitboxes and wave terminal economy.",
       "width": 1600,
-      "height": 900,
+      "height": 1000,
       "kind": "screenshot"
     },
     {
       "src": "/images/godot-booth.webp",
       "alt": "Public exhibition booth at Techno Creative Fest UIN Saizu where visitors played the three Godot 4 games",
       "caption": "Live Techno Creative Fest public booth running all three Godot 4 titles uninterrupted with persistent leaderboards.",
-      "width": 1600,
-      "height": 1066,
+      "width": 1280,
+      "height": 720,
       "kind": "photo"
     }
   ],

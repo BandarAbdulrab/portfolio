@@ -52,7 +52,7 @@
       "alt": "Kedai Paradise financial control dashboard displaying 3-Pool Rupiah fund allocation and order analytics",
       "caption": "Owner dashboard showing live 3-Pool Fund Allocation (Restock, Operating, Net Profit) with strict 0-Rupiah delta.",
       "width": 1600,
-      "height": 900,
+      "height": 937,
       "kind": "screenshot"
     },
     {
@@ -60,7 +60,7 @@
       "alt": "Kedai Paradise cashier POS checkout interface with menu modifiers and order summary",
       "caption": "Cashier POS workflow capturing frozen modifier snapshots and single-use checkout tokens.",
       "width": 1600,
-      "height": 900,
+      "height": 954,
       "kind": "screenshot"
     },
     {
@@ -68,7 +68,7 @@
       "alt": "11-table 3NF MySQL InnoDB entity-relationship diagram for Kedai Paradise POS",
       "caption": "11-table 3NF InnoDB relational schema enforcing foreign keys, generated columns, and check constraints.",
       "width": 1600,
-      "height": 1000,
+      "height": 1474,
       "kind": "diagram"
     }
   ],
