@@ -139,6 +139,6 @@
 ---
 
 ## Final Gates (Before Merging `v2-i18n` → `main`)
-- [ ] Clean-slate **`adversarial-review`** in a fresh conversation (diff `main..v2-i18n` against `docs/SPEC.md`, `ADR-0002`, `docs/design.md`, RTL/bidi, CSP, and route preservation)
-- [ ] 4-pillar **`pre-launch-audit`** saved strictly to gitignored `.local/security-audits/`
+- [x] Clean-slate **`adversarial-review`** in a fresh conversation (diff `main..v2-i18n` against `docs/SPEC.md`, `ADR-0002`, `docs/design.md`, RTL/bidi, CSP, and route preservation) — *Completed & all 5 findings (`2` High, `3` Medium) fixed via TDD (`1faf549`)*
+- [x] 4-pillar **`pre-launch-audit`** saved strictly to gitignored `.local/security-audits/` — *Completed (`audit-2026-12-30.md`, `GO` verdict; `MED-01` `docs/RUNBOOK.md` V2 ops update remediated & locked)*
 - [ ] Vercel Preview URL verified end-to-end (all 10 V1 routes + 14 V2 localized routes + Arabic RTL rendering + LinkedIn/OG check + Lighthouse 95–100) before user-approved PR merge to `main`

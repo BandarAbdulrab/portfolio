@@ -216,7 +216,7 @@ describe('Iteration 0: Pure Static CSP Option A & Build Contracts', () => {
     expect(verifyShRaw).toContain('npm ci --ignore-scripts');
     expect(verifyShRaw).not.toMatch(/"Install JS deps"\s+npm ci\s*$/m);
 
-    // MED-03: Concrete production ops runbook must exist and cover rollback, failover, DNS & preserved routes
+    // MED-03 / V2 Pre-Launch: Concrete production ops runbook must cover rollback, failover, DNS, preserved & V2 localized routes
     const runbookRaw = await readFile(path.join(ROOT, 'docs/RUNBOOK.md'), 'utf8');
     expect(runbookRaw).toContain('bandarabdulrab.dev');
     expect(runbookRaw).toMatch(/rollback/i);
@@ -225,6 +225,10 @@ describe('Iteration 0: Pure Static CSP Option A & Build Contracts', () => {
     expect(runbookRaw).toContain('/docs/Bandar_Abdulrab_Resume.pdf');
     expect(runbookRaw).toContain('/docs/Bandar_Abdulrab_CV.pdf');
     expect(runbookRaw).toContain('/og-card.png');
+    expect(runbookRaw).toContain('/id');
+    expect(runbookRaw).toContain('/ar');
+    expect(runbookRaw).toContain('cbc9567');
+    expect(runbookRaw).toContain('32');
 
     const trivyRaw = await readFile(path.join(ROOT, 'trivy.yaml'), 'utf8');
     expect(trivyRaw).toContain('LGPL-3.0-or-later');
