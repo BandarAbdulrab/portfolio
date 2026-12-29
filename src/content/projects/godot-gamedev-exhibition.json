@@ -1,0 +1,72 @@
+{
+  "slug": "godot-gamedev-exhibition",
+  "order": 6,
+  "title": "Godot 4 Game Development Exhibition Showcase (3 Standalone Games)",
+  "shortTitle": "Godot 4 Exhibition",
+  "tagline": "Three standalone Godot 4 games spanning 2D, mobile 3D ocean shaders, and a rain-lit Forward+ PBR wave-survival FPS—exhibited live with zero booth downtime.",
+  "category": "Game Engineering (Godot 4)",
+  "yearRange": "2026 (Oct – Dec 2026)",
+  "role": "Sole Developer of 3 Exhibited Titles (Techno Creative Fest, UIN Saizu)",
+  "problem": "Building three exhibition-ready games across 2D, mobile 3D, and desktop PBR 3D that withstand uninterrupted public booth traffic with zero crashes.",
+  "architecturePoints": [
+    "Platform Jumper: 2D pixel-art platformer running on GL Compatibility renderer with responsive touch virtual joystick controls.",
+    "Game Dev Saintek 3D: 3D island adventure running on the Mobile renderer with custom desktop/mobile ocean shaders, exported to both Windows (.exe) and Android (.apk).",
+    "BREACHPOINT: SAIZU: Flagship rain-lit 45m Forward+ PBR 3D wave-survival FPS featuring 3 weapons, bone-tracked headshot hitboxes, Mixamo enemy waves plus an Armored Brute boss, terminal upgrade economy, attract mode, and persistent exhibition leaderboard."
+  ],
+  "honestyNotes": [],
+  "stack": [
+    "Godot Engine 4",
+    "GDScript",
+    "Forward+ PBR",
+    "Custom Ocean Shaders",
+    "Windows (.exe) & Android (.apk)"
+  ],
+  "metrics": [
+    {
+      "label": "Shipped Titles",
+      "value": "3 Standalone Games",
+      "context": "Platform Jumper, Game Dev Saintek 3D, and BREACHPOINT: SAIZU"
+    },
+    {
+      "label": "Rendering Pipelines",
+      "value": "3 Renderers",
+      "context": "GL Compatibility (2D), Mobile (3D), and Forward+ PBR (FPS)"
+    },
+    {
+      "label": "Live Exhibition",
+      "value": "Zero Booth Downtime",
+      "context": "Public Techno Creative Fest showcase with attract mode & persistent leaderboard"
+    }
+  ],
+  "visuals": [
+    {
+      "src": "/images/godot-breachpoint.webp",
+      "alt": "BREACHPOINT: SAIZU rain-lit Forward+ PBR 3D first-person wave-survival gameplay scene in Godot 4",
+      "caption": "BREACHPOINT: SAIZU — rain-lit 45m Forward+ PBR arena with bone-tracked hitboxes and wave terminal economy.",
+      "width": 1600,
+      "height": 900,
+      "kind": "screenshot"
+    },
+    {
+      "src": "/images/godot-booth.webp",
+      "alt": "Public exhibition booth at Techno Creative Fest UIN Saizu where visitors played the three Godot 4 games",
+      "caption": "Live Techno Creative Fest public booth running all three Godot 4 titles uninterrupted with persistent leaderboards.",
+      "width": 1600,
+      "height": 1066,
+      "kind": "photo"
+    }
+  ],
+  "links": [
+    {
+      "label": "GitHub Repository",
+      "href": "https://github.com/BandarAbdulrab/godot-gamedev-exhibition",
+      "kind": "github"
+    },
+    {
+      "label": "Playable Releases (v2.0.0-exhibition)",
+      "href": "https://github.com/BandarAbdulrab/godot-gamedev-exhibition/releases/tag/v2.0.0-exhibition",
+      "kind": "releases"
+    }
+  ],
+  "ogImagePath": "/og/godot-gamedev-exhibition.png"
+}

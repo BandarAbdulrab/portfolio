@@ -1,0 +1,71 @@
+{
+  "slug": "mediaverse",
+  "order": 3,
+  "title": "MediaVerse — Self-Hosted Cloud Media Streaming Platform",
+  "shortTitle": "MediaVerse Cloud",
+  "tagline": "Hardened Docker Compose, Nginx TLS A+, Jellyfin, and S3 Rclone FUSE streaming stack load-tested under k6 and JMeter with FinOps scaling analysis.",
+  "category": "Cloud & DevOps",
+  "yearRange": "2026 (Oct – Dec 2026)",
+  "role": "Project Lead & Compute Architect",
+  "problem": "Delivering reliable multi-device video streaming on a minimal budget VM without exhausting local SSD space or triggering CPU transcoding bottlenecks, while enforcing real host and transport security.",
+  "architecturePoints": [
+    "Isolated Docker Compose bridge network running Jellyfin 10.10.7 (internal port 8096 only) behind an Nginx 1.27 Alpine reverse proxy with Let's Encrypt Certbot auto-renewal.",
+    "Private IDCloudHost S3-compatible Object Storage attached read-only via a systemd-managed Rclone FUSE mount (3 GB VFS cache, chmod 600 credential file).",
+    "Layered host and transport security: Cloud Firewall + UFW (TCP 22/80/443 only) + Fail2ban + key-only SSH + Cloudflare Full SSL + custom verification audit scripts.",
+    "FFmpeg batch transcode pipeline (720p H.264/AAC with +faststart moov atom relocation) enabling zero-transcode Direct Play across desktop and mobile clients."
+  ],
+  "honestyNotes": [
+    "The audit log transparently documents an open stream token-isolation finding rather than hiding security trade-offs.",
+    "The cloud evaluation VM was scheduled for post-grading teardown; architecture manifests, Nginx/UFW hardening configs, k6/JMeter scripts, and FinOps spreadsheets remain versioned in GitHub."
+  ],
+  "stack": [
+    "Docker Compose",
+    "Nginx",
+    "Jellyfin 10.10.7",
+    "Ubuntu 24.04",
+    "S3 + Rclone FUSE",
+    "Cloudflare CDN",
+    "FFmpeg",
+    "k6 & JMeter"
+  ],
+  "metrics": [
+    {
+      "label": "Transport Security",
+      "value": "SSL Labs A+",
+      "context": "4/4 verified Nginx security headers + UFW & Fail2ban"
+    },
+    {
+      "label": "Load Testing",
+      "value": "10–25 VUs · 0 5xx",
+      "context": "Verified with Grafana k6 and Apache JMeter"
+    },
+    {
+      "label": "Playback Parity",
+      "value": "0 Corrupted Frames",
+      "context": "Direct Play verified across Chrome, Firefox, iOS Safari & Android 4G"
+    },
+    {
+      "label": "FinOps Economics",
+      "value": "~Rp 87.5k / month",
+      "context": "Actual VM runtime cost + 1,000-user model (~Rp 3.1k/user/mo)"
+    }
+  ],
+  "visuals": [
+    {
+      "src": "/images/mediaverse-architecture.svg",
+      "alt": "MediaVerse cloud architecture diagram showing Cloudflare CDN, Nginx TLS reverse proxy, isolated Jellyfin container, and read-only S3 Rclone FUSE storage",
+      "caption": "Layered edge-to-storage topology isolating Jellyfin (:8096) behind Nginx TLS A+ and a read-only S3 Rclone FUSE VFS cache.",
+      "width": 1200,
+      "height": 720,
+      "kind": "diagram"
+    }
+  ],
+  "links": [
+    {
+      "label": "GitHub Repository & Audit Scripts",
+      "href": "https://github.com/BandarAbdulrab/mediaverse",
+      "kind": "github"
+    }
+  ],
+  "ogImagePath": "/og/mediaverse.png"
+}

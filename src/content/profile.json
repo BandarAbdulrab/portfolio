@@ -1,0 +1,27 @@
+[
+  {
+    "id": "bandar-abdulrab",
+    "brandName": "Bandar Abdulrab",
+    "legalName": "Bandar Qaid Ahmed Abdulrab",
+    "positioning": "Software & Systems Engineer — Full-Stack Web, Native Android (Kotlin), Cloud & DevOps, Predictive IoT & Edge ML",
+    "tagline": "Fundamentals-first engineering across full-stack web, offline-first native Android, hardened cloud infrastructure, and predictive edge ML.",
+    "locationCurrent": "Purbalingga, Central Java, Indonesia",
+    "locationHome": "Jeddah, Saudi Arabia",
+    "careerGoalNear": "High-impact Software Engineering Internship (KP/Magang) in Indonesia or remote.",
+    "careerGoalPostGrad": "Full-time Software / Systems Engineer in Jeddah, Saudi Arabia.",
+    "canonicalOrigin": "https://bandarabdulrab.dev",
+    "githubUrl": "https://github.com/BandarAbdulrab",
+    "linkedinUrl": "https://www.linkedin.com/in/bandar-abdulrab",
+    "portfolioRepoUrl": "https://github.com/BandarAbdulrab/portfolio",
+    "resumePdfPath": "/docs/Bandar_Abdulrab_Resume.pdf",
+    "cvPdfPath": "/docs/Bandar_Abdulrab_CV.pdf",
+    "portraitSrc": "/images/portrait.webp",
+    "portraitAlt": "Portrait of Bandar Abdulrab, Software and Systems Engineer",
+    "contactCipher": {
+      "xorKey": 90,
+      "offset": 19,
+      "userCodes": [75, 78, 71, 81, 78, 59, 78, 75, 81, 66, 73, 59, 78, 75],
+      "domainCodes": [80, 74, 78, 70, 73, 135, 76, 72, 74]
+    }
+  }
+]

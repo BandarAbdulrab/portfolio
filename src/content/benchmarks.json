@@ -1,0 +1,47 @@
+[
+  {
+    "id": "bench-kedai-paradise",
+    "order": 1,
+    "systemName": "Kedai Paradise POS",
+    "domain": "Web / Finance",
+    "target": "Perf >= 90 · 0 Rp Drift",
+    "verifiedResult": "Lighthouse 95/95/0 · 114/114 QA PASS",
+    "projectSlug": "kedai-paradise-pos"
+  },
+  {
+    "id": "bench-kharismart",
+    "order": 2,
+    "systemName": "KharisMart Android",
+    "domain": "Native Kotlin",
+    "target": "100% Offline · Auto QA",
+    "verifiedResult": "152/152 JUnit & Compose UI PASS · Rp 0/mo",
+    "projectSlug": "kharismart-android-pos"
+  },
+  {
+    "id": "bench-mediaverse",
+    "order": 3,
+    "systemName": "MediaVerse Cloud",
+    "domain": "Docker / S3",
+    "target": "Hardened TLS · Load Test",
+    "verifiedResult": "SSL Labs A+ · 4/4 Headers · k6 10–25 VUs",
+    "projectSlug": "mediaverse"
+  },
+  {
+    "id": "bench-slinga",
+    "order": 4,
+    "systemName": "Slinga Flood EWS",
+    "domain": "ESP32 / ML",
+    "target": "0 Critical Misses · Failover",
+    "verifiedResult": "MAE 1.38 cm (-39.2%) · 0 Misses · 6.6 s Lead",
+    "projectSlug": "slinga-flood-ews"
+  },
+  {
+    "id": "bench-portfolio",
+    "order": 5,
+    "systemName": "bandarabdulrab.dev",
+    "domain": "Web / Edge",
+    "target": "Fast Static · Strict Security",
+    "verifiedResult": "Lighthouse 95–100 · Strict CSP · Bot-Safe Contact",
+    "projectSlug": null
+  }
+]

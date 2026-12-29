@@ -1,0 +1,78 @@
+{
+  "slug": "kharismart-android-pos",
+  "order": 2,
+  "title": "KharisMart — Offline-First Native Android POS, Stock & Debt System",
+  "shortTitle": "KharisMart Android POS",
+  "tagline": "100% offline Kotlin / Jetpack Compose retail POS with 10-table Room SQLite WAL storage, dual barcode scanning, RBAC PIN security, and 152 automated tests.",
+  "category": "Native Android (Kotlin)",
+  "yearRange": "2026 (Oct – Dec 2026)",
+  "role": "Project Manager & Lead Developer (BYTEALL Company — core Kotlin/Compose code, schema & tests)",
+  "problem": "Family-run retail store Toko Kharisma suffered from manual counter math, stock discrepancies, untracked customer debts (Buku Utang), and unrecorded QRIS payments, and could not rely on paid monthly cloud POS subscriptions or unstable Wi-Fi.",
+  "architecturePoints": [
+    "Single-Activity MVVM (Compose UI -> StateFlow ViewModels -> Repositories -> Room DAOs) with lightweight manual dependency injection and exact Long-integer Rupiah formatting.",
+    "10-table Room SQLite schema in WAL mode enforced with foreign keys and SQLite triggers preventing negative inventory drift.",
+    "Dual barcode scanning supporting external USB/Bluetooth HID scanners alongside on-device CameraX + ML Kit, plus Cash, Static QRIS, and Credit (Buku Utang) checkout with thermal, PDF, and WhatsApp receipts.",
+    "Salted PBKDF2-HMAC-SHA256 PIN authentication, 5-attempt lockout, Admin vs. Cashier RBAC hiding cost prices and margins from helpers, and WorkManager daily automated .zip backups (DB + product photos) with atomic schema-validated restore."
+  ],
+  "honestyNotes": [
+    "Handed over directly to real retail store Toko Kharisma (Ibu Sumarti) with both Demo and Production signed APKs published under v1.2.00 releases."
+  ],
+  "stack": [
+    "Kotlin 2.0.21",
+    "Jetpack Compose (Material 3)",
+    "Room SQLite (WAL)",
+    "CameraX + ML Kit",
+    "WorkManager",
+    "MVVM"
+  ],
+  "metrics": [
+    {
+      "label": "Automated Test Suite",
+      "value": "152/152 PASS",
+      "context": "36 JVM unit + 116 instrumented Compose UI tests + 12/12 acceptance suites"
+    },
+    {
+      "label": "Operating Server Cost",
+      "value": "Rp 0 / month",
+      "context": "100% offline-first local SQLite WAL persistence"
+    },
+    {
+      "label": "Local Database",
+      "value": "10-Table SQLite",
+      "context": "Foreign keys + negative-stock guard triggers"
+    },
+    {
+      "label": "Deployment Status",
+      "value": "Real Store Handover",
+      "context": "Delivered to Toko Kharisma (Ibu Sumarti), v1.2.00 Demo & Prod APKs"
+    }
+  ],
+  "visuals": [
+    {
+      "src": "/images/kharismart-handover.webp",
+      "alt": "On-site handover of KharisMart Android POS application at Toko Kharisma retail store",
+      "caption": "Production handover and cashier onboarding at Toko Kharisma (Ibu Sumarti) running KharisMart v1.2.00.",
+      "width": 1600,
+      "height": 1066,
+      "kind": "photo"
+    }
+  ],
+  "links": [
+    {
+      "label": "GitHub Repository",
+      "href": "https://github.com/BandarAbdulrab/kharismart-android-pos",
+      "kind": "github"
+    },
+    {
+      "label": "APK Releases (v1.2.00 Demo & Prod)",
+      "href": "https://github.com/BandarAbdulrab/kharismart-android-pos/releases/latest",
+      "kind": "releases"
+    },
+    {
+      "label": "Figma Interactive Prototype",
+      "href": "https://www.figma.com/proto/un5DznH73T0XTMs3bA258C/prototiype_kharismart?node-id=330-313&t=A0V2tgM98yCcyrND-1&scaling=scale-down&content-scaling=fixed&page-id=330%3A312&starting-point-node-id=330%3A313",
+      "kind": "figma"
+    }
+  ],
+  "ogImagePath": "/og/kharismart-android-pos.png"
+}

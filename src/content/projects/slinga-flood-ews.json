@@ -1,0 +1,88 @@
+{
+  "slug": "slinga-flood-ews",
+  "order": 4,
+  "title": "Slinga Flood EWS — Predictive IoT & ML Flood Early-Warning System",
+  "shortTitle": "Slinga Flood EWS",
+  "tagline": "Multi-sensor ESP32 + dual-MQTT + scikit-learn OLS flood forecaster with autonomous on-device Edge Mode failover and 0 critical HIGH/LOW misses.",
+  "category": "IoT, Edge & Machine Learning",
+  "yearRange": "2026 (Nov – Dec 2026)",
+  "role": "System Integrator, MQTT Failover & Lead Developer",
+  "problem": "Static threshold water alarms only trigger after floodwater crosses danger levels, and typical IoT prototypes fail silently whenever Wi-Fi, cloud brokers, or backend servers disconnect.",
+  "architecturePoints": [
+    "4-layer architecture informed by field observation with Desa Slinga Village Government (Klawing River corridor, Purbalingga): 3.3V sensor rig (HC-SR04-P 5-ping median, FC-37 rain ADC, DHT22, 15.5 cm mechanical float switch) -> ESP32 -> dual MQTT broker -> Python ML backend & Flutter Android app.",
+    "3-layer fault resilience: identical unscaled OLS regression weights embedded directly in ESP32 firmware for autonomous Edge Mode (>6s server silence), dual-staleness Flutter dashboard (>6s / >8s + LWT), 0 s mechanical float failsafe, and <60 s local Mosquitto failover.",
+    "15-Fold Leave-One-Group-Out (LOGO) cross-validation across 667 leak-free shifted rows collected from 15 real physical tank cycles, cutting forecast MAE by 39.2% vs. Persistence and 20.7% vs. 3x Linear Extrapolation."
+  ],
+  "honestyNotes": [
+    "The accompanying 6-page IMRaD PDF ('Pemanfaatan Regresi Linier IoT Multi-Sensor Pada Sistem Prediksi Dini Banjir Jangka Pendek', formatted using the Jurnal Surya Informatika template) is an unpublished coursework technical manuscript—not a peer-reviewed journal publication.",
+    "100% real physical tank data (16 cycles collected; faulty Cycle 7 splash anomaly transparently archived -> 15 clean cycles, 667 leak-free shifted rows); humidity feature dropped after ablation worsened MAE by +0.09 cm.",
+    "Table 3 of the unpublished coursework technical manuscript openly reports that while Linear Regression won continuous forecast MAE, simple 3x extrapolation achieved higher raw HIGH-alarm trigger recall (84.7% vs. 66.9%), paired with a realistic Phase 2 river-scale deployment roadmap."
+  ],
+  "stack": [
+    "ESP32 (C++/PlatformIO)",
+    "MQTT (HiveMQ & Local Mosquitto)",
+    "Python (scikit-learn)",
+    "Flutter Android"
+  ],
+  "metrics": [
+    {
+      "label": "15-Fold LOGO CV MAE",
+      "value": "1.38 ± 0.60 cm",
+      "context": "RMSE 1.61 ± 0.61 cm; -39.2% vs. Persistence (2.27 cm) & -20.7% vs. 3x Extrapolation (1.74 cm)"
+    },
+    {
+      "label": "Safety Classification",
+      "value": "0 Critical Misses",
+      "context": "0 HIGH<->LOW misses across 667 OOF rows; 80.7% ± 18.3% 3-class risk accuracy"
+    },
+    {
+      "label": "Early-Warning Lead Time",
+      "value": "6.6 s avg",
+      "context": "Range 2.5–12.1 s ahead of physical 15.5 cm float threshold"
+    },
+    {
+      "label": "Prototype BOM",
+      "value": "~Rp 530k–570k",
+      "context": "Complete hardware build including hot spare sensors"
+    }
+  ],
+  "visuals": [
+    {
+      "src": "/images/slinga-exhibition.webp",
+      "alt": "Live demonstration of the Slinga Flood EWS prototype tank, ESP32 hardware, and Flutter Android dashboard",
+      "caption": "End-to-end hardware and Flutter Android dashboard demonstration showing autonomous Edge Mode and alert states.",
+      "width": 1600,
+      "height": 1066,
+      "kind": "photo"
+    },
+    {
+      "src": "/images/slinga-chart.webp",
+      "alt": "15-Fold LOGO cross-validation comparison chart of OLS Regression vs. Persistence and 3x Linear Extrapolation",
+      "caption": "15-Fold LOGO CV evaluation across 667 leak-free rows proving -39.2% MAE reduction vs. Persistence.",
+      "width": 1600,
+      "height": 1000,
+      "kind": "chart"
+    },
+    {
+      "src": "/images/slinga-rig.webp",
+      "alt": "Physical water-level test tank equipped with HC-SR04-P ultrasonic sensor, FC-37 rain module, DHT22, and mechanical float switch",
+      "caption": "3.3V multi-sensor calibration rig used to record all 16 real physical flood simulation cycles.",
+      "width": 1600,
+      "height": 1066,
+      "kind": "photo"
+    }
+  ],
+  "links": [
+    {
+      "label": "GitHub Repository",
+      "href": "https://github.com/BandarAbdulrab/slinga-flood-ews",
+      "kind": "github"
+    },
+    {
+      "label": "Unpublished Coursework Technical Manuscript (6-Page IMRaD PDF)",
+      "href": "https://github.com/BandarAbdulrab/slinga-flood-ews/blob/main/docs/Artikel_Slinga_Flood_EWS_Final_v2.pdf",
+      "kind": "manuscript"
+    }
+  ],
+  "ogImagePath": "/og/slinga-flood-ews.png"
+}

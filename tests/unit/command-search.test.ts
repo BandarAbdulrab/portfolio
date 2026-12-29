@@ -1,0 +1,187 @@
+import { describe, expect, it } from 'vitest';
+import {
+  normalizeSearchText,
+  scoreCommandItem,
+  searchCommandItems,
+} from '../../src/domain/command-search.js';
+import type { CommandItem } from '../../src/domain/schemas.js';
+
+const SAMPLE_ITEMS: readonly CommandItem[] = [
+  {
+    id: 'proj-kedai',
+    label: 'Kedai Paradise POS',
+    subtitle: 'Full-Stack Web & Security — PHP 8.2, MySQL 3NF, 3-Pool Financial Control',
+    group: 'Projects',
+    actionType: 'navigate',
+    target: '/projects/kedai-paradise-pos',
+    keywords: ['php', 'mysql', 'pos', 'finance', 'owasp', 'lighthouse'],
+  },
+  {
+    id: 'proj-kharismart',
+    label: 'KharisMart Android POS',
+    subtitle: 'Native Android (Kotlin) — Offline-First Jetpack Compose & Room SQLite',
+    group: 'Projects',
+    actionType: 'navigate',
+    target: '/projects/kharismart-android-pos',
+    keywords: ['kotlin', 'android', 'compose', 'room', 'pos', 'barcode'],
+  },
+  {
+    id: 'proj-mediaverse',
+    label: 'MediaVerse',
+    subtitle: 'Cloud & DevOps — Docker Compose, Nginx, Jellyfin, S3 Rclone FUSE',
+    group: 'Projects',
+    actionType: 'navigate',
+    target: '/projects/mediaverse',
+    keywords: ['docker', 'nginx', 's3', 'cloudflare', 'ssl', 'k6'],
+  },
+  {
+    id: 'doc-resume',
+    label: 'Resume',
+    subtitle: 'Download 1-Page Engineering Resume (PDF)',
+    group: 'Documents',
+    actionType: 'download',
+    target: '/docs/Bandar_Abdulrab_Resume.pdf',
+    keywords: ['pdf', 'cv', 'career', 'hire'],
+  },
+  {
+    id: 'action-copy-email',
+    label: 'Copy Email Address',
+    subtitle: 'Copy bot-safe contact email to clipboard',
+    group: 'Actions',
+    actionType: 'copy-email',
+    target: 'copy-email',
+    keywords: ['contact', 'mail', 'reach', 'hire'],
+  },
+];
+
+describe('command-search', () => {
+  it('normalizes whitespace, casing, and punctuation safely', () => {
+    expect(normalizeSearchText('  KharisMart — Android (Kotlin)!  ')).toBe(
+      'kharismart android kotlin',
+    );
+    expect(normalizeSearchText('   \t\n  ')).toBe('');
+    expect(normalizeSearchText('C++ / ESP32-S3')).toBe('c++ esp32 s3');
+  });
+
+  it('returns all items in original order for empty or whitespace queries and respects limit', () => {
+    const all = searchCommandItems(SAMPLE_ITEMS, '   ');
+    expect(all.map((r) => r.item.id)).toEqual(SAMPLE_ITEMS.map((i) => i.id));
+    expect(all.every((r) => r.score > 0)).toBe(true);
+
+    const limited = searchCommandItems(SAMPLE_ITEMS, '', 2);
+    expect(limited).toHaveLength(2);
+    expect(limited.map((r) => r.item.id)).toEqual(['proj-kedai', 'proj-kharismart']);
+
+    expect(searchCommandItems(SAMPLE_ITEMS, 'pos', 0)).toEqual([]);
+    expect(searchCommandItems(SAMPLE_ITEMS, 'pos', -5)).toEqual([]);
+  });
+
+  it('ranks exact > prefix > word > substring > keyword/subtitle matches deterministically', () => {
+    const items: readonly CommandItem[] = [
+      {
+        id: 'subtitle-only',
+        label: 'System Diagnostics',
+        subtitle: 'Inspect media pipelines',
+        group: 'Actions',
+        actionType: 'navigate',
+        target: '/#diagnostics',
+        keywords: ['inspect'],
+      },
+      {
+        id: 'keyword-only',
+        label: 'Cloud Streaming',
+        subtitle: 'Self-hosted edge platform',
+        group: 'Projects',
+        actionType: 'navigate',
+        target: '/projects/mediaverse',
+        keywords: ['media', 'docker'],
+      },
+      {
+        id: 'substring',
+        label: 'Hypermedia Index',
+        subtitle: 'REST hypermedia exploration',
+        group: 'Sections',
+        actionType: 'navigate',
+        target: '/#hypermedia',
+        keywords: [],
+      },
+      {
+        id: 'word-boundary',
+        label: 'Open Media Lab',
+        subtitle: 'Lab entry',
+        group: 'Sections',
+        actionType: 'navigate',
+        target: '/#labs',
+        keywords: [],
+      },
+      {
+        id: 'prefix',
+        label: 'MediaVerse',
+        subtitle: 'Cloud & DevOps',
+        group: 'Projects',
+        actionType: 'navigate',
+        target: '/projects/mediaverse',
+        keywords: [],
+      },
+      {
+        id: 'exact',
+        label: 'Media',
+        subtitle: 'Exact label',
+        group: 'Sections',
+        actionType: 'navigate',
+        target: '/#media',
+        keywords: [],
+      },
+    ];
+
+    const ranked = searchCommandItems(items, 'media');
+    expect(ranked.map((r) => r.item.id)).toEqual([
+      'exact',
+      'prefix',
+      'word-boundary',
+      'substring',
+      'keyword-only',
+      'subtitle-only',
+    ]);
+  });
+
+  it('enforces multi-token AND semantics across label, subtitle, keywords, and group', () => {
+    const kotlinPos = searchCommandItems(SAMPLE_ITEMS, 'kotlin pos');
+    expect(kotlinPos.map((r) => r.item.id)).toEqual(['proj-kharismart']);
+
+    const dockerProjects = searchCommandItems(SAMPLE_ITEMS, 'projects docker');
+    expect(dockerProjects.map((r) => r.item.id)).toEqual(['proj-mediaverse']);
+
+    const disjoint = searchCommandItems(SAMPLE_ITEMS, 'kotlin docker');
+    expect(disjoint).toEqual([]);
+  });
+
+  it('handles adversarial, Unicode, punctuation, and long queries without throwing', () => {
+    const adversarialQueries = [
+      '',
+      '   ',
+      '!!!???///---',
+      'معرض الألعاب 4',
+      'x'.repeat(500),
+      'pos   kotlin   android   compose',
+      '__proto__ constructor toString',
+      'a b c d e f g h i j',
+    ];
+
+    for (const query of adversarialQueries) {
+      const results = searchCommandItems(SAMPLE_ITEMS, query);
+      expect(results.length).toBeLessThanOrEqual(SAMPLE_ITEMS.length);
+      for (let i = 0; i < results.length; i += 1) {
+        const current = results[i];
+        expect(current).toBeDefined();
+        expect(current?.score).toBeGreaterThan(0);
+        if (i > 0) {
+          const prev = results[i - 1];
+          expect(prev?.score ?? 0).toBeGreaterThanOrEqual(current?.score ?? 0);
+        }
+      }
+    }
+
+    expect(scoreCommandItem(SAMPLE_ITEMS[0] as CommandItem, 'zzz-no-match')).toBe(0);
+  });
+});

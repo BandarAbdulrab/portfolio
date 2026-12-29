@@ -1,0 +1,53 @@
+[
+  {
+    "id": "computer-network-security-labs",
+    "order": 1,
+    "title": "Computer & Network Security Practicum Labs (Modules 09–12)",
+    "year": "2026",
+    "summary": "Ubuntu 26.04 LTS SSH hardening & Netplan troubleshooting, live client-side HTML5 Canvas LSB steganography & watermarking web app, C/Python buffer-overflow & SQLite SQLi remediation, C dynamic memory safety, and SHA-256 / AMSI malware triage.",
+    "stack": ["Ubuntu 26.04 LTS", "HTML5 Canvas", "C", "Python", "SQLite", "SSH / Netplan"],
+    "repoUrl": "https://github.com/BandarAbdulrab/computer-network-security-labs",
+    "liveUrl": "https://bandarabdulrab.github.io/computer-network-security-labs/practice-10-steganography-watermarking/praktikum10.html",
+    "thumbnailSrc": "/images/security-stego.webp",
+    "thumbnailAlt": "Client-side HTML5 Canvas LSB steganography and watermarking practicum tool"
+  },
+  {
+    "id": "deep-learning-image-study",
+    "order": 2,
+    "title": "Comparative Deep Learning Study: Classification & Clustering",
+    "year": "2026",
+    "summary": "Supervised Custom CNN vs. MobileNetV2 Transfer Learning paired with unsupervised raw-pixel K-Means vs. Convolutional Autoencoder + K-Means evaluated across 5,000 STL-10 images.",
+    "stack": ["Python", "TensorFlow / Keras", "OpenCV", "scikit-learn"],
+    "repoUrl": "https://github.com/BandarAbdulrab/deep-learning-image-study"
+  },
+  {
+    "id": "hotel-enterprise-network",
+    "order": 3,
+    "title": "Enterprise 6-VLAN Hotel Network Architecture",
+    "year": "2025/2026",
+    "summary": "Cisco Packet Tracer 6-VLAN segmented hotel topology featuring L3 SVI Inter-VLAN routing, 5 DHCP pools, Extended ACL isolation, NAT/PAT, DNS/HTTP services, and a 25-page architecture report.",
+    "stack": ["Cisco Packet Tracer", "6-VLAN / L3 SVI", "Extended ACLs", "DHCP / NAT / PAT"],
+    "repoUrl": "https://github.com/BandarAbdulrab/hotel-enterprise-network",
+    "videoUrl": "https://youtu.be/DgtrtNIOFgQ"
+  },
+  {
+    "id": "habit-task-manager",
+    "order": 4,
+    "title": "Habit Tracker & Student Task Manager",
+    "year": "2025",
+    "summary": "PHP 8 and MySQL web application built with AdminLTE 4 (Bootstrap 5), Chart.js, and DataTables featuring role-based access control and an administrative activity matrix.",
+    "stack": ["PHP 8", "MySQL", "AdminLTE 4", "Chart.js", "DataTables"],
+    "repoUrl": "https://github.com/BandarAbdulrab/task-meneger",
+    "thumbnailSrc": "/images/habit-dashboard.webp",
+    "thumbnailAlt": "Habit Tracker and Student Task Manager dashboard with analytics charts"
+  },
+  {
+    "id": "arduino-traffic-control",
+    "order": 5,
+    "title": "Smart Radar Traffic Control System (SABIC Summer Innovation Entry)",
+    "year": "2020",
+    "summary": "Embedded Arduino C++ 4-way ultrasonic sensor traffic density controller built in Jeddah as a SABIC Summer Innovation competition entry.",
+    "stack": ["Arduino C++", "Ultrasonic Sensors", "Embedded Systems"],
+    "repoUrl": "https://github.com/BandarAbdulrab/arduino-traffic-control"
+  }
+]

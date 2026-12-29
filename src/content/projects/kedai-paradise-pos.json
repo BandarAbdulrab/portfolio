@@ -1,0 +1,88 @@
+{
+  "slug": "kedai-paradise-pos",
+  "order": 1,
+  "title": "Kedai Paradise — Cloud Web POS & 3-Pool Financial Control System",
+  "shortTitle": "Kedai Paradise POS",
+  "tagline": "3-tier PHP 8.2 / MySQL 3NF restaurant POS with atomic 3-Pool Rupiah accounting, frozen receipt snapshots, and OWASP defense-in-depth.",
+  "category": "Full-Stack Web & Security",
+  "yearRange": "2026 (Sep – Nov 2026)",
+  "role": "Group Leader, Lead Developer & QA Lead (core production code, architecture & QA)",
+  "problem": "Kedai Paradise (a local Purbalingga restaurant) relied on manual order math, paper income logs, and unrecorded static QRIS transfers—leaving zero visibility into per-order cost (HPP), kitchen fulfillment time, or net profit allocation.",
+  "architecturePoints": [
+    "3-tier modular PHP 8.2 (52 source files, 10,049 LOC) over 11 normalized InnoDB tables (3NF) with generated columns, check constraints, and dual-DB isolation separating demo vs. live accounts.",
+    "Atomic integer-Rupiah 3-Pool Fund Allocation (Restock, Operating, Net Profit with strict 0-Rupiah delta) paired with frozen modifier snapshots so future menu edits never corrupt historical receipts.",
+    "OWASP defense-in-depth: TLS 1.3, HSTS, strict CSP, bcrypt password hashing, 5-attempt/15-min login lockout, 100% PDO prepared statements, HTTP/2 CSRF tokens, single-use checkout tokens, server-enforced RBAC, and CSV formula-injection escaping.",
+    "Complete SDLC engineering artifacts: 62-page IEEE 830 SRS (Rev. D.2), 26-screen Figma prototype, SCM baselines, and a unified query layer guaranteeing Screen = Print/PDF = CSV."
+  ],
+  "honestyNotes": [
+    "The temporary student evaluation domain used during grading was intentionally retired; full source code, 62-page IEEE 830 SRS documentation, QA logs, and the 26-screen Figma prototype remain publicly inspectable."
+  ],
+  "stack": [
+    "PHP 8.2",
+    "MySQL / MariaDB (11-Table 3NF)",
+    "Tailwind CSS",
+    "Vanilla ES6 JS",
+    "HTTPS / TLS 1.3"
+  ],
+  "metrics": [
+    {
+      "label": "Lighthouse Mobile",
+      "value": "95 Perf / 95 A11y / 0 CLS",
+      "context": "7.2 KiB first-party payload; 360px zero overflow"
+    },
+    {
+      "label": "QA Verification",
+      "value": "114/114 PASS",
+      "context": "54 manual + 48 peer + 12 automated checks"
+    },
+    {
+      "label": "Financial Integrity",
+      "value": "0 Rupiah Drift",
+      "context": "11/11 byte-exact Screen = Print/PDF = CSV parity"
+    },
+    {
+      "label": "Codebase Scale",
+      "value": "10,049 LOC",
+      "context": "52 modular PHP 8.2 source files, 11 InnoDB tables"
+    }
+  ],
+  "visuals": [
+    {
+      "src": "/images/kedai-dashboard.webp",
+      "alt": "Kedai Paradise financial control dashboard displaying 3-Pool Rupiah fund allocation and order analytics",
+      "caption": "Owner dashboard showing live 3-Pool Fund Allocation (Restock, Operating, Net Profit) with strict 0-Rupiah delta.",
+      "width": 1600,
+      "height": 900,
+      "kind": "screenshot"
+    },
+    {
+      "src": "/images/kedai-pos.webp",
+      "alt": "Kedai Paradise cashier POS checkout interface with menu modifiers and order summary",
+      "caption": "Cashier POS workflow capturing frozen modifier snapshots and single-use checkout tokens.",
+      "width": 1600,
+      "height": 900,
+      "kind": "screenshot"
+    },
+    {
+      "src": "/images/kedai-erd.webp",
+      "alt": "11-table 3NF MySQL InnoDB entity-relationship diagram for Kedai Paradise POS",
+      "caption": "11-table 3NF InnoDB relational schema enforcing foreign keys, generated columns, and check constraints.",
+      "width": 1600,
+      "height": 1000,
+      "kind": "diagram"
+    }
+  ],
+  "links": [
+    {
+      "label": "GitHub Repository",
+      "href": "https://github.com/BandarAbdulrab/kedai-paradise-pos",
+      "kind": "github"
+    },
+    {
+      "label": "26-Screen Figma Prototype",
+      "href": "https://www.figma.com/proto/pKPToOFvliQBiRkbhwtdYP/Untitled?node-id=2-2&p=f&t=BggxTe7vldWUSmHM-1&scaling=contain&content-scaling=responsive&page-id=0%3A1&starting-point-node-id=2%3A2",
+      "kind": "figma"
+    }
+  ],
+  "ogImagePath": "/og/kedai-paradise-pos.png"
+}

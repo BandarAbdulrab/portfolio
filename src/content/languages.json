@@ -1,0 +1,23 @@
+[
+  {
+    "id": "lang-arabic",
+    "order": 1,
+    "name": "Arabic",
+    "proficiency": "Native",
+    "detail": "First language (Yemeni nationality; raised in Jeddah, Saudi Arabia)"
+  },
+  {
+    "id": "lang-english",
+    "order": 2,
+    "name": "English",
+    "proficiency": "C2 Proficient",
+    "detail": "EF SET 72/100 (Reading 85 C2, Listening 73 C2)"
+  },
+  {
+    "id": "lang-indonesian",
+    "order": 3,
+    "name": "Bahasa Indonesia",
+    "proficiency": "Intermediate / B1",
+    "detail": "ITS FBICC Batch 3 — 93/100 (Grade A)"
+  }
+]
