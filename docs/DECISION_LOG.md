@@ -159,3 +159,22 @@
   - `tests/e2e/security-and-routes.spec.ts` mechanically locks all 18 `200 OK` contracted routes + `404`/`405`/path-traversal guards + strict CSP Option A headers + `0` console errors/warnings/CSP violations/3P requests/cookies + `0px` overflow across `360px`/`768px`/`1280px`/`1440px`.
   - `npm run audit:lighthouse` enforces `>= 95` Perf/A11y/BP/SEO and exact `CLS = 0.000` across all 7 canonical HTML routes in both Mobile & Desktop (`14/14` verified: 13× `100/100/100/100` + 1× `99/100/100/100`).
 - **Links:** `scripts/check-budgets.mjs`, `scripts/audit-lighthouse.mjs`, `tests/e2e/security-and-routes.spec.ts`, `src/styles/fonts.css`, `src/layouts/BaseLayout.astro`, `src/components/Header.astro`, `.github/workflows/ci.yml`, `README.md`
+
+---
+
+### `[2026-12-29]` DL-010: Clean-Slate Adversarial Review Fixes — SHA-Pinned CI + `trivy.yaml`, `source("../")` Tailwind Scope, Declarative `aria-pressed:*` & WHATWG `noopener` Popup Semantics
+- **Context / Trigger:** Final Gate 1 clean-slate `adversarial-review` (`4b84cc3`) surfaced 1 CRITICAL, 5 HIGH, and 4 MEDIUM defects across CI supply-chain pinning, Command Palette popup navigation & symbol-only search, active filter-pill hover cascade, Tailwind v4 scanning `tests/`/`docs/`, phantom `zod`, `404.astro` spec drift, `--passWithNoTests`, DRY duplication, and Light-mode theme label flash.
+- **Decision:**
+  1. Pin every GitHub Action in `.github/workflows/ci.yml` to immutable 40-char commit SHAs (upgrading `aquasecurity/trivy-action` from affected `0.30.0` → `v0.36.0` `ed142fd...`) and add `trivy.yaml` ignoring build-time `LGPL-3.0-or-later` (`@img/sharp-*`, `0` bytes shipped to `dist/`) while keeping `GPL`/`AGPL` enforced at `HIGH`/`CRITICAL`.
+  2. Scope Tailwind CSS v4 in `src/styles/global.css` via `@import "tailwindcss" source("../");` so `tests/` and `docs/` never leak physical directional rules (`ml-4`, `pr-2`, `border-l`, `text-left`, `float-right`) or Playwright locators into `dist/_astro/*.css` (`33,415 B` → `31,279 B`), and enforce compiled `dist/_astro/*.css` logical-CSS checks in `tests/unit/dist-contract.test.ts`.
+  3. Remove the broken `if (!opened) window.location.assign(target)` fallback in `src/scripts/command-palette.ts` (WHATWG HTML §7.2.2 mandates `window.open(..., 'noopener,noreferrer')` returns `null` even on success), distinguish empty (`query.trim().length === 0`) from symbol-only queries (`[]`) in `src/domain/command-search.ts`, and drive filter-pill active/hover states purely via Tailwind `aria-pressed:*` in `src/components/SystemsIndex.astro`.
+  4. Declare `"zod": "^4.6.7"` explicitly in `package.json`, remove `--passWithNoTests` from `test:dist`, wire `enCopy.notFound` + `/#systems` + body `⌘K` trigger in `src/pages/404.astro`, render pre-paint CSS `.theme-label-dark`/`.theme-label-light` in `src/components/Header.astro`, and deduplicate cipher dataset parsing (`parseCipherDataset()` in `src/domain/contact-cipher.ts`), build-time Satori/Resvg rendering (`src/lib/og-render.ts`), and `parsePngDimensions` across tests.
+- **Rejected Alternatives:**
+  - *Disabling Trivy's `license` scanner altogether:* Weakens copyleft supply-chain detection (`GPL`/`AGPL`/`SSPL`) when a narrow `trivy.yaml` exception for build-time `LGPL-3.0-or-later` keeps all strong copyleft protections active.
+  - *Keeping `if (!opened)` fallback on `window.open(..., 'noopener,noreferrer')`:* Unconditionally hijacks the opener tab to external/PDF URLs in every compliant browser.
+  - *Maintaining manual `ACTIVE_PILL_CLASSES` / `INACTIVE_PILL_CLASSES` JS arrays:* Causes hover-class drift against SSR markup and adds unnecessary client JS compared to `aria-pressed:*` utilities.
+- **Invariants Created:**
+  - `tests/unit/smoke.test.ts` mechanically locks 40-char SHA pinning in `.github/workflows/ci.yml`, `trivy.yaml` presence, explicit `zod` in `package.json`, and strict `test:dist` without `--passWithNoTests`.
+  - `tests/unit/dist-contract.test.ts` enforces zero physical directional CSS rules in compiled `dist/_astro/*.css`.
+  - Total client JS shrank from `5.86 KiB` → **`5.63 KiB` (`5,760 B`) gzipped** across 7 files (`4.38 KiB` headroom under `< 10 KiB`).
+- **Links:** `.github/workflows/ci.yml`, `trivy.yaml`, `package.json`, `src/styles/global.css`, `src/scripts/command-palette.ts`, `src/domain/command-search.ts`, `src/domain/contact-cipher.ts`, `src/lib/og-render.ts`, `src/components/SystemsIndex.astro`, `src/components/Header.astro`, `src/pages/404.astro`

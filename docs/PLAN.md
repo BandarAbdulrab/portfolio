@@ -74,6 +74,6 @@
 ---
 
 ## Final Gates (Before Merging `v2-rebuild` → `main`)
-- [ ] Clean-slate **`adversarial-review`** in a fresh conversation (check diff vs. `docs/SPEC.md`, CSP, route contract, a11y, anti-slop)
+- [x] Clean-slate **`adversarial-review`** in a fresh conversation (check diff vs. `docs/SPEC.md`, CSP, route contract, a11y, anti-slop) — *Completed & all 10 findings fixed (`4b84cc3`)*
 - [ ] 4-pillar **`pre-launch-audit`** saved strictly to gitignored `.local/security-audits/`
 - [ ] Vercel Preview URL verified end-to-end (all 10 preserved routes + PDFs + OG cards + Dark/Light mode + Lighthouse 95–100) before user-approved merge to `main`
