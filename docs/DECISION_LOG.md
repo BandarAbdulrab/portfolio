@@ -140,3 +140,22 @@
   - `tests/unit/dist-contract.test.ts` mechanically enforces all 10 preserved routes + 6 `/og/<slug>.png` + `/robots.txt` + `/sitemap.xml`, PNG 8-byte magic + exact `1200×630` IHDR + unique SHA-256 digests across all 7 cards, canonical/OG/Twitter/JSON-LD tags, zero inline `<style>`/`style=`, and a dist-wide zero raw email + guardrail scan across every emitted text artifact.
   - Empirically confirmed via Playwright (`16/16` pass): `<script type="application/ld+json">` produces `0` CSP violations under `script-src 'self'`.
 - **Links:** `src/domain/og-template.ts`, `src/pages/og-card.png.ts`, `src/pages/og/[slug].png.ts`, `src/pages/sitemap.xml.ts`, `public/robots.txt`, `src/components/SeoHead.astro`, `tests/unit/dist-contract.test.ts`
+
+---
+
+### `[2026-12-29]` DL-009: `font-display: optional` + WOFF2 Preloads (`CLS = 0.000`), `lg:` Header Nav, Scoped `svgo` Overrides & Playwright-CDP Lighthouse Gate
+- **Context / Trigger:** Slice 7 (`T7-polish-audit`, `10dbddd`) enforcing `< 10 KiB` gzipped JS budget, Lighthouse `95–100` with exact `CLS = 0.000` across Mobile & Desktop, strict CSP/header proofs across all 18 contracted routes, `0` npm vulnerabilities, and Trivy CI enforcement (`exit-code: '1'`).
+- **Decision:**
+  1. Replace `@fontsource/*` default `font-display: swap` imports in `src/styles/fonts.css` with WOFF2-only `@font-face` rules using `font-display: optional`, add metric-adjusted local fallback faces (`size-adjust`, `ascent-override`, `descent-override`, `line-gap-override`) in `src/styles/fonts.css` & `src/styles/global.css`, and emit `<link rel="preload" as="font" type="font/woff2" crossorigin>` for the 3 primary above-the-fold WOFF2 faces in `src/layouts/BaseLayout.astro`.
+  2. Shift the single-row desktop nav breakpoint in `src/components/Header.astro` from `md:` (`768px`) to `lg:` (`1024px`) so `768px` tablets use the compact two-row nav with `0px` horizontal overflow (fixing a `105px` overflow caught by `tests/e2e/security-and-routes.spec.ts`).
+  3. Launch Playwright's bundled Chromium (`chromium.executablePath()`) directly on an ephemeral CDP port with a cleaned-up temp `--user-data-dir` inside `scripts/audit-lighthouse.mjs` (using `lighthouse@13.9.1` against `tests/e2e/static-server.mjs`), keeping Lighthouse as a dedicated `npm run audit:lighthouse` gate outside per-commit `verify.ps1`.
+  4. Resolve all 5 transitive `npm audit` advisories (`css-what <=8.0.0`, `domutils <=4.0.2`, `css-select <=6.0.0` under `astro -> svgo`) via scoped `package.json` `overrides` (`css-select@^7.0.0`, `css-what@^8.1.0`, `domutils@^4.1.2`), verify `svgo.optimize()` + `npm audit` (`0 vulnerabilities`), and flip `.github/workflows/ci.yml` Trivy `exit-code: '1'`.
+- **Rejected Alternatives:**
+  - *Keeping `@fontsource/*` default `font-display: swap` without WOFF2 preloads:* Produced real Lighthouse CLS (`0.001–0.235`) when narrow `Instrument Serif` swapped over `Georgia` and collapsed case-study `<h1>` line wraps.
+  - *Running `npm audit fix --force`:* Would downgrade `astro@7.5.4` to `astro@5.15.9`, breaking Astro 7.5 + Vite 8 + Zod 4 architecture.
+  - *Using `chrome-launcher` / system Chrome or placing Lighthouse inside per-commit `verify.ps1`:* Breaks portability across Windows/CI runners and introduces CPU-jitter flakiness on per-commit runs.
+- **Invariants Created:**
+  - `scripts/check-budgets.mjs` runs automatically inside `verify.ps1` and `verify.sh`, failing non-zero if `dist/` has `0` JS files or `>= 10,240 B` (`10 KiB`) gzipped total (`5.86 KiB` / `5,996 B` actual).
+  - `tests/e2e/security-and-routes.spec.ts` mechanically locks all 18 `200 OK` contracted routes + `404`/`405`/path-traversal guards + strict CSP Option A headers + `0` console errors/warnings/CSP violations/3P requests/cookies + `0px` overflow across `360px`/`768px`/`1280px`/`1440px`.
+  - `npm run audit:lighthouse` enforces `>= 95` Perf/A11y/BP/SEO and exact `CLS = 0.000` across all 7 canonical HTML routes in both Mobile & Desktop (`14/14` verified: 13× `100/100/100/100` + 1× `99/100/100/100`).
+- **Links:** `scripts/check-budgets.mjs`, `scripts/audit-lighthouse.mjs`, `tests/e2e/security-and-routes.spec.ts`, `src/styles/fonts.css`, `src/layouts/BaseLayout.astro`, `src/components/Header.astro`, `.github/workflows/ci.yml`, `README.md`
