@@ -1,0 +1,67 @@
+---
+import type { UiCopy } from '../domain/i18n/en.js';
+import type { Profile } from '../domain/schemas.js';
+
+export interface Props {
+  profile: Profile;
+  copy: UiCopy;
+}
+
+const { profile, copy } = Astro.props;
+---
+
+<footer class="mt-20 border-t border-[var(--border-hairline)] bg-[var(--bg-canvas)]">
+  <div
+    class="mx-auto flex max-w-6xl flex-col gap-6 px-4 py-10 sm:px-8 md:flex-row md:items-center md:justify-between"
+  >
+    <div class="space-y-1.5">
+      <p class="font-display text-xl text-[var(--text-primary)]">{profile.brandName}</p>
+      <p class="tabular-nums-mono text-xs text-[var(--text-muted)]">
+        {profile.locationCurrent} · {profile.locationHome} · Static Astro 7 · Strict CSP
+      </p>
+    </div>
+
+    <div class="flex flex-wrap items-center gap-x-5 gap-y-2 text-xs font-medium">
+      <a
+        href={profile.githubUrl}
+        target="_blank"
+        rel="noopener noreferrer"
+        class="inline-flex min-h-11 items-center text-[var(--text-secondary)] underline-offset-4 hover:text-[var(--accent-text)] hover:underline"
+      >
+        GitHub
+      </a>
+      <a
+        href={profile.linkedinUrl}
+        target="_blank"
+        rel="noopener noreferrer"
+        class="inline-flex min-h-11 items-center text-[var(--text-secondary)] underline-offset-4 hover:text-[var(--accent-text)] hover:underline"
+      >
+        LinkedIn
+      </a>
+      <a
+        href={profile.resumePdfPath}
+        target="_blank"
+        rel="noopener noreferrer"
+        class="inline-flex min-h-11 items-center text-[var(--text-secondary)] underline-offset-4 hover:text-[var(--accent-text)] hover:underline"
+      >
+        {copy.hero.secondaryCta}
+      </a>
+      <a
+        href={profile.cvPdfPath}
+        target="_blank"
+        rel="noopener noreferrer"
+        class="inline-flex min-h-11 items-center text-[var(--text-secondary)] underline-offset-4 hover:text-[var(--accent-text)] hover:underline"
+      >
+        {copy.hero.cvCta}
+      </a>
+      <a
+        href={profile.portfolioRepoUrl}
+        target="_blank"
+        rel="noopener noreferrer"
+        class="inline-flex min-h-11 items-center text-[var(--text-secondary)] underline-offset-4 hover:text-[var(--accent-text)] hover:underline"
+      >
+        Source
+      </a>
+    </div>
+  </div>
+</footer>

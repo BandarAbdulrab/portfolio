@@ -1,0 +1,149 @@
+---
+import type { UiCopy } from '../domain/i18n/en.js';
+import { projectRoute } from '../domain/route-contract.js';
+import type { BenchmarkRow } from '../domain/schemas.js';
+
+export interface Props {
+  benchmarks: readonly BenchmarkRow[];
+  copy: UiCopy;
+}
+
+const { benchmarks, copy } = Astro.props;
+const section = copy.sections.benchmarks;
+const headers = copy.benchmarksTable;
+---
+
+<section
+  id={section.id}
+  aria-labelledby="benchmarks-heading"
+  class="border-t border-[var(--border-hairline)] py-16 sm:py-20"
+>
+  <div class="space-y-2">
+    <p class="tabular-nums-mono text-xs font-medium tracking-widest uppercase text-[var(--accent-text)]">
+      {section.number} / {section.title}
+    </p>
+    <h2
+      id="benchmarks-heading"
+      class="font-display text-3xl leading-tight text-[var(--text-primary)] sm:text-4xl"
+    >
+      {section.title}
+    </h2>
+    <p class="max-w-[65ch] text-sm leading-relaxed text-[var(--text-secondary)] sm:text-base">
+      {section.subtitle}
+    </p>
+  </div>
+
+  <div class="mt-8 overflow-hidden rounded border border-[var(--border-hairline)] bg-[var(--bg-surface)]">
+    <table class="w-full border-collapse text-start">
+      <thead class="sr-only md:not-sr-only md:table-header-group md:bg-[var(--bg-raised)]">
+        <tr class="border-b border-[var(--border-hairline)]">
+          <th
+            scope="col"
+            class="px-4 py-3 text-start tabular-nums-mono text-xs font-medium uppercase tracking-wider text-[var(--text-muted)]"
+          >
+            {headers.system}
+          </th>
+          <th
+            scope="col"
+            class="px-4 py-3 text-start tabular-nums-mono text-xs font-medium uppercase tracking-wider text-[var(--text-muted)]"
+          >
+            {headers.domain}
+          </th>
+          <th
+            scope="col"
+            class="px-4 py-3 text-start tabular-nums-mono text-xs font-medium uppercase tracking-wider text-[var(--text-muted)]"
+          >
+            {headers.target}
+          </th>
+          <th
+            scope="col"
+            class="px-4 py-3 text-start tabular-nums-mono text-xs font-medium uppercase tracking-wider text-[var(--text-muted)]"
+          >
+            {headers.result}
+          </th>
+          <th
+            scope="col"
+            class="px-4 py-3 text-end tabular-nums-mono text-xs font-medium uppercase tracking-wider text-[var(--text-muted)]"
+          >
+            Dossier
+          </th>
+        </tr>
+      </thead>
+
+      <tbody class="block divide-y divide-[var(--border-hairline)] md:table-row-group">
+        {
+          benchmarks.map((row) => (
+            <tr
+              data-benchmark-row
+              class="grid gap-2.5 p-4 md:table-row md:p-0 transition-colors duration-150 hover:bg-[var(--accent-subtle)]"
+            >
+              <td class="block md:table-cell md:px-4 md:py-4 md:align-top md:whitespace-nowrap">
+                <span
+                  aria-hidden="true"
+                  class="block tabular-nums-mono text-[0.7rem] uppercase tracking-wider text-[var(--text-muted)] md:hidden"
+                >
+                  {headers.system}
+                </span>
+                <span class="font-semibold text-sm text-[var(--text-primary)] break-words">
+                  {row.systemName}
+                </span>
+              </td>
+
+              <td class="block md:table-cell md:px-4 md:py-4 md:align-top">
+                <span
+                  aria-hidden="true"
+                  class="block tabular-nums-mono text-[0.7rem] uppercase tracking-wider text-[var(--text-muted)] md:hidden"
+                >
+                  {headers.domain}
+                </span>
+                <span class="tabular-nums-mono text-xs text-[var(--text-secondary)]">
+                  {row.domain}
+                </span>
+              </td>
+
+              <td class="block md:table-cell md:px-4 md:py-4 md:align-top">
+                <span
+                  aria-hidden="true"
+                  class="block tabular-nums-mono text-[0.7rem] uppercase tracking-wider text-[var(--text-muted)] md:hidden"
+                >
+                  {headers.target}
+                </span>
+                <span class="tabular-nums-mono text-xs text-[var(--text-secondary)] editorial-wrap">
+                  {row.target}
+                </span>
+              </td>
+
+              <td class="block md:table-cell md:px-4 md:py-4 md:align-top">
+                <span
+                  aria-hidden="true"
+                  class="block tabular-nums-mono text-[0.7rem] uppercase tracking-wider text-[var(--text-muted)] md:hidden"
+                >
+                  {headers.result}
+                </span>
+                <span class="inline-block rounded bg-[var(--bg-raised)] px-2 py-0.5 tabular-nums-mono text-xs font-medium text-[var(--status-verified)] editorial-wrap">
+                  {row.verifiedResult}
+                </span>
+              </td>
+
+              <td class="block md:table-cell md:px-4 md:py-4 md:text-end md:align-top md:whitespace-nowrap">
+                {row.projectSlug ? (
+                  <a
+                    href={projectRoute(row.projectSlug)}
+                    class="inline-flex min-h-11 items-center gap-1 whitespace-nowrap tabular-nums-mono text-xs font-medium text-[var(--accent-text)] underline-offset-4 hover:underline md:min-h-0"
+                  >
+                    <span>{headers.inspectAction}</span>
+                    <span aria-hidden="true">→</span>
+                  </a>
+                ) : (
+                  <span class="whitespace-nowrap tabular-nums-mono text-xs text-[var(--text-muted)]">
+                    {headers.selfLabel}
+                  </span>
+                )}
+              </td>
+            </tr>
+          ))
+        }
+      </tbody>
+    </table>
+  </div>
+</section>

@@ -54,6 +54,8 @@
     color: var(--text-primary);
     font-family: var(--font-sans);
     text-align: start;
+    scroll-behavior: smooth;
+    scroll-padding-block-start: 5.5rem;
     -webkit-font-smoothing: antialiased;
     text-rendering: optimizeLegibility;
   }
@@ -63,6 +65,7 @@
     background-color: var(--bg-canvas);
     color: var(--text-primary);
     margin: 0;
+    overflow-x: clip;
   }
 
   h1,
@@ -101,6 +104,26 @@
   .tabular-nums-mono {
     font-family: var(--font-mono);
     font-variant-numeric: tabular-nums;
+  }
+
+  .editorial-wrap {
+    overflow-wrap: anywhere;
+  }
+
+  .theme-icon-sun {
+    display: none;
+  }
+
+  .theme-icon-moon {
+    display: inline-block;
+  }
+
+  :root[data-theme="light"] .theme-icon-sun {
+    display: inline-block;
+  }
+
+  :root[data-theme="light"] .theme-icon-moon {
+    display: none;
   }
 }
 

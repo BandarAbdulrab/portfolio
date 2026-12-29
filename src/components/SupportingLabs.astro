@@ -1,0 +1,127 @@
+---
+import type { UiCopy } from '../domain/i18n/en.js';
+import type { SupportingLab } from '../domain/schemas.js';
+
+export interface Props {
+  labs: readonly SupportingLab[];
+  copy: UiCopy;
+}
+
+const { labs, copy } = Astro.props;
+const section = copy.sections.labs;
+---
+
+<section
+  id={section.id}
+  aria-labelledby="labs-heading"
+  class="border-t border-[var(--border-hairline)] py-16 sm:py-20"
+>
+  <div class="space-y-2">
+    <p class="tabular-nums-mono text-xs font-medium tracking-widest uppercase text-[var(--accent-text)]">
+      {section.number} / {section.title}
+    </p>
+    <h2
+      id="labs-heading"
+      class="font-display text-3xl leading-tight text-[var(--text-primary)] sm:text-4xl"
+    >
+      {section.title}
+    </h2>
+    <p class="max-w-[65ch] text-sm leading-relaxed text-[var(--text-secondary)] sm:text-base">
+      {section.subtitle}
+    </p>
+  </div>
+
+  <div class="mt-8 divide-y divide-[var(--border-hairline)] rounded border border-[var(--border-hairline)] bg-[var(--bg-surface)]">
+    {
+      labs.map((lab) => {
+        const indexLabel = String(lab.order).padStart(2, '0');
+        const hasThumb =
+          lab.thumbnailSrc !== undefined &&
+          lab.thumbnailAlt !== undefined &&
+          lab.thumbnailWidth !== undefined &&
+          lab.thumbnailHeight !== undefined;
+
+        return (
+          <article
+            data-lab-card
+            class="grid gap-5 p-5 sm:p-6 md:grid-cols-12 md:items-start"
+          >
+            <div class="space-y-1 md:col-span-2">
+              <p class="tabular-nums-mono text-xs font-medium text-[var(--accent-text)]">
+                LAB {indexLabel}
+              </p>
+              <p class="tabular-nums-mono text-xs text-[var(--text-muted)]">{lab.year}</p>
+            </div>
+
+            <div class:list={['space-y-3', hasThumb ? 'md:col-span-7' : 'md:col-span-10']}>
+              <h3 class="text-base font-semibold leading-snug text-[var(--text-primary)] editorial-wrap sm:text-lg">
+                {lab.title}
+              </h3>
+
+              <p class="max-w-[65ch] text-sm leading-relaxed text-[var(--text-secondary)]">
+                {lab.summary}
+              </p>
+
+              <ul class="flex flex-wrap gap-1.5" aria-label={`${lab.title} technologies`}>
+                {lab.stack.map((tech) => (
+                  <li class="rounded border border-[var(--border-hairline)] bg-[var(--bg-canvas)] px-2 py-0.5 tabular-nums-mono text-[0.72rem] text-[var(--text-secondary)] editorial-wrap">
+                    {tech}
+                  </li>
+                ))}
+              </ul>
+
+              <div class="flex flex-wrap items-center gap-x-5 gap-y-2 pt-1 text-xs font-medium">
+                <a
+                  href={lab.repoUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="inline-flex min-h-11 items-center text-[var(--accent-text)] underline-offset-4 hover:underline md:min-h-0"
+                >
+                  GitHub Repository ↗
+                </a>
+
+                {lab.liveUrl && (
+                  <a
+                    href={lab.liveUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    class="inline-flex min-h-11 items-center text-[var(--status-verified)] underline-offset-4 hover:underline md:min-h-0"
+                  >
+                    Live Interactive Tool ↗
+                  </a>
+                )}
+
+                {lab.videoUrl && (
+                  <a
+                    href={lab.videoUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    class="inline-flex min-h-11 items-center text-[var(--text-secondary)] underline-offset-4 hover:text-[var(--text-primary)] hover:underline md:min-h-0"
+                  >
+                    Video Walkthrough ↗
+                  </a>
+                )}
+              </div>
+            </div>
+
+            {hasThumb && (
+              <div class="md:col-span-3">
+                <div class="overflow-hidden rounded border border-[var(--border-hairline)] bg-[var(--bg-raised)]">
+                  <img
+                    src={lab.thumbnailSrc}
+                    alt={lab.thumbnailAlt}
+                    width={lab.thumbnailWidth}
+                    height={lab.thumbnailHeight}
+                    loading="lazy"
+                    decoding="async"
+                    class="h-auto w-full object-cover"
+                  />
+                </div>
+              </div>
+            )}
+          </article>
+        );
+      })
+    }
+  </div>
+</section>

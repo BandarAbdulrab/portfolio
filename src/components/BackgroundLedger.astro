@@ -1,0 +1,218 @@
+---
+import type { UiCopy } from '../domain/i18n/en.js';
+import type {
+  Credential,
+  Education,
+  Language,
+  Milestone,
+  ReadingInfluence,
+  StackGroup,
+} from '../domain/schemas.js';
+
+export interface Props {
+  education: readonly Education[];
+  credentials: readonly Credential[];
+  languages: readonly Language[];
+  reading: readonly ReadingInfluence[];
+  milestones: readonly Milestone[];
+  stack: readonly StackGroup[];
+  copy: UiCopy;
+}
+
+const { education, credentials, languages, reading, milestones, stack, copy } = Astro.props;
+const section = copy.sections.background;
+const sub = copy.backgroundSubsections;
+---
+
+<section
+  id={section.id}
+  aria-labelledby="background-heading"
+  class="border-t border-[var(--border-hairline)] py-16 sm:py-20"
+>
+  <div class="space-y-2">
+    <p class="tabular-nums-mono text-xs font-medium tracking-widest uppercase text-[var(--accent-text)]">
+      {section.number} / {section.title}
+    </p>
+    <h2
+      id="background-heading"
+      class="font-display text-3xl leading-tight text-[var(--text-primary)] sm:text-4xl"
+    >
+      {section.title}
+    </h2>
+    <p class="max-w-[65ch] text-sm leading-relaxed text-[var(--text-secondary)] sm:text-base">
+      {section.subtitle}
+    </p>
+  </div>
+
+  <div class="mt-8 grid gap-8 lg:grid-cols-12">
+    <div class="space-y-8 lg:col-span-7">
+      <div class="rounded border border-[var(--border-hairline)] bg-[var(--bg-surface)] p-5 sm:p-6">
+        <h3 class="tabular-nums-mono text-xs font-medium uppercase tracking-widest text-[var(--accent-text)]">
+          {sub.education}
+        </h3>
+        <div class="mt-4 divide-y divide-[var(--border-hairline)]">
+          {
+            education.map((item) => (
+              <div class="space-y-1.5 py-4 first:pt-0 last:pb-0">
+                <div class="flex flex-wrap items-baseline justify-between gap-2">
+                  <h4 class="text-base font-semibold text-[var(--text-primary)] editorial-wrap">
+                    {item.institution}
+                  </h4>
+                  <span class="tabular-nums-mono text-xs text-[var(--text-muted)]">
+                    {item.period}
+                  </span>
+                </div>
+                <p class="text-sm text-[var(--text-secondary)]">{item.credential}</p>
+                <p class="tabular-nums-mono text-xs font-medium text-[var(--status-verified)]">
+                  {item.highlight}
+                </p>
+                {item.details && (
+                  <p class="text-xs leading-relaxed text-[var(--text-muted)]">{item.details}</p>
+                )}
+                <p class="tabular-nums-mono text-xs text-[var(--text-muted)]">{item.location}</p>
+              </div>
+            ))
+          }
+        </div>
+      </div>
+
+      <div class="rounded border border-[var(--border-hairline)] bg-[var(--bg-surface)] p-5 sm:p-6">
+        <h3 class="tabular-nums-mono text-xs font-medium uppercase tracking-widest text-[var(--accent-text)]">
+          {sub.credentials}
+        </h3>
+        <div class="mt-4 divide-y divide-[var(--border-hairline)]">
+          {
+            credentials.map((cred) => (
+              <div class="space-y-1.5 py-4 first:pt-0 last:pb-0">
+                <div class="flex flex-wrap items-baseline justify-between gap-2">
+                  <h4 class="text-sm font-semibold text-[var(--text-primary)] editorial-wrap sm:text-base">
+                    {cred.title}
+                  </h4>
+                  <span class="tabular-nums-mono text-xs text-[var(--text-muted)]">{cred.date}</span>
+                </div>
+                <p class="tabular-nums-mono text-xs font-medium text-[var(--status-verified)]">
+                  {cred.scoreOrGrade}
+                </p>
+                <p class="text-xs text-[var(--text-secondary)]">{cred.issuer}</p>
+                {cred.detail && <p class="text-xs text-[var(--text-muted)]">{cred.detail}</p>}
+                {cred.verifyUrl && (
+                  <p class="pt-1">
+                    <a
+                      href={cred.verifyUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      class="inline-flex min-h-11 items-center tabular-nums-mono text-xs font-medium text-[var(--accent-text)] underline-offset-4 hover:underline sm:min-h-0"
+                    >
+                      Verify Credential ↗
+                    </a>
+                  </p>
+                )}
+              </div>
+            ))
+          }
+        </div>
+      </div>
+
+      <div class="rounded border border-[var(--border-hairline)] bg-[var(--bg-surface)] p-5 sm:p-6">
+        <h3 class="tabular-nums-mono text-xs font-medium uppercase tracking-widest text-[var(--accent-text)]">
+          {sub.trajectory}
+        </h3>
+        <ol class="mt-5 space-y-6 border-s border-[var(--border-strong)] ps-5">
+          {
+            milestones.map((milestone) => (
+              <li class="space-y-1">
+                <div class="flex flex-wrap items-center gap-x-3 gap-y-1 tabular-nums-mono text-xs">
+                  <span class="font-medium text-[var(--accent-text)]">{milestone.period}</span>
+                  <span class="text-[var(--text-muted)]">· {milestone.location}</span>
+                </div>
+                <h4 class="text-sm font-semibold text-[var(--text-primary)] sm:text-base">
+                  {milestone.title}
+                </h4>
+                <p class="text-sm leading-relaxed text-[var(--text-secondary)]">
+                  {milestone.summary}
+                </p>
+              </li>
+            ))
+          }
+        </ol>
+      </div>
+    </div>
+
+    <div class="space-y-8 lg:col-span-5">
+      <div class="rounded border border-[var(--border-hairline)] bg-[var(--bg-surface)] p-5 sm:p-6">
+        <h3 class="tabular-nums-mono text-xs font-medium uppercase tracking-widest text-[var(--accent-text)]">
+          {sub.stack}
+        </h3>
+        <div class="mt-4 space-y-5">
+          {
+            stack.map((group) => (
+              <div class="space-y-2 border-t border-[var(--border-hairline)] pt-4 first:border-t-0 first:pt-0">
+                <h4 class="text-xs font-semibold uppercase tracking-wider text-[var(--text-secondary)]">
+                  {group.category}
+                </h4>
+                <ul class="flex flex-wrap gap-1.5" aria-label={group.category}>
+                  {group.items.map((item) => (
+                    <li class="rounded border border-[var(--border-hairline)] bg-[var(--bg-raised)] px-2.5 py-1 tabular-nums-mono text-xs text-[var(--text-primary)] editorial-wrap">
+                      {item}
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            ))
+          }
+        </div>
+      </div>
+
+      <div class="rounded border border-[var(--border-hairline)] bg-[var(--bg-surface)] p-5 sm:p-6">
+        <h3 class="tabular-nums-mono text-xs font-medium uppercase tracking-widest text-[var(--accent-text)]">
+          {sub.languages}
+        </h3>
+        <dl class="mt-4 divide-y divide-[var(--border-hairline)]">
+          {
+            languages.map((lang) => (
+              <div class="grid grid-cols-[1fr_auto] items-baseline gap-x-2 gap-y-1 py-3 first:pt-0 last:pb-0">
+                <dt class="text-sm font-semibold text-[var(--text-primary)]">{lang.name}</dt>
+                <dd class="tabular-nums-mono text-xs font-medium text-[var(--accent-text)]">
+                  {lang.proficiency}
+                </dd>
+                <dd class="col-span-2 text-xs text-[var(--text-muted)]">{lang.detail}</dd>
+              </div>
+            ))
+          }
+        </dl>
+      </div>
+
+      <div class="rounded border border-[var(--border-hairline)] bg-[var(--bg-surface)] p-5 sm:p-6">
+        <h3 class="tabular-nums-mono text-xs font-medium uppercase tracking-widest text-[var(--accent-text)]">
+          {sub.reading}
+        </h3>
+        <ul class="mt-4 divide-y divide-[var(--border-hairline)]">
+          {
+            reading.map((item) => (
+              <li class="space-y-1 py-3 first:pt-0 last:pb-0">
+                <p class="tabular-nums-mono text-[0.7rem] uppercase tracking-wider text-[var(--text-muted)]">
+                  {item.kind === 'book' ? 'Book' : 'Influence'}
+                </p>
+                {item.url ? (
+                  <a
+                    href={item.url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    class="inline-flex items-center text-sm font-semibold text-[var(--accent-text)] underline-offset-4 hover:underline"
+                  >
+                    {item.title} ↗
+                  </a>
+                ) : (
+                  <p class="text-sm font-semibold text-[var(--text-primary)] editorial-wrap">
+                    {item.title}
+                  </p>
+                )}
+                <p class="text-xs text-[var(--text-secondary)]">{item.authorOrRole}</p>
+              </li>
+            ))
+          }
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>

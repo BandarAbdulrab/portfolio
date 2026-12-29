@@ -1,35 +1,74 @@
 ---
+import { getCollection } from 'astro:content';
+import BackgroundLedger from '../components/BackgroundLedger.astro';
+import BenchmarksLedger from '../components/BenchmarksLedger.astro';
+import BotSafeContact from '../components/BotSafeContact.astro';
+import HeroDossier from '../components/HeroDossier.astro';
+import SupportingLabs from '../components/SupportingLabs.astro';
+import SystemsIndex from '../components/SystemsIndex.astro';
+import { enCopy } from '../domain/i18n/en.js';
+import { getCategoryCounts, sortFlagshipProjects } from '../domain/project-filter.js';
 import BaseLayout from '../layouts/BaseLayout.astro';
+
+const [
+  profileEntries,
+  projectEntries,
+  benchmarkEntries,
+  labEntries,
+  educationEntries,
+  credentialEntries,
+  languageEntries,
+  readingEntries,
+  milestoneEntries,
+  stackEntries,
+] = await Promise.all([
+  getCollection('profile'),
+  getCollection('projects'),
+  getCollection('benchmarks'),
+  getCollection('labs'),
+  getCollection('education'),
+  getCollection('credentials'),
+  getCollection('languages'),
+  getCollection('reading'),
+  getCollection('milestones'),
+  getCollection('stack'),
+]);
+
+const profile = profileEntries[0]?.data;
+if (!profile) {
+  throw new Error('Missing profile entry in src/content/profile.json');
+}
+
+const projects = sortFlagshipProjects(projectEntries.map((entry) => entry.data));
+const categoryCounts = getCategoryCounts(projects);
+const benchmarks = sortFlagshipProjects(benchmarkEntries.map((entry) => entry.data));
+const labs = sortFlagshipProjects(labEntries.map((entry) => entry.data));
+const education = sortFlagshipProjects(educationEntries.map((entry) => entry.data));
+const credentials = sortFlagshipProjects(credentialEntries.map((entry) => entry.data));
+const languages = sortFlagshipProjects(languageEntries.map((entry) => entry.data));
+const reading = sortFlagshipProjects(readingEntries.map((entry) => entry.data));
+const milestones = sortFlagshipProjects(milestoneEntries.map((entry) => entry.data));
+const stack = sortFlagshipProjects(stackEntries.map((entry) => entry.data));
 ---
 
 <BaseLayout
-  title="Bandar Abdulrab — Systems & Software Engineering Dossier"
-  description="Royal Violet Swiss Editorial engineering portfolio for Bandar Abdulrab."
+  title={`${profile.brandName} — Software & Systems Engineering Dossier`}
+  description={profile.tagline}
+  profile={profile}
+  copy={enCopy}
 >
-  <section class="border-t border-[var(--border-hairline)] pt-8">
-    <p class="tabular-nums-mono text-xs tracking-widest uppercase text-[var(--accent-text)]">
-      00 / WALKING SKELETON · PURBALINGGA ↔ JEDDAH
-    </p>
-    <h1 class="font-display mt-4 text-4xl leading-tight sm:text-6xl text-[var(--text-primary)]">
-      Bandar Abdulrab
-    </h1>
-    <p class="mt-4 max-w-[65ch] text-base leading-relaxed text-[var(--text-secondary)]">
-      Static Astro 7.5 + Tailwind CSS v4 foundation running under strict CSP Option A with
-      self-hosted typography and zero-FOUC theme resolution.
-    </p>
-    <div class="mt-8 grid gap-4 sm:grid-cols-3">
-      <article class="rounded border border-[var(--border-hairline)] bg-[var(--bg-surface)] p-4">
-        <p class="tabular-nums-mono text-xs text-[var(--text-muted)]">CSP POLICY</p>
-        <p class="mt-1 text-sm font-semibold text-[var(--text-primary)]">Zero unsafe-inline</p>
-      </article>
-      <article class="rounded border border-[var(--border-hairline)] bg-[var(--bg-surface)] p-4">
-        <p class="tabular-nums-mono text-xs text-[var(--text-muted)]">THEME LOADER</p>
-        <p class="mt-1 text-sm font-semibold text-[var(--text-primary)]">Sync /theme-init.js</p>
-      </article>
-      <article class="rounded border border-[var(--border-hairline)] bg-[var(--bg-surface)] p-4">
-        <p class="tabular-nums-mono text-xs text-[var(--text-muted)]">FONTS</p>
-        <p class="mt-1 text-sm font-semibold text-[var(--status-verified)]">Self-hosted WOFF2</p>
-      </article>
-    </div>
-  </section>
+  <HeroDossier profile={profile} copy={enCopy} />
+  <SystemsIndex projects={projects} categoryCounts={categoryCounts} copy={enCopy} />
+  <BenchmarksLedger benchmarks={benchmarks} copy={enCopy} />
+  <SupportingLabs labs={labs} copy={enCopy} />
+  <BackgroundLedger
+    education={education}
+    credentials={credentials}
+    languages={languages}
+    reading={reading}
+    milestones={milestones}
+    stack={stack}
+    copy={enCopy}
+  />
+  <BotSafeContact profile={profile} copy={enCopy} />
 </BaseLayout>

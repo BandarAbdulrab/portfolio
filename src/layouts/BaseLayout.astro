@@ -1,16 +1,33 @@
 ---
+import { getCollection } from 'astro:content';
+import Footer from '../components/Footer.astro';
+import Header from '../components/Header.astro';
+import { enCopy, type UiCopy } from '../domain/i18n/en.js';
+import type { Profile } from '../domain/schemas.js';
 import '../styles/global.css';
 
 export interface Props {
   title: string;
   description: string;
+  profile?: Profile;
+  copy?: UiCopy;
 }
 
-const { title, description } = Astro.props;
+const { title, description, copy = enCopy } = Astro.props;
+
+let resolvedProfile = Astro.props.profile;
+if (!resolvedProfile) {
+  const entries = await getCollection('profile');
+  const firstEntry = entries[0];
+  if (!firstEntry) {
+    throw new Error('Missing profile entry in src/content/profile.json');
+  }
+  resolvedProfile = firstEntry.data;
+}
 ---
 
 <!doctype html>
-<html lang="en" dir="ltr">
+<html lang={copy.locale} dir={copy.dir}>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -19,10 +36,19 @@ const { title, description } = Astro.props;
     <meta name="description" content={description} />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
   </head>
-  <body>
-    <a class="skip-link" href="#main-content">Skip to main content</a>
-    <main id="main-content" class="mx-auto max-w-6xl px-4 py-12 sm:px-8">
+  <body class="flex min-h-dvh flex-col">
+    <a class="skip-link" href="#main-content">{copy.skipToContent}</a>
+    <Header
+      brandName={resolvedProfile.brandName}
+      resumePdfPath={resolvedProfile.resumePdfPath}
+      copy={copy}
+    />
+    <main id="main-content" class="mx-auto w-full max-w-6xl flex-1 px-4 py-8 sm:px-8 sm:py-12">
       <slot />
     </main>
+    <Footer profile={resolvedProfile} copy={copy} />
+    <script>
+      import '../scripts/theme-toggle.ts';
+    </script>
   </body>
 </html>
