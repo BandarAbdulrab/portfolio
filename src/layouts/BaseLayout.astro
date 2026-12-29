@@ -1,15 +1,18 @@
 ---
 import { getCollection } from 'astro:content';
+import CommandPalette from '../components/CommandPalette.astro';
 import Footer from '../components/Footer.astro';
 import Header from '../components/Header.astro';
+import { buildCommandIndex } from '../domain/command-index.js';
 import { enCopy, type UiCopy } from '../domain/i18n/en.js';
-import type { Profile } from '../domain/schemas.js';
+import type { FlagshipProject, Profile } from '../domain/schemas.js';
 import '../styles/global.css';
 
 export interface Props {
   title: string;
   description: string;
   profile?: Profile;
+  projects?: readonly FlagshipProject[];
   copy?: UiCopy;
 }
 
@@ -24,6 +27,18 @@ if (!resolvedProfile) {
   }
   resolvedProfile = firstEntry.data;
 }
+
+let resolvedProjects = Astro.props.projects;
+if (!resolvedProjects) {
+  const projectEntries = await getCollection('projects');
+  resolvedProjects = projectEntries.map((entry) => entry.data);
+}
+
+const commandItems = buildCommandIndex({
+  projects: resolvedProjects,
+  profile: resolvedProfile,
+  copy,
+});
 ---
 
 <!doctype html>
@@ -47,6 +62,7 @@ if (!resolvedProfile) {
       <slot />
     </main>
     <Footer profile={resolvedProfile} copy={copy} />
+    <CommandPalette items={commandItems} profile={resolvedProfile} copy={copy} />
     <script>
       import '../scripts/theme-toggle.ts';
     </script>

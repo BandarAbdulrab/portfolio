@@ -59,10 +59,12 @@ const navLinks = [
           {copy.nav.resume}
         </a>
 
-        <a
-          href="/#systems"
+        <button
+          type="button"
           data-command-palette-trigger
-          class="inline-flex min-h-11 items-center gap-2 rounded border border-[var(--border-strong)] bg-[var(--bg-surface)] px-2.5 text-xs font-medium text-[var(--text-secondary)] no-underline transition-colors duration-150 hover:bg-[var(--bg-raised)] hover:text-[var(--text-primary)] sm:px-3"
+          aria-haspopup="dialog"
+          aria-keyshortcuts="Control+K Meta+K"
+          class="inline-flex min-h-11 cursor-pointer items-center gap-2 rounded border border-[var(--border-strong)] bg-[var(--bg-surface)] px-2.5 text-xs font-medium text-[var(--text-secondary)] transition-colors duration-150 hover:bg-[var(--bg-raised)] hover:text-[var(--text-primary)] sm:px-3"
         >
           <span>{copy.nav.searchTrigger}</span>
           <kbd
@@ -71,7 +73,7 @@ const navLinks = [
           >
             {copy.nav.searchShortcut}
           </kbd>
-        </a>
+        </button>
 
         <button
           type="button"
