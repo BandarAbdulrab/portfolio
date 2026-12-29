@@ -133,7 +133,7 @@ test.describe('Slice 5: Native <dialog> Keyboard Command Palette (Ctrl/Cmd + K)'
 
     await page.keyboard.press('Control+k');
     await expect(dialog).toHaveAttribute('open', '');
-    await expect(visibleOptions).toHaveCount(18);
+    await expect(visibleOptions).toHaveCount(20);
     await expect(emptyState).toBeHidden();
 
     // Active descendant tracks ArrowDown and ArrowUp
@@ -164,13 +164,13 @@ test.describe('Slice 5: Native <dialog> Keyboard Command Palette (Ctrl/Cmd + K)'
       expect(await input.getAttribute('aria-activedescendant')).toBeNull();
     }
 
-    // One-click reset restores all 18 options, aria-expanded=true, and refocuses input
+    // One-click reset restores all 20 options, aria-expanded=true, and refocuses input
     await resetBtn.click();
     await expect(input).toHaveValue('');
     await expect(input).toBeFocused();
     await expect(input).toHaveAttribute('aria-expanded', 'true');
     await expect(emptyState).toBeHidden();
-    await expect(visibleOptions).toHaveCount(18);
+    await expect(visibleOptions).toHaveCount(20);
 
     // Filter for "kotlin" and press Enter -> navigates directly to KharisMart case study
     await input.fill('kotlin');

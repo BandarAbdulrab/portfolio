@@ -5,10 +5,13 @@ import { buildCommandIndex, COMMAND_GROUP_ORDER } from '../../src/domain/command
 import { searchCommandItems } from '../../src/domain/command-search.js';
 import { containsRawEmail } from '../../src/domain/contact-cipher.js';
 import { scanTextForGuardrailViolations } from '../../src/domain/content-guardrails.js';
+import { arCopy } from '../../src/domain/i18n/ar.js';
 import { enCopy } from '../../src/domain/i18n/en.js';
+import { idCopy } from '../../src/domain/i18n/id.js';
 import {
   CV_PDF_ROUTE,
   FLAGSHIP_SLUGS,
+  localizedProjectRoute,
   projectRoute,
   RESUME_PDF_ROUTE,
 } from '../../src/domain/route-contract.js';
@@ -57,8 +60,8 @@ describe('command-index (Slice 5)', () => {
       copy: enCopy,
     });
 
-    // 6 Projects + 6 Sections (Home + 5 numbered) + 2 Documents + 2 Links + 2 Actions = 18
-    expect(items).toHaveLength(18);
+    // 6 Projects + 6 Sections (Home + 5 numbered) + 2 Documents + 2 Links + 4 Actions (incl. 2 locale switches) = 20
+    expect(items).toHaveLength(20);
     expect(COMMAND_GROUP_ORDER).toEqual(['Projects', 'Sections', 'Documents', 'Links', 'Actions']);
 
     const ids = new Set<string>();
@@ -100,9 +103,90 @@ describe('command-index (Slice 5)', () => {
     ]);
     expect(linkCommands.every((item) => item.actionType === 'external')).toBe(true);
 
-    // Interactive actions
+    // Interactive actions include copy-email, toggle-theme, and 2 locale-switch navigate entries
     const actionCommands = items.filter((item) => item.group === 'Actions');
-    expect(actionCommands.map((item) => item.actionType)).toEqual(['copy-email', 'toggle-theme']);
+    expect(actionCommands.map((item) => item.actionType)).toEqual([
+      'copy-email',
+      'toggle-theme',
+      'navigate',
+      'navigate',
+    ]);
+    expect(actionCommands.slice(2).map((item) => item.target)).toEqual(['/id', '/ar']);
+  });
+
+  it('builds locale-aware targets for id/ar routes, case studies, and /404 fallbacks', async () => {
+    const { profile, projects } = await loadRealFixtures();
+
+    // Case study path in Indonesian -> equivalent EN and AR case study targets
+    const idItems = buildCommandIndex({
+      projects,
+      profile,
+      copy: idCopy,
+      currentPath: '/id/projects/slinga-flood-ews',
+    });
+    expect(idItems).toHaveLength(20);
+    expect(idItems.filter((i) => i.group === 'Projects').map((i) => i.target)).toEqual(
+      FLAGSHIP_SLUGS.map((slug) => localizedProjectRoute(slug, 'id')),
+    );
+    expect(idItems.filter((i) => i.group === 'Sections').map((i) => i.target)).toEqual([
+      '/id',
+      '/id#systems',
+      '/id#benchmarks',
+      '/id#labs',
+      '/id#background',
+      '/id#contact',
+    ]);
+    const idLocaleSwitches = idItems.filter((i) => i.id.startsWith('action-switch-locale-'));
+    expect(idLocaleSwitches.map((i) => i.target)).toEqual([
+      '/projects/slinga-flood-ews',
+      '/ar/projects/slinga-flood-ews',
+    ]);
+    for (const doc of idItems.filter((i) => i.group === 'Documents')) {
+      expect(doc.label).toContain('(EN)');
+    }
+
+    // Home path in Arabic -> Arabic section/project routes + EN/ID home switch targets + Arabic search
+    const arItems = buildCommandIndex({
+      projects,
+      profile,
+      copy: arCopy,
+      currentPath: '/ar',
+    });
+    expect(arItems).toHaveLength(20);
+    expect(arItems.filter((i) => i.group === 'Projects').map((i) => i.target)).toEqual(
+      FLAGSHIP_SLUGS.map((slug) => localizedProjectRoute(slug, 'ar')),
+    );
+    expect(arItems.filter((i) => i.group === 'Sections').map((i) => i.target)).toEqual([
+      '/ar',
+      '/ar#systems',
+      '/ar#benchmarks',
+      '/ar#labs',
+      '/ar#background',
+      '/ar#contact',
+    ]);
+    const arLocaleSwitches = arItems.filter((i) => i.id.startsWith('action-switch-locale-'));
+    expect(arLocaleSwitches.map((i) => i.target)).toEqual(['/', '/id']);
+    for (const doc of arItems.filter((i) => i.group === 'Documents')) {
+      expect(doc.label).toContain('(EN)');
+    }
+
+    // Arabic normalized search finds commands by Arabic keywords and localized group badges
+    expect(searchCommandItems(arItems, 'البريد')[0]?.item.actionType).toBe('copy-email');
+    expect(searchCommandItems(arItems, 'المظهر')[0]?.item.actionType).toBe('toggle-theme');
+    expect(searchCommandItems(arItems, 'السيره')[0]?.item.actionType).toBe('download');
+    expect(searchCommandItems(arItems, 'المشاريع').some((r) => r.item.group === 'Projects')).toBe(
+      true,
+    );
+
+    // /404 path safely falls back locale switches to /, /id, /ar (never /id/404 or /ar/404)
+    const notFoundItems = buildCommandIndex({
+      projects,
+      profile,
+      copy: enCopy,
+      currentPath: '/404',
+    });
+    const notFoundSwitches = notFoundItems.filter((i) => i.id.startsWith('action-switch-locale-'));
+    expect(notFoundSwitches.map((i) => i.target)).toEqual(['/id', '/ar']);
   });
 
   it('never leaks raw email, mailto:, or banned guardrail strings in the serialized index', async () => {

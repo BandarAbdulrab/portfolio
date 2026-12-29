@@ -3,9 +3,11 @@ import {
   CANONICAL_ORIGIN,
   CV_PDF_ROUTE,
   FLAGSHIP_SLUGS,
+  type Locale,
   PROJECT_CATEGORIES,
   projectOgPath,
   RESUME_PDF_ROUTE,
+  SUPPORTED_LOCALES,
 } from './route-contract.js';
 
 const NonEmptyString = z.string().trim().min(1);
@@ -17,8 +19,8 @@ const LocalImagePath = z
     message: 'Visual src must be a local /images/ path',
   });
 
-export const LocaleSchema = z.enum(['en', 'id', 'ar']);
-export type Locale = z.infer<typeof LocaleSchema>;
+export const LocaleSchema = z.enum(SUPPORTED_LOCALES);
+export type { Locale };
 
 export const EmailCipherPayloadSchema = z
   .object({

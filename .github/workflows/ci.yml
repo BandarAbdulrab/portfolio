@@ -2,9 +2,9 @@ name: CI Quality & Security Gate
 
 on:
   push:
-    branches: [main, master, v2-rebuild]
+    branches: [main, master, v2-rebuild, v2-i18n]
   pull_request:
-    branches: [main, master, v2-rebuild]
+    branches: [main, master, v2-rebuild, v2-i18n]
 
 permissions:
   contents: read

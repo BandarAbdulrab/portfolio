@@ -1,0 +1,14 @@
+# Enforce LF line endings for all text files across Windows/macOS/Linux so Biome stays deterministic.
+* text=auto eol=lf
+
+# Mark binary assets explicitly so Git never attempts line-ending conversion.
+*.pdf binary
+*.png binary
+*.webp binary
+*.jpg binary
+*.jpeg binary
+*.ico binary
+*.woff binary
+*.woff2 binary
+*.ttf binary
+*.otf binary

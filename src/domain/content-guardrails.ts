@@ -1,5 +1,5 @@
 import { containsRawEmail } from './contact-cipher.js';
-import type { FlagshipProject } from './schemas.js';
+import type { FlagshipProject, Locale } from './schemas.js';
 
 export interface GuardrailViolation {
   readonly rule: string;
@@ -16,22 +16,25 @@ interface BannedPatternRule {
 const BANNED_CONTENT_RULES: readonly BannedPatternRule[] = [
   {
     rule: 'banned-academy-football',
-    pattern: /\b(?:academy\s+football|football\s+academy)\b/i,
+    pattern:
+      /(?:\b(?:academy\s+football|football\s+academy|akademi\s+sepak\s+bola)\b|أكاديمية\s+كرة\s+القدم|اكاديمية\s+كرة\s+القدم)/i,
     detail: 'Excluded topic: Academy football experience must not appear in portfolio content',
   },
   {
     rule: 'banned-middle-school',
-    pattern: /\b(?:middle\s+school|junior\s+high)\b/i,
+    pattern:
+      /(?:\b(?:middle\s+school|junior\s+high|sekolah\s+menengah\s+pertama)\b|المدرسة\s+الإعدادية|المرحلة\s+المتوسطة)/i,
     detail: 'Excluded topic: Middle school background must not appear in portfolio content',
   },
   {
     rule: 'banned-hs-leadership',
-    pattern: /\b(?:class\s+leader|broadcasting)\b/i,
+    pattern:
+      /(?:\b(?:class\s+leader|broadcasting|ketua\s+kelas|penyiaran\s+sekolah)\b|رئيس\s+فصل|الإذاعة\s+المدرسية|الاذاعة\s+المدرسية)/i,
     detail: 'Excluded topic: High school Class Leader / Broadcasting must not appear',
   },
   {
     rule: 'banned-hour-of-code',
-    pattern: /\bhour\s+of\s+code\b/i,
+    pattern: /(?:\bhour\s+of\s+code\b|ساعة\s+برمجة)/i,
     detail: 'Excluded topic: Hour of Code must not appear in portfolio content',
   },
   {
@@ -61,8 +64,17 @@ const BANNED_CONTENT_RULES: readonly BannedPatternRule[] = [
   },
 ];
 
-const UNPUBLISHED_MANUSCRIPT_PHRASE = /unpublished\s+coursework\s+technical\s+manuscript/i;
-const FALSE_PUBLICATION_CLAIM = /\bpublished\s+in\s+jurnal\s+surya\s+informatika\b/i;
+const UNPUBLISHED_MANUSCRIPT_PHRASES: Readonly<Record<Locale, RegExp>> = {
+  en: /unpublished\s+coursework\s+technical\s+manuscript/i,
+  id: /manuskrip\s+teknis\s+mata\s+kuliah\s+yang\s+belum\s+dipublikasikan/i,
+  ar: /مخطوطة\s+تقنية\s+لمقرر\s+دراسي\s+غير\s+منشورة/,
+};
+
+const FALSE_PUBLICATION_CLAIMS: readonly RegExp[] = [
+  /\bpublished\s+in\s+jurnal\s+surya\s+informatika\b/i,
+  /\b(?:diterbitkan|dipublikasikan)\s+(?:di|pada)\s+jurnal\s+surya\s+informatika\b/i,
+  /(?:منشورة|نُشرت|نشرت)\s+في\s+(?:مجلة\s+)?(?:jurnal\s+surya\s+informatika|سوريا\s+إنفورماتيكا)/i,
+];
 
 export function scanTextForGuardrailViolations(
   text: string,
@@ -93,6 +105,7 @@ export function scanTextForGuardrailViolations(
 
 export function validateSlingaManuscriptHonesty(
   project: FlagshipProject,
+  locale: Locale = 'en',
 ): readonly GuardrailViolation[] {
   if (project.slug !== 'slinga-flood-ews') {
     return [];
@@ -105,12 +118,12 @@ export function validateSlingaManuscriptHonesty(
     ...project.honestyNotes,
   ].join('\n');
 
-  if (!UNPUBLISHED_MANUSCRIPT_PHRASE.test(manuscriptText)) {
+  const requiredPhrase = UNPUBLISHED_MANUSCRIPT_PHRASES[locale];
+  if (!requiredPhrase.test(manuscriptText)) {
     violations.push({
       rule: 'slinga-manuscript-honesty-required',
-      source: project.slug,
-      detail:
-        'Slinga Flood EWS must explicitly label the 6-page IMRaD PDF as an unpublished coursework technical manuscript',
+      source: `${project.slug}:${locale}`,
+      detail: `Slinga Flood EWS (${locale}) must explicitly label the 6-page IMRaD PDF as an unpublished coursework technical manuscript`,
     });
   }
 
@@ -123,10 +136,10 @@ export function validateSlingaManuscriptHonesty(
     ...project.links.map((link) => link.label),
   ].join('\n');
 
-  if (FALSE_PUBLICATION_CLAIM.test(fullProjectText)) {
+  if (FALSE_PUBLICATION_CLAIMS.some((pattern) => pattern.test(fullProjectText))) {
     violations.push({
       rule: 'slinga-false-publication-claim',
-      source: project.slug,
+      source: `${project.slug}:${locale}`,
       detail: 'Slinga Flood EWS must never claim publication in Jurnal Surya Informatika',
     });
   }

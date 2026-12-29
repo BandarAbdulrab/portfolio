@@ -188,4 +188,76 @@ describe('command-search', () => {
     expect(searchCommandItems(SAMPLE_ITEMS, '!!!???///---')).toEqual([]);
     expect(searchCommandItems(SAMPLE_ITEMS, '@@@')).toEqual([]);
   });
+
+  it('normalizes Arabic diacritics, tatweel, hamza, ta marbuta, and alef maqsura for search', () => {
+    expect(normalizeSearchText('السِّيرَةُ الذَّاتِيَّةُ')).toBe('السيره الذاتيه');
+    expect(normalizeSearchText('الســـيرة الذاتية')).toBe('السيره الذاتيه');
+    expect(normalizeSearchText('إدارة أنظمة الآلة على مستوى')).toBe('اداره انظمه الاله علي مستوي');
+
+    const arabicItems: readonly CommandItem[] = [
+      {
+        id: 'ar-systems',
+        label: '01 / الأنظمة الرئيسية',
+        subtitle: 'ستة أنظمة متكاملة بقياسات حقيقية',
+        group: 'Sections',
+        actionType: 'navigate',
+        target: '/ar#systems',
+        keywords: ['الأنظمة', 'المشاريع', 'الأقسام'],
+      },
+      {
+        id: 'ar-resume',
+        label: 'السيرة المختصرة (صفحة واحدة) PDF (EN)',
+        subtitle: 'تنزيل السيرة الهندسية المختصرة باللغة الإنجليزية',
+        group: 'Documents',
+        actionType: 'download',
+        target: '/docs/Bandar_Abdulrab_Resume.pdf',
+        keywords: ['السيرة', 'المستندات', 'pdf'],
+      },
+      {
+        id: 'ar-email',
+        label: 'نسخ البريد الإلكتروني',
+        subtitle: 'فك تشفير ونسخ البريد الإلكتروني الآمن',
+        group: 'Actions',
+        actionType: 'copy-email',
+        target: 'copy-email',
+        keywords: ['بريد', 'تواصل', 'الإجراءات'],
+      },
+    ];
+
+    expect(searchCommandItems(arabicItems, 'انظمه')[0]?.item.id).toBe('ar-systems');
+    expect(searchCommandItems(arabicItems, 'سيره')[0]?.item.id).toBe('ar-resume');
+    expect(searchCommandItems(arabicItems, 'الكتروني')[0]?.item.id).toBe('ar-email');
+    expect(searchCommandItems(arabicItems, 'اجراءات')[0]?.item.id).toBe('ar-email');
+  });
+
+  it('satisfies idempotency and diacritic/tatweel invariance across deterministic Arabic fuzzing', () => {
+    const baseWords = ['الأنظمة', 'السيرة', 'الإلكتروني', 'المشاريع', 'المستوى', 'إدارة', 'الآلة'];
+    const diacritics = ['\u064E', '\u064F', '\u0650', '\u0651', '\u0652', '\u064B', '\u0670'];
+    const tatweel = '\u0640';
+
+    let seed = 1337;
+    const nextRand = (): number => {
+      seed = (seed * 1103515245 + 12345) & 0x7fffffff;
+      return seed;
+    };
+
+    for (let i = 0; i < 50; i += 1) {
+      const word = baseWords[i % baseWords.length] ?? 'الأنظمة';
+      let decorated = '';
+      for (const ch of word) {
+        decorated += ch;
+        if (nextRand() % 2 === 0) {
+          decorated += diacritics[nextRand() % diacritics.length] ?? '';
+        }
+        if (nextRand() % 3 === 0) {
+          decorated += tatweel;
+        }
+      }
+
+      const cleanBase = normalizeSearchText(word);
+      const cleanDecorated = normalizeSearchText(decorated);
+      expect(cleanDecorated).toBe(cleanBase);
+      expect(normalizeSearchText(cleanDecorated)).toBe(cleanDecorated);
+    }
+  });
 });

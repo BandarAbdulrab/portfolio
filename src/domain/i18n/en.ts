@@ -1,107 +1,53 @@
-import type { Locale } from '../schemas.js';
+import type { SectionHeadingCopy, UiCopy } from './types.js';
 
-export interface SectionHeadingCopy {
-  readonly number: string;
-  readonly id: string;
-  readonly title: string;
-  readonly subtitle: string;
-}
-
-export interface UiCopy {
-  readonly locale: Locale;
-  readonly dir: 'ltr' | 'rtl';
-  readonly skipToContent: string;
-  readonly nav: {
-    readonly systems: string;
-    readonly benchmarks: string;
-    readonly labs: string;
-    readonly background: string;
-    readonly contact: string;
-    readonly resume: string;
-    readonly searchTrigger: string;
-    readonly searchShortcut: string;
-    readonly themeToggleLabel: string;
-  };
-  readonly hero: {
-    readonly eyebrow: string;
-    readonly statusBadge: string;
-    readonly primaryCta: string;
-    readonly secondaryCta: string;
-    readonly cvCta: string;
-  };
-  readonly sections: {
-    readonly systems: SectionHeadingCopy;
-    readonly benchmarks: SectionHeadingCopy;
-    readonly labs: SectionHeadingCopy;
-    readonly background: SectionHeadingCopy;
-    readonly contact: SectionHeadingCopy;
-  };
-  readonly filter: {
-    readonly label: string;
-    readonly showingPrefix: string;
-    readonly showingUnitSingular: string;
-    readonly showingUnitPlural: string;
-  };
-  readonly benchmarksTable: {
-    readonly system: string;
-    readonly domain: string;
-    readonly target: string;
-    readonly result: string;
-    readonly inspectAction: string;
-    readonly selfLabel: string;
-  };
-  readonly backgroundSubsections: {
-    readonly education: string;
-    readonly credentials: string;
-    readonly languages: string;
-    readonly reading: string;
-    readonly trajectory: string;
-    readonly stack: string;
-  };
-  readonly caseStudy: {
-    readonly backToSystems: string;
-    readonly problemHeading: string;
-    readonly architectureHeading: string;
-    readonly metricsHeading: string;
-    readonly honestyHeading: string;
-    readonly visualsHeading: string;
-    readonly stackHeading: string;
-    readonly linksHeading: string;
-    readonly zoomHint: string;
-    readonly previousProject: string;
-    readonly nextProject: string;
-  };
-  readonly lightbox: {
-    readonly closeLabel: string;
-    readonly dialogLabel: string;
-  };
-  readonly commandPalette: {
-    readonly dialogLabel: string;
-    readonly inputPlaceholder: string;
-    readonly emptyHeading: string;
-    readonly emptySuggestion: string;
-    readonly closeHint: string;
-  };
-  readonly contact: {
-    readonly composeCta: string;
-    readonly copyCta: string;
-    readonly copiedToast: string;
-    readonly copyFailedToast: string;
-    readonly privacyNote: string;
-  };
-  readonly notFound: {
-    readonly code: string;
-    readonly heading: string;
-    readonly body: string;
-    readonly backHome: string;
-  };
-}
+export type { SectionHeadingCopy, UiCopy };
 
 export const enCopy: UiCopy = {
   locale: 'en',
   dir: 'ltr',
   skipToContent: 'Skip to main content',
+  languageSwitcher: {
+    label: 'Language selection',
+    shortLabels: {
+      en: 'EN',
+      id: 'ID',
+      ar: 'AR',
+    },
+    nativeNames: {
+      en: 'English',
+      id: 'Bahasa Indonesia',
+      ar: 'العربية',
+    },
+    switchTo: {
+      en: 'Switch language to English',
+      id: 'Switch language to Bahasa Indonesia',
+      ar: 'Switch language to Arabic (العربية)',
+    },
+  },
+  categories: {
+    All: 'All',
+    'Full-Stack Web & Security': 'Full-Stack Web & Security',
+    'Native Android (Kotlin)': 'Native Android (Kotlin)',
+    'Cloud & DevOps': 'Cloud & DevOps',
+    'IoT, Edge & Machine Learning': 'IoT, Edge & Machine Learning',
+    'Flutter, Firebase & UI/UX': 'Flutter, Firebase & UI/UX',
+    'Game Engineering (Godot 4)': 'Game Engineering (Godot 4)',
+  },
+  arrows: {
+    forward: '→',
+    back: '←',
+    external: '↗',
+  },
+  seo: {
+    ogLocale: 'en_US',
+    homeTitleSuffix: 'Software & Systems Engineering Dossier',
+    caseStudyOgAltSuffix: 'Engineering Case Study',
+    jobTitle: 'Software & Systems Engineer',
+    knowsLanguages: ['Arabic', 'English', 'Indonesian'],
+  },
   nav: {
+    primaryLabel: 'Primary sections',
+    mobileLabel: 'Mobile sections',
     systems: 'Systems',
     benchmarks: 'Benchmarks',
     labs: 'Labs',
@@ -111,13 +57,22 @@ export const enCopy: UiCopy = {
     searchTrigger: 'Search',
     searchShortcut: '⌘K',
     themeToggleLabel: 'Toggle dark or light color theme',
+    themeDarkLabel: 'Dark',
+    themeLightLabel: 'Light',
   },
   hero: {
     eyebrow: 'Technical Engineering Dossier',
+    corridor: 'PURBALINGGA ↔ JEDDAH',
     statusBadge: 'Open for Software Engineering Internship (KP/Magang)',
+    postGradBadge: 'Post-Graduation · Home Base',
     primaryCta: 'Inspect 6 Flagship Systems',
     secondaryCta: '1-Page Resume PDF',
     cvCta: '3-Page Full CV PDF',
+    gpaLabel: 'GPA',
+    englishLabel: 'English',
+    shippedLabel: 'Shipped',
+    shippedValueSuffix: 'Systems',
+    degreeLine: 'B.Sc. Informatics (UIN Saizu International Scholar)',
   },
   sections: {
     systems: {
@@ -155,17 +110,31 @@ export const enCopy: UiCopy = {
   },
   filter: {
     label: 'Filter flagship systems by engineering domain',
+    countFormat: 'prefix-unit',
     showingPrefix: 'Showing',
     showingUnitSingular: 'system',
     showingUnitPlural: 'systems',
+  },
+  systemsCard: {
+    roleLabel: 'Role:',
+    stackAriaSuffix: 'stack',
+    githubLabel: 'GitHub',
   },
   benchmarksTable: {
     system: 'System',
     domain: 'Domain',
     target: 'Engineering Target',
     result: 'Verified Result',
+    dossierColumn: 'Dossier',
     inspectAction: 'Inspect Dossier',
     selfLabel: 'This site',
+  },
+  labs: {
+    badgePrefix: 'LAB',
+    techAriaSuffix: 'technologies',
+    repoLink: 'GitHub Repository',
+    liveLink: 'Live Interactive Tool',
+    videoLink: 'Video Walkthrough',
   },
   backgroundSubsections: {
     education: 'Education',
@@ -174,8 +143,14 @@ export const enCopy: UiCopy = {
     reading: 'Reading & Influences',
     trajectory: 'Engineering Trajectory',
     stack: 'Technical Stack',
+    verifyCredential: 'Verify Credential',
+    bookBadge: 'Book',
+    mentorBadge: 'Influence',
   },
   caseStudy: {
+    breadcrumbLabel: 'Breadcrumb',
+    dossierPrefix: 'DOSSIER',
+    roleHeading: 'Role & Ownership',
     backToSystems: 'All Flagship Systems',
     problemHeading: 'Problem Context',
     architectureHeading: 'System Architecture',
@@ -185,26 +160,115 @@ export const enCopy: UiCopy = {
     stackHeading: 'Technology Stack',
     linksHeading: 'Verified Artifacts & Links',
     zoomHint: 'Inspect full size',
+    plateSingular: 'plate',
+    platePlural: 'plates',
+    plateHint: 'Click or press Enter to zoom',
+    visualKinds: {
+      screenshot: 'Screenshot',
+      photo: 'Photo',
+      diagram: 'Diagram',
+      chart: 'Chart',
+    },
+    linkKinds: {
+      github: 'Source',
+      live: 'Live App',
+      figma: 'Prototype',
+      releases: 'Release',
+      manuscript: 'Manuscript PDF',
+    },
+    paginationLabel: 'Case study pagination',
     previousProject: 'Previous Dossier',
     nextProject: 'Next Dossier',
   },
   lightbox: {
     closeLabel: 'Close visual preview',
+    closeButtonLabel: 'Close',
+    escHint: 'Esc',
+    prevLabel: 'Prev',
+    nextLabel: 'Next',
     dialogLabel: 'Visual asset full-size preview',
   },
   commandPalette: {
     dialogLabel: 'Command palette navigation',
+    listboxLabel: 'Available commands',
     inputPlaceholder: 'Jump to a flagship system, PDF, link, or action…',
     emptyHeading: 'No matching systems or commands',
     emptySuggestion: 'Try searching "kotlin", "docker", "resume", "email", or "theme".',
+    clearSearchLabel: 'Clear search',
+    closeButtonLabel: 'Close',
+    escHint: 'Esc',
+    navHint: '↑↓ Navigate',
+    executeHint: '↵ Execute',
     closeHint: 'Esc to close',
+    countFormat: 'prefix-unit',
+    countLabel: 'Commands:',
+    countSingular: 'command',
+    countPlural: 'commands',
+    themeSwitchedDark: 'Switched to Dark theme.',
+    themeSwitchedLight: 'Switched to Light theme.',
+    groupLabels: {
+      Projects: 'Projects',
+      Sections: 'Sections',
+      Documents: 'Documents',
+      Links: 'Links',
+      Actions: 'Actions',
+    },
+    actionHints: {
+      navigate: '↵',
+      download: 'PDF ↗',
+      external: '↗',
+      'copy-email': 'Copy',
+      'toggle-theme': 'Theme',
+    },
+    commands: {
+      homeLabel: 'Home — Engineering Dossier',
+      resumeSubtitle: 'Download 1-Page Engineering Resume (PDF)',
+      cvSubtitle: 'Download 3-Page Comprehensive Curriculum Vitae (PDF)',
+      githubLabel: 'GitHub — @BandarAbdulrab',
+      githubSubtitle: 'Inspect source repositories, commits, and documentation',
+      linkedinLabel: 'LinkedIn — Bandar Abdulrab',
+      linkedinSubtitle: 'View professional profile and engineering trajectory',
+      copyEmailLabel: 'Copy Email Address',
+      copyEmailSubtitle: 'Decode and copy bot-safe contact email to clipboard',
+      toggleThemeLabel: 'Toggle Dark / Light Theme',
+      toggleThemeSubtitle: 'Switch between Royal Amethyst Dark and Alabaster Light',
+      switchLocaleLabel: {
+        en: 'Switch Language — English (EN)',
+        id: 'Switch Language — Bahasa Indonesia (ID)',
+        ar: 'Switch Language — العربية (AR)',
+      },
+      switchLocaleSubtitle: {
+        en: 'Open the equivalent page in English',
+        id: 'Open the equivalent page in Bahasa Indonesia',
+        ar: 'Open the equivalent page in Modern Standard Arabic (RTL)',
+      },
+      groupKeywords: {
+        Projects: ['projects', 'systems', 'case study'],
+        Sections: ['sections', 'navigate', 'dossier'],
+        Documents: ['documents', 'pdf', 'resume', 'cv'],
+        Links: ['links', 'external', 'profile'],
+        Actions: ['actions', 'language', 'locale', 'tools'],
+      },
+    },
   },
   contact: {
+    dispatchHeading: 'Bot-Safe Direct Dispatch',
+    availabilityCopy:
+      'Available for Software Engineering Internships (KP/Magang) in Indonesia or remote, and post-graduation Systems / Software Engineering roles in Jeddah, Saudi Arabia.',
+    docsHeading: 'Verified Documents & Profiles',
+    docsSubtitle: 'Canonical PDFs & public engineering profiles',
+    pdfBadge: 'PDF',
+    profileBadge: 'Profile',
+    mailtoSubject: 'Engineering Inquiry — bandarabdulrab.dev',
     composeCta: 'Compose Email',
     copyCta: 'Copy Email',
     copiedToast: 'Email address copied to clipboard.',
     copyFailedToast: 'Clipboard unavailable — use Compose Email instead.',
     privacyNote: 'Email is decoded client-side on click only; never exposed in static HTML.',
+  },
+  footer: {
+    techSummary: 'Static Astro 7 · Strict CSP',
+    sourceLabel: 'Source',
   },
   notFound: {
     code: '404',
