@@ -52,3 +52,21 @@
   - `src/domain/**` has zero `astro:*`/`astro/` imports and zero DOM globals (mechanically enforced in `tests/unit/content-guardrails.test.ts`).
   - Zero raw email literals anywhere in `src/` or `tests/`, verified mechanically alongside banned topics, dead `kedaiparadise.my.id`, private phones, OS paths, and Slinga unpublished coursework manuscript honesty.
 - **Links:** `src/domain/schemas.ts`, `src/domain/contact-cipher.ts`, `src/domain/content-guardrails.ts`, `src/content.config.ts`
+
+---
+
+### `[2026-12-29]` DL-004: Pre-Optimized EXIF-Stripped Static WebPs, Pure RIFF/WebP Verification & Pure Presentation-Attribute Editorial SVGs
+- **Context / Trigger:** Slice 2 (`T2-media-assets`, `00c48ad`) ingesting Resume/CV PDFs, 12 verified source images, and 2 bespoke architecture/UX SVG plates under strict CSP Option A and `CLS = 0.000`.
+- **Decision:**
+  1. Pre-optimize all 12 source images once via `sharp` (`.rotate()` to bake EXIF orientation → `.resize({ withoutEnlargement: true })` → `.webp({ effort: 6 })` without `.withMetadata()`, stripping all EXIF/XMP) into `public/images/*.webp` (`6.9–132.0 KiB`, ~`903 KiB` total).
+  2. Extend `ProfileSchema` (`portraitWidth`/`portraitHeight`) and `SupportingLabSchema` (`thumbnailWidth`/`thumbnailHeight` + `.superRefine()` coupling) in `src/domain/schemas.ts` so every `<img>` rendered in Slices 3–4 pulls exact measured dimensions from `src/content/**` with zero hardcoded magic numbers.
+  3. Author `public/images/mediaverse-architecture.svg` and `public/images/k24klik-system-plate.svg` (`1200×720`) strictly with SVG presentation attributes (`fill`, `stroke`, `font-family`, etc.) — zero `style="..."`, zero `<style>`, zero `<script>`, zero external URLs — and verify both PDFs, all 12 WebPs (via pure RIFF/VP8/VP8L/VP8X header parsing), and both SVGs in `tests/unit/assets-contract.test.ts`.
+- **Rejected Alternatives:**
+  - *Committing raw multi-MB JPEGs/PNGs under `src/assets/` for Astro `<Image />` re-encoding every build:* Bloats Git history, risks leaking smartphone EXIF/GPS metadata, and slows CI builds unnecessarily when static WebPs already hit `6.9–132 KiB`.
+  - *Using `<style>` blocks or inline `style="..."` inside bespoke SVGs:* Violates CSP Option A (`style-src 'self'`, zero `'unsafe-inline'`).
+  - *Hardcoding `portrait.webp` and lab thumbnail dimensions inside Slice 3 `.astro` components:* Creates dimension drift risk and CLS regressions if an image is updated later.
+- **Invariants Created:**
+  - `1:1` bijection between `/images/*` paths referenced in `src/content/**` and files in `public/images/` (zero dead links, zero orphan files).
+  - Every WebP has valid `RIFF....WEBP` bytes, zero `EXIF`/`XMP ` chunks, `<= 500 KiB` cap, and exact `width`/`height` parity with `src/content/**`.
+  - Both bespoke SVGs have `<title>...</title>`, `role="img"`, exact `viewBox`/`width`/`height` parity, and zero inline styles/scripts/external refs.
+- **Links:** `src/domain/schemas.ts`, `tests/unit/assets-contract.test.ts`, `public/images/mediaverse-architecture.svg`, `public/images/k24klik-system-plate.svg`

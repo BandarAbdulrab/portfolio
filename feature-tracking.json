@@ -30,14 +30,14 @@
     {
       "id": "T2-media-assets",
       "title": "Slice 2: Verified Media Optimization, Resume/CV PDFs & Bespoke SVG Plates",
-      "status": "not_started",
+      "status": "passing",
       "acceptance_criteria": [
         "Resume and CV PDFs exist at public/docs/Bandar_Abdulrab_Resume.pdf and Bandar_Abdulrab_CV.pdf with valid %PDF headers",
         "All local verified project images and portrait are optimized into WebP with explicit dimensions",
         "Bespoke editorial SVG architecture/UI visuals created for MediaVerse and K24Klik"
       ],
       "verify_cmd": "powershell -File scripts/agent/verify.ps1",
-      "commit_sha": ""
+      "commit_sha": "00c48ad"
     },
     {
       "id": "T3-home-editorial",
