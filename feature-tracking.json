@@ -42,14 +42,14 @@
     {
       "id": "T3-home-editorial",
       "title": "Slice 3: Royal Amethyst Swiss Editorial Home Page & Bot-Safe Contact",
-      "status": "not_started",
+      "status": "passing",
       "acceptance_criteria": [
         "Home page renders all 5 numbered sections using CSS Logical Properties and self-hosted fonts",
         "Category filter, theme toggle (zero-FOUC), and bot-safe contact (mailto + copy toast) work cleanly",
         "Playwright + axe-core pass with 0 critical/serious issues and 0px overflow across 360px-1440px in Dark & Light modes"
       ],
       "verify_cmd": "powershell -File scripts/agent/verify.ps1",
-      "commit_sha": ""
+      "commit_sha": "0398e82"
     },
     {
       "id": "T4-case-studies",

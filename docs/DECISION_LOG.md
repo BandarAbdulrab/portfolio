@@ -70,3 +70,20 @@
   - Every WebP has valid `RIFF....WEBP` bytes, zero `EXIF`/`XMP ` chunks, `<= 500 KiB` cap, and exact `width`/`height` parity with `src/content/**`.
   - Both bespoke SVGs have `<title>...</title>`, `role="img"`, exact `viewBox`/`width`/`height` parity, and zero inline styles/scripts/external refs.
 - **Links:** `src/domain/schemas.ts`, `tests/unit/assets-contract.test.ts`, `public/images/mediaverse-architecture.svg`, `public/images/k24klik-system-plate.svg`
+
+---
+
+### `[2026-12-29]` DL-005: `vite.build.assetsInlineLimit: 0`, Cancelable `portfolio:mailto` Event & Single-Table Responsive Benchmarks
+- **Context / Trigger:** Slice 3 (`T3-home-editorial`, `0398e82`) building the Royal Violet Swiss Editorial Home page (`/`) with 3 small client ES modules (`theme-toggle.ts`, `systems-filter.ts`, `bot-safe-contact.ts`) under strict CSP Option A (`script-src 'self'`, zero `'unsafe-inline'`).
+- **Decision:**
+  1. Set `vite: { build: { assetsInlineLimit: 0 } }` in `astro.config.mjs` so Astro 7's `plugin-scripts.js` emits every hoisted `<script>` chunk (`< 4 KiB`) as an external `/_astro/*.js` ES module rather than inlining `<script type="module">...</script>` into HTML.
+  2. Pass the numeric contact cipher exclusively via `data-cipher-*` attributes on `BotSafeContact.astro`, decode on click only inside `src/scripts/bot-safe-contact.ts`, dispatch a cancelable `portfolio:mailto` `CustomEvent` before calling `window.location.assign(href)`, and debounce the single `aria-live="polite"` copy toast.
+  3. Render `BenchmarksLedger.astro` as a single semantic `<table>` (`thead.sr-only md:not-sr-only`, `tr.grid md:table-row`) instead of duplicating DOM markup for mobile cards, and mechanically enforce zero physical directional CSS/Tailwind utilities (`ml-*`, `pr-*`, `border-l`, `text-left`, etc.) across `src/` via `tests/unit/logical-css.test.ts`.
+- **Rejected Alternatives:**
+  - *Allowing Astro 7 default script inlining + CSP SHA-256 hashes:* Couples static `vercel.json` headers to per-build script hashes and broke `script-src 'self'` immediately during Slice 3 E2E verification (`3` `script-src-elem: inline` violations).
+  - *Rendering an inline `mailto:` href or duplicating desktop table + mobile card DOM trees:* Leaked `mailto:` into static HTML or doubled screen-reader/DOM surface area.
+  - *Nested `<div><div><dt>...</dt></div></div>` inside `<dl>` or overriding visible `<kbd>` text via mismatched `aria-label`:* Flagged immediately as serious WCAG violations (`definition-list`, `dlitem`, `label-content-name-mismatch`) by `@axe-core/playwright`.
+- **Invariants Created:**
+  - `vite.build.assetsInlineLimit: 0` MUST remain set in `astro.config.mjs` so future client scripts (Slice 4 lightbox, Slice 5 command palette) stay externalized under `script-src 'self'`.
+  - Zero physical CSS/Tailwind directional utilities, zero `<style>` tags, zero `style=` attributes, and zero raw email literals in `src/styles`, `src/layouts`, `src/components`, `src/pages`, and `src/scripts` (`tests/unit/logical-css.test.ts`).
+- **Links:** `astro.config.mjs`, `src/scripts/bot-safe-contact.ts`, `src/components/BenchmarksLedger.astro`, `tests/unit/logical-css.test.ts`, `tests/e2e/home.spec.ts`
