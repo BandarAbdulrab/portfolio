@@ -104,3 +104,21 @@
   - All 6 canonical `/projects/<slug>` routes statically emit `200 OK` with sequential prev/next dossier pagination and `0` inline `<style>`/`style=` attributes even while `<dialog>` is open.
   - Total site-wide gzipped client JS sits at `3.36 KiB` across 5 files (leaving `> 6.6 KiB` headroom for Slice 5 `Ctrl/Cmd+K` Command Palette).
 - **Links:** `src/pages/projects/[slug].astro`, `src/components/VisualGallery.astro`, `src/components/LightboxDialog.astro`, `src/scripts/lightbox.ts`, `tests/e2e/case-studies.spec.ts`
+
+---
+
+### `[2026-12-29]` DL-007: SSR `<li role="option">` Command Palette, Scrollable Listbox `tabindex="0"` & `Enter` Focus-Restoration Click Guard
+- **Context / Trigger:** Slice 5 (`T5-command-palette`, `e2ce4d9`) implementing the global native `<dialog>` Keyboard Command Palette (`Ctrl/Cmd+K` and header Search button) across all routes (`/`, 6 `/projects/<slug>`, `/404`) under strict CSP Option A and WCAG AA.
+- **Decision:**
+  1. Render all 18 deterministic `CommandItem` entries (built via pure `src/domain/command-index.ts`) directly as SSR `<li role="option" data-cmd-*>` nodes inside `src/components/CommandPalette.astro` mounted in `BaseLayout.astro`, passing `profile.contactCipher` via `data-cipher-*` attributes so bot-safe `Copy Email` works on every route (not only `/` where `BotSafeContact.astro` mounts).
+  2. Put `overflow-y-auto` and `tabindex="0"` directly on `<ul role="listbox">` (instead of an unfocusable wrapper `<div>`) so keyboard/Safari users can scroll the list region (`scrollable-region-focusable` WCAG 2.1.1 compliance) while keeping combobox focus + `aria-activedescendant` on `<input>`.
+  3. Guard `[data-command-palette-trigger]` clicks against Chromium `<dialog>` synchronous focus-restoration click leaks when executing an action via `Enter` (`if (event.detail === 0 && Date.now() - lastKeyboardCloseAt < 250) return;`), while keeping `dialog.close()` synchronous and real mouse clicks (`event.detail >= 1`) immediate.
+- **Rejected Alternatives:**
+  - *Embedding a `<script type="application/json">` command payload + `innerHTML` client rendering:* Introduces inline `<script>` tags in HTML and runtime DOM templating bloat under strict CSP Option A.
+  - *Dispatching `portfolio:copy-email` to `BotSafeContact.astro`:* Fails silently on `/projects/<slug>` and `/404` where `BotSafeContact.astro` is not mounted.
+  - *Nesting `<button>` or `<a>` inside `<li role="option">`:* Triggers serious ARIA `nested-interactive` violations in `@axe-core/playwright`.
+  - *Deferring `dialog.close()` via `setTimeout` on `Enter`:* Introduces async timing races for screen readers and automated E2E assertions compared to filtering leaked `event.detail === 0` synthetic clicks.
+- **Invariants Created:**
+  - `src/domain/command-index.ts` remains 100% pure (zero `astro:*`/DOM imports, zero raw email literals).
+  - Total site-wide gzipped client JS sits at `5.86 KiB` across 7 files (`command-palette.ts` + `command-search.ts` = `2.39 KiB` gz), keeping `> 4.1 KiB` headroom under the `< 10 KiB` budget.
+- **Links:** `src/domain/command-index.ts`, `src/components/CommandPalette.astro`, `src/scripts/command-palette.ts`, `src/components/Header.astro`, `src/layouts/BaseLayout.astro`, `tests/unit/command-index.test.ts`, `tests/e2e/command-palette.spec.ts`

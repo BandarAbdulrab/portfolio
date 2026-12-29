@@ -66,14 +66,14 @@
     {
       "id": "T5-command-palette",
       "title": "Slice 5: Native Dialog Keyboard Command Palette (Ctrl/Cmd+K)",
-      "status": "not_started",
+      "status": "passing",
       "acceptance_criteria": [
         "Ctrl+K / Cmd+K and header Search pill open native <dialog> Command Palette on every page",
         "Fuzzy search filters projects, sections, PDFs, links, email copy, and theme toggle with keyboard navigation",
         "Empty state, Esc close, focus restore, and 360px mobile layout pass Playwright + axe-core"
       ],
       "verify_cmd": "powershell -File scripts/agent/verify.ps1",
-      "commit_sha": ""
+      "commit_sha": "e2ce4d9"
     },
     {
       "id": "T6-og-seo",
