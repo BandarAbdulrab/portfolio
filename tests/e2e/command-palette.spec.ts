@@ -58,7 +58,7 @@ test.describe('Slice 5: Native <dialog> Keyboard Command Palette (Ctrl/Cmd + K)'
       expect(containsRawEmail(rawHtml), `Raw email leaked on ${route}`).toBe(false);
       expect(rawHtml.toLowerCase(), `mailto: leaked on ${route}`).not.toContain('mailto:');
 
-      const trigger = page.locator('button[data-command-palette-trigger]');
+      const trigger = page.locator('header button[data-command-palette-trigger]');
       const dialog = page.locator('dialog[data-command-dialog]');
       const input = dialog.locator('[data-command-input]');
 
@@ -71,6 +71,7 @@ test.describe('Slice 5: Native <dialog> Keyboard Command Palette (Ctrl/Cmd + K)'
       await expect(dialog).toHaveAttribute('open', '');
       await expect(input).toBeFocused();
       await expect(input).toHaveAttribute('role', 'combobox');
+      await expect(input).toHaveAttribute('aria-expanded', 'true');
       await expect(input).toHaveAttribute('aria-controls', 'command-palette-listbox');
 
       // Zero inline styles even while dialog is open
@@ -153,17 +154,21 @@ test.describe('Slice 5: Native <dialog> Keyboard Command Palette (Ctrl/Cmd + K)'
     await expect(visibleOptions.nth(0)).toHaveAttribute('aria-selected', 'true');
     await expect(input).toHaveAttribute('aria-activedescendant', firstOptionId ?? '');
 
-    // Adversarial ReDoS & regex-meta query -> empty state cleanly + no aria-activedescendant
-    await input.fill('^(a+)+$ [no-matching-system]');
-    await expect(visibleOptions).toHaveCount(0);
-    await expect(emptyState).toBeVisible();
-    await expect(emptyState).toContainText('No matching systems or commands');
-    expect(await input.getAttribute('aria-activedescendant')).toBeNull();
+    // Adversarial ReDoS & symbol-only queries -> empty state cleanly + aria-expanded=false + no aria-activedescendant
+    for (const noMatchQuery of ['!!!???///---', '^(a+)+$ [no-matching-system]']) {
+      await input.fill(noMatchQuery);
+      await expect(visibleOptions, `Expected 0 matches for ${noMatchQuery}`).toHaveCount(0);
+      await expect(emptyState).toBeVisible();
+      await expect(emptyState).toContainText('No matching systems or commands');
+      await expect(input).toHaveAttribute('aria-expanded', 'false');
+      expect(await input.getAttribute('aria-activedescendant')).toBeNull();
+    }
 
-    // One-click reset restores all 18 options and refocuses input
+    // One-click reset restores all 18 options, aria-expanded=true, and refocuses input
     await resetBtn.click();
     await expect(input).toHaveValue('');
     await expect(input).toBeFocused();
+    await expect(input).toHaveAttribute('aria-expanded', 'true');
     await expect(emptyState).toBeHidden();
     await expect(visibleOptions).toHaveCount(18);
 
@@ -259,7 +264,26 @@ test.describe('Slice 5: Native <dialog> Keyboard Command Palette (Ctrl/Cmd + K)'
     await page.keyboard.press('Enter');
     await expect(toast).toContainText('Clipboard unavailable');
 
-    // 4. Download PDF & External links emit cancelable portfolio:command-open with exact targets
+    // 4. Real download execution (without preventDefault) must open a new tab WITHOUT hijacking the current tab
+    const originalUrl = page.url();
+    const pdfRequestPromise = context.waitForEvent('request', (req) =>
+      req.url().endsWith(RESUME_PDF_ROUTE),
+    );
+    await page.keyboard.press('Control+k');
+    await input.fill('resume');
+    const [popup, pdfReq] = await Promise.all([
+      page.waitForEvent('popup'),
+      pdfRequestPromise,
+      page.keyboard.press('Enter'),
+    ]);
+    await expect(dialog).not.toHaveAttribute('open', '');
+    expect(pdfReq.url()).toContain(RESUME_PDF_ROUTE);
+    await popup.close();
+    // Give the opener page a beat to ensure no current-tab navigation was triggered
+    await page.waitForTimeout(150);
+    expect(page.url()).toBe(originalUrl);
+
+    // 5. Download PDF & External links also emit cancelable portfolio:command-open with exact targets
     await page.evaluate(() => {
       const opened: Array<{ href: string; actionType: string }> = [];
       (

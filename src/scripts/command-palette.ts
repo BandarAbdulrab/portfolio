@@ -1,5 +1,5 @@
 import { searchCommandItems } from '../domain/command-search.js';
-import { decodeEmail, type EmailCipherPayload } from '../domain/contact-cipher.js';
+import { decodeEmail, parseCipherDataset } from '../domain/contact-cipher.js';
 import type { CommandActionType, CommandGroup, CommandItem } from '../domain/schemas.js';
 
 export interface CommandOpenEventDetail {
@@ -29,30 +29,6 @@ const VALID_ACTIONS: ReadonlySet<string> = new Set<CommandActionType>([
 ]);
 
 const TOAST_DURATION_MS = 4500;
-
-function parseCodeList(raw: string | undefined): readonly number[] | null {
-  if (!raw) {
-    return null;
-  }
-  const parts = raw
-    .split(',')
-    .map((part) => Number.parseInt(part.trim(), 10))
-    .filter((num) => Number.isInteger(num));
-  return parts.length > 0 ? parts : null;
-}
-
-function readCipherPayload(dialog: HTMLDialogElement): EmailCipherPayload | null {
-  const xorKey = Number.parseInt(dialog.dataset.cipherXor ?? '', 10);
-  const offset = Number.parseInt(dialog.dataset.cipherOffset ?? '', 10);
-  const userCodes = parseCodeList(dialog.dataset.cipherUser);
-  const domainCodes = parseCodeList(dialog.dataset.cipherDomain);
-
-  if (!Number.isInteger(xorKey) || !Number.isInteger(offset) || !userCodes || !domainCodes) {
-    return null;
-  }
-
-  return { xorKey, offset, userCodes, domainCodes };
-}
 
 function parseOptionEntry(element: HTMLLIElement): CommandOptionEntry | null {
   const id = element.dataset.cmdId ?? '';
@@ -207,6 +183,7 @@ export function initCommandPalette(doc: Document = document): void {
     const hasResults = visibleEntries.length > 0;
     listEl.hidden = !hasResults;
     emptyEl.hidden = hasResults;
+    input.setAttribute('aria-expanded', String(dialog.open && hasResults));
 
     if (countEl) {
       countEl.textContent =
@@ -237,15 +214,15 @@ export function initCommandPalette(doc: Document = document): void {
       lastActiveElement = trigger ?? currentActive;
       shouldRestoreFocus = true;
       input.value = '';
-      applyFilter('');
       dialog.showModal();
+      applyFilter('');
     }
 
     input.focus();
   };
 
   const copyDecodedEmail = async (): Promise<void> => {
-    const payload = readCipherPayload(dialog);
+    const payload = parseCipherDataset(dialog.dataset);
     if (!payload) {
       showToast(failedMessage);
       return;
@@ -281,10 +258,9 @@ export function initCommandPalette(doc: Document = document): void {
       });
       const allowed = window.dispatchEvent(openEvent);
       if (allowed) {
-        const opened = window.open(target, '_blank', 'noopener,noreferrer');
-        if (!opened) {
-          window.location.assign(target);
-        }
+        // `noopener` forces `window.open` to return `null` per WHATWG HTML §7.2.2 even on success,
+        // so never fall back to `window.location.assign(target)` (which would hijack the current tab).
+        window.open(target, '_blank', 'noopener,noreferrer');
       }
       return;
     }
@@ -403,6 +379,7 @@ export function initCommandPalette(doc: Document = document): void {
 
   // Native close event restores focus cleanly
   dialog.addEventListener('close', () => {
+    input.setAttribute('aria-expanded', 'false');
     const restoreTarget = shouldRestoreFocus ? lastActiveElement : null;
     lastActiveElement = null;
     shouldRestoreFocus = true;

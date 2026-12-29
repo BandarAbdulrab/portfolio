@@ -63,12 +63,7 @@ const section = copy.sections.systems;
             type="button"
             data-filter-category={item.category}
             aria-pressed={isAll ? 'true' : 'false'}
-            class:list={[
-              'inline-flex min-h-11 cursor-pointer items-center gap-2 rounded border px-3.5 py-2 text-xs font-medium transition-colors duration-150',
-              isAll
-                ? 'border-[var(--accent-solid)] bg-[var(--accent-solid)] text-white'
-                : 'border-[var(--border-strong)] bg-[var(--bg-surface)] text-[var(--text-secondary)] hover:bg-[var(--bg-raised)] hover:text-[var(--text-primary)]',
-            ]}
+            class="inline-flex min-h-11 cursor-pointer items-center gap-2 rounded border border-[var(--border-strong)] bg-[var(--bg-surface)] px-3.5 py-2 text-xs font-medium text-[var(--text-secondary)] transition-colors duration-150 hover:bg-[var(--bg-raised)] hover:text-[var(--text-primary)] aria-pressed:border-[var(--accent-solid)] aria-pressed:bg-[var(--accent-solid)] aria-pressed:text-white aria-pressed:hover:border-[var(--accent-solid-hover)] aria-pressed:hover:bg-[var(--accent-solid-hover)] aria-pressed:hover:text-white"
           >
             <span>{item.category}</span>
             <span class="tabular-nums-mono text-[0.7rem] opacity-85">({item.count})</span>

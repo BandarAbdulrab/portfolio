@@ -92,3 +92,54 @@ export function buildMailtoHref(payload: EmailCipherPayload, subject?: string): 
 export function containsRawEmail(text: string): boolean {
   return RAW_EMAIL_REGEX.test(text);
 }
+
+export interface CipherDatasetInput {
+  readonly cipherXor?: string | undefined;
+  readonly cipherOffset?: string | undefined;
+  readonly cipherUser?: string | undefined;
+  readonly cipherDomain?: string | undefined;
+}
+
+const STRICT_INT_REGEX = /^-?\d+$/;
+
+function parseStrictCodeList(raw: string | undefined): readonly number[] | null {
+  if (!raw || raw.trim().length === 0) {
+    return null;
+  }
+  const tokens = raw.split(',');
+  const codes: number[] = [];
+  for (const token of tokens) {
+    const trimmed = token.trim();
+    if (!STRICT_INT_REGEX.test(trimmed)) {
+      return null;
+    }
+    const parsed = Number.parseInt(trimmed, 10);
+    if (!Number.isSafeInteger(parsed)) {
+      return null;
+    }
+    codes.push(parsed);
+  }
+  return codes.length > 0 ? codes : null;
+}
+
+export function parseCipherDataset(dataset: CipherDatasetInput): EmailCipherPayload | null {
+  const rawXor = dataset.cipherXor?.trim() ?? '';
+  const rawOffset = dataset.cipherOffset?.trim() ?? '';
+  if (!STRICT_INT_REGEX.test(rawXor) || !STRICT_INT_REGEX.test(rawOffset)) {
+    return null;
+  }
+
+  const xorKey = Number.parseInt(rawXor, 10);
+  const offset = Number.parseInt(rawOffset, 10);
+  if (xorKey < 1 || xorKey > 255 || offset < 1 || offset > 127) {
+    return null;
+  }
+
+  const userCodes = parseStrictCodeList(dataset.cipherUser);
+  const domainCodes = parseStrictCodeList(dataset.cipherDomain);
+  if (!userCodes || !domainCodes) {
+    return null;
+  }
+
+  return { xorKey, offset, userCodes, domainCodes };
+}

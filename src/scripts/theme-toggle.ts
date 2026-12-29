@@ -19,10 +19,6 @@ function syncToggleControls(doc: Document, theme: ThemeMode): void {
   const buttons = doc.querySelectorAll<HTMLButtonElement>('[data-theme-toggle]');
   for (const button of buttons) {
     button.setAttribute('aria-pressed', isDark ? 'true' : 'false');
-    const labelEl = button.querySelector<HTMLElement>('[data-theme-label]');
-    if (labelEl) {
-      labelEl.textContent = isDark ? 'Dark' : 'Light';
-    }
   }
 }
 

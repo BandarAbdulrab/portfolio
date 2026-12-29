@@ -12,9 +12,13 @@ export function normalizeSearchText(input: string): string {
 }
 
 export function scoreCommandItem(item: CommandItem, query: string): number {
+  if (query.trim().length === 0) {
+    return 1;
+  }
+
   const normalizedQuery = normalizeSearchText(query);
   if (normalizedQuery.length === 0) {
-    return 1;
+    return 0;
   }
 
   const tokens = normalizedQuery.split(' ');
@@ -72,7 +76,13 @@ export function searchCommandItems<T extends CommandItem>(
     return [];
   }
 
-  const normalizedQuery = normalizeSearchText(query);
+  const trimmedQuery = query.trim();
+  const isEmptyQuery = trimmedQuery.length === 0;
+  const normalizedQuery = isEmptyQuery ? '' : normalizeSearchText(trimmedQuery);
+  if (!isEmptyQuery && normalizedQuery.length === 0) {
+    return [];
+  }
+
   const scored: Array<{ readonly item: T; readonly score: number; readonly index: number }> = [];
 
   for (let index = 0; index < items.length; index += 1) {
@@ -80,7 +90,7 @@ export function searchCommandItems<T extends CommandItem>(
     if (!item) {
       continue;
     }
-    const score = normalizedQuery.length === 0 ? 1 : scoreCommandItem(item, normalizedQuery);
+    const score = isEmptyQuery ? 1 : scoreCommandItem(item, normalizedQuery);
     if (score > 0) {
       scored.push({ item, score, index });
     }

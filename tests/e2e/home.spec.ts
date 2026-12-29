@@ -186,6 +186,7 @@ test.describe('Slice 3: Editorial Swiss Grid Home Page (/), Filterable Systems &
 
     // Filter to Native Android (Kotlin)
     const kotlinBtn = page.locator('[data-filter-category="Native Android (Kotlin)"]');
+    const allBtn = page.locator('[data-filter-category="All"]');
     await kotlinBtn.click();
     await expect(kotlinBtn).toHaveAttribute('aria-pressed', 'true');
     await expect(countStatus).toContainText('Showing 1 system');
@@ -193,6 +194,21 @@ test.describe('Slice 3: Editorial Swiss Grid Home Page (/), Filterable Systems &
     await expect(
       page.locator('[data-project-card][data-project-slug="kharismart-android-pos"]'),
     ).toBeVisible();
+
+    // Hovering an active non-All filter pill must preserve active amethyst styling & white text
+    await kotlinBtn.hover();
+    await expect(kotlinBtn).toHaveCSS('color', 'rgb(255, 255, 255)');
+    await expect(kotlinBtn).toHaveCSS(
+      'background-color',
+      /^(?:rgb\(105, 65, 230\)|rgb\(123, 86, 240\)|rgb\(91, 33, 182\)|rgb\(76, 29, 149\))$/,
+    );
+
+    // Hovering deactivated All pill must still transition to raised hover background
+    await allBtn.hover();
+    await expect(allBtn).toHaveCSS(
+      'background-color',
+      /^(?:rgb\(33, 33, 44\)|rgb\(240, 238, 245\))$/,
+    );
 
     // Filter to IoT, Edge & Machine Learning
     const iotBtn = page.locator('[data-filter-category="IoT, Edge & Machine Learning"]');
@@ -206,7 +222,6 @@ test.describe('Slice 3: Editorial Swiss Grid Home Page (/), Filterable Systems &
     ).toBeVisible();
 
     // Reset back to All
-    const allBtn = page.locator('[data-filter-category="All"]');
     await allBtn.click();
     await expect(allBtn).toHaveAttribute('aria-pressed', 'true');
     await expect(countStatus).toContainText('Showing 6 systems');
@@ -241,10 +256,12 @@ test.describe('Slice 3: Editorial Swiss Grid Home Page (/), Filterable Systems &
     await expect(toggle).toHaveAttribute('aria-pressed', 'false');
     expect(await page.evaluate(() => localStorage.getItem('theme'))).toBe('light');
 
-    // Reload and verify zero-FOUC immediate light theme on domcontentloaded
+    // Reload and verify zero-FOUC immediate light theme + CSS-driven Light label on domcontentloaded
     await page.reload({ waitUntil: 'domcontentloaded' });
     await expect(html).toHaveAttribute('data-theme', 'light');
     await expect(toggle).toHaveAttribute('aria-pressed', 'false');
+    await expect(toggle.locator('.theme-label-light')).toBeVisible();
+    await expect(toggle.locator('.theme-label-dark')).toBeHidden();
 
     // Rapid double-click returns cleanly to light
     await toggle.click();

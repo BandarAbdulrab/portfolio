@@ -115,10 +115,27 @@ function scanPhysicalCss(source: string, file: string): StyleViolation[] {
 
 function scanPhysicalTailwindClasses(source: string, file: string): StyleViolation[] {
   const violations: StyleViolation[] = [];
-  // Inspect class attributes and quoted class lists
+  // Inspect class="...", class:list={[...]}, and quoted class strings inside client scripts
   const classAttrRegex = /\bclass(?:Name)?\s*=\s*(?:"([^"]*)"|'([^']*)'|\{`([^`]*)`\})/g;
+  const classListRegex = /\bclass:list\s*=\s*\{([\s\S]*?)\}/g;
+
+  const snippets: string[] = [];
   for (const match of source.matchAll(classAttrRegex)) {
-    const classList = match[1] ?? match[2] ?? match[3] ?? '';
+    snippets.push(match[1] ?? match[2] ?? match[3] ?? '');
+  }
+  for (const match of source.matchAll(classListRegex)) {
+    const body = match[1] ?? '';
+    for (const literal of body.matchAll(/'([^']*)'|"([^"]*)"|`([^`]*)`/g)) {
+      snippets.push(literal[1] ?? literal[2] ?? literal[3] ?? '');
+    }
+  }
+  if (file.endsWith('.ts')) {
+    for (const literal of source.matchAll(/'([^']*)'|"([^"]*)"|`([^`]*)`/g)) {
+      snippets.push(literal[1] ?? literal[2] ?? literal[3] ?? '');
+    }
+  }
+
+  for (const classList of snippets) {
     for (const rule of PHYSICAL_TAILWIND_CLASS_RULES) {
       const hits = classList.match(rule.regex);
       if (hits) {
@@ -142,6 +159,14 @@ describe('CSS Logical Properties & Strict CSP Template Guardrails (Slice 3)', ()
     const badMarkup = `<div class="ml-4 pr-2 border-l text-left md:right-0 rounded-tl-md float-right"></div>`;
     const twViolations = scanPhysicalTailwindClasses(badMarkup, 'synthetic.astro');
     expect(twViolations.length).toBeGreaterThanOrEqual(7);
+
+    const badClassList = `<div class:list={['flex', isBad ? 'ml-2 border-r' : 'text-right']}></div>`;
+    expect(
+      scanPhysicalTailwindClasses(badClassList, 'synthetic.astro').length,
+    ).toBeGreaterThanOrEqual(3);
+
+    const badScript = `const cls = ['pl-4', 'float-left'];`;
+    expect(scanPhysicalTailwindClasses(badScript, 'synthetic.ts').length).toBeGreaterThanOrEqual(2);
 
     const goodCss = `
       .card { margin-inline-start: 1rem; padding-inline-end: 8px; border-inline-start: 1px solid currentColor; inset-inline-start: 0; text-align: start; border-start-start-radius: 4px; }
@@ -191,16 +216,18 @@ describe('CSS Logical Properties & Strict CSP Template Guardrails (Slice 3)', ()
       const rel = path.relative(ROOT, filePath);
       const source = await readFile(filePath, 'utf8');
 
-      if (filePath.endsWith('.astro')) {
+      if (filePath.endsWith('.astro') || filePath.endsWith('.ts')) {
         violations.push(...scanPhysicalTailwindClasses(source, rel));
+      }
 
+      if (filePath.endsWith('.astro')) {
         if (/<style\b/i.test(source)) {
           violations.push({ file: rel, rule: 'csp-no-style-tag', match: '<style>' });
         }
         if (/\sstyle\s*=/i.test(source)) {
           violations.push({ file: rel, rule: 'csp-no-inline-style-attr', match: 'style=' });
         }
-        if (/\son(?:click|change|input|submit|keydown|keyup|load)\s*=/i.test(source)) {
+        if (/\son[a-z]+\s*=/i.test(source)) {
           violations.push({ file: rel, rule: 'csp-no-inline-event-handler', match: 'on*=' });
         }
       }

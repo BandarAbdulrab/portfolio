@@ -61,7 +61,7 @@ const stack = sortFlagshipProjects(stackEntries.map((entry) => entry.data));
   projects={projects}
   copy={enCopy}
 >
-  <HeroDossier profile={profile} copy={enCopy} />
+  <HeroDossier profile={profile} flagshipCount={projects.length} copy={enCopy} />
   <SystemsIndex projects={projects} categoryCounts={categoryCounts} copy={enCopy} />
   <BenchmarksLedger benchmarks={benchmarks} copy={enCopy} />
   <SupportingLabs labs={labs} copy={enCopy} />

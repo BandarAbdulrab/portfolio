@@ -114,7 +114,10 @@ const navLinks = [
             <path d="m6.34 17.66-1.41 1.41"></path>
             <path d="m19.07 4.93-1.41 1.41"></path>
           </svg>
-          <span data-theme-label class="hidden tabular-nums-mono sm:inline">Dark</span>
+          <span data-theme-label class="hidden tabular-nums-mono sm:inline">
+            <span class="theme-label-dark">Dark</span>
+            <span class="theme-label-light">Light</span>
+          </span>
         </button>
       </div>
     </div>
@@ -127,7 +130,7 @@ const navLinks = [
         navLinks.map((link) => (
           <a
             href={link.href}
-            class="inline-flex min-h-9 items-center text-xs font-medium text-[var(--text-secondary)] no-underline hover:text-[var(--accent-text)]"
+            class="inline-flex min-h-11 items-center text-xs font-medium text-[var(--text-secondary)] no-underline hover:text-[var(--accent-text)]"
           >
             {link.label}
           </a>

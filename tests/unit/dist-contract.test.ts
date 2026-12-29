@@ -4,6 +4,7 @@ import path from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { containsRawEmail } from '../../src/domain/contact-cipher.js';
 import { scanTextForGuardrailViolations } from '../../src/domain/content-guardrails.js';
+import { parsePngDimensions } from '../../src/domain/og-template.js';
 import {
   CANONICAL_ORIGIN,
   CV_PDF_ROUTE,
@@ -19,7 +20,6 @@ import {
 
 const ROOT = process.cwd();
 const DIST_DIR = path.join(ROOT, 'dist');
-const PNG_SIGNATURE = Uint8Array.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]);
 
 function routeToDistFile(route: string): string {
   if (route === '/') {
@@ -53,40 +53,6 @@ async function listFilesRecursive(dir: string): Promise<string[]> {
     }
   }
   return files;
-}
-
-function readPngHeader(bytes: Uint8Array): {
-  readonly isPng: boolean;
-  readonly isIhdr: boolean;
-  readonly width: number;
-  readonly height: number;
-} {
-  if (bytes.byteLength < 24) {
-    return { isPng: false, isIhdr: false, width: 0, height: 0 };
-  }
-
-  for (let i = 0; i < PNG_SIGNATURE.length; i += 1) {
-    if (bytes[i] !== PNG_SIGNATURE[i]) {
-      return { isPng: false, isIhdr: false, width: 0, height: 0 };
-    }
-  }
-
-  const chunkType = String.fromCharCode(
-    bytes[12] ?? 0,
-    bytes[13] ?? 0,
-    bytes[14] ?? 0,
-    bytes[15] ?? 0,
-  );
-  const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
-  const width = view.getUint32(16, false);
-  const height = view.getUint32(20, false);
-
-  return {
-    isPng: true,
-    isIhdr: chunkType === 'IHDR',
-    width,
-    height,
-  };
 }
 
 function extractMetaContent(
@@ -164,7 +130,7 @@ describe('Production dist/ Contract — Routes, 1200x630 Raster OG PNGs, SEO & Z
       expect(bytes.byteLength, `${ogRoute} PNG too small`).toBeGreaterThan(4_000);
       expect(bytes.byteLength, `${ogRoute} PNG too large`).toBeLessThan(500_000);
 
-      const header = readPngHeader(bytes);
+      const header = parsePngDimensions(bytes);
       expect(header.isPng, `${ogRoute} missing PNG magic bytes`).toBe(true);
       expect(header.isIhdr, `${ogRoute} missing IHDR chunk`).toBe(true);
       expect(header.width, `${ogRoute} width must be 1200`).toBe(1200);
@@ -297,6 +263,21 @@ describe('Production dist/ Contract — Routes, 1200x630 Raster OG PNGs, SEO & Z
       if (ext === '.html') {
         expect(text, `Forbidden <style> tag in ${rel}`).not.toMatch(/<style\b/i);
         expect(text, `Forbidden inline style="" in ${rel}`).not.toMatch(/\sstyle\s*=/i);
+      }
+
+      if (ext === '.css') {
+        expect(text, `Physical directional margin/padding/border in ${rel}`).not.toMatch(
+          /\b(?:margin|padding|border|scroll-margin|scroll-padding)-(?:left|right)(?:-[a-z]+)?\s*:/i,
+        );
+        expect(text, `Physical border-radius corner in ${rel}`).not.toMatch(
+          /\bborder-(?:top|bottom)-(?:left|right)-radius\s*:/i,
+        );
+        expect(text, `Physical text-align left/right in ${rel}`).not.toMatch(
+          /\btext-align\s*:\s*(?:left|right)\b/i,
+        );
+        expect(text, `Physical float/clear left/right in ${rel}`).not.toMatch(
+          /\b(?:float|clear)\s*:\s*(?:left|right)\b/i,
+        );
       }
     }
   });

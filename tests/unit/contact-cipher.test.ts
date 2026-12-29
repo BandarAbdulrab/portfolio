@@ -7,6 +7,7 @@ import {
   containsRawEmail,
   decodeEmail,
   encodeEmailParts,
+  parseCipherDataset,
 } from '../../src/domain/contact-cipher.js';
 import { ProfileSchema } from '../../src/domain/schemas.js';
 
@@ -96,6 +97,53 @@ describe('contact-cipher', () => {
     expect(() =>
       decodeEmail({ xorKey: 90, offset: 19, userCodes: [], domainCodes: [1] }),
     ).toThrow();
+  });
+
+  it('parses cipher datasets strictly and rejects malformed or out-of-range tokens', () => {
+    const encoded = encodeEmailParts('alice.dev', 'example.test', 73, 17);
+    const parsed = parseCipherDataset({
+      cipherXor: String(encoded.xorKey),
+      cipherOffset: String(encoded.offset),
+      cipherUser: encoded.userCodes.join(','),
+      cipherDomain: encoded.domainCodes.join(','),
+    });
+    expect(parsed).toEqual(encoded);
+
+    // Rejects partial/corrupted tokens (must not silently filter out NaN)
+    expect(
+      parseCipherDataset({
+        cipherXor: '73',
+        cipherOffset: '17',
+        cipherUser: `${encoded.userCodes[0]},corrupted,${encoded.userCodes[1]}`,
+        cipherDomain: encoded.domainCodes.join(','),
+      }),
+    ).toBeNull();
+
+    // Rejects trailing garbage like "73abc" or out-of-range bounds
+    expect(
+      parseCipherDataset({
+        cipherXor: '73abc',
+        cipherOffset: '17',
+        cipherUser: encoded.userCodes.join(','),
+        cipherDomain: encoded.domainCodes.join(','),
+      }),
+    ).toBeNull();
+    expect(
+      parseCipherDataset({
+        cipherXor: '0',
+        cipherOffset: '17',
+        cipherUser: encoded.userCodes.join(','),
+        cipherDomain: encoded.domainCodes.join(','),
+      }),
+    ).toBeNull();
+    expect(
+      parseCipherDataset({
+        cipherXor: '73',
+        cipherOffset: '128',
+        cipherUser: encoded.userCodes.join(','),
+        cipherDomain: encoded.domainCodes.join(','),
+      }),
+    ).toBeNull();
   });
 
   it('detects raw email strings accurately without false positives on scoped packages or URLs', () => {

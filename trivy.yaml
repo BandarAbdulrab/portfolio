@@ -1,0 +1,7 @@
+# Trivy configuration for bandarabdulrab.dev CI supply-chain gate
+# Astro 7 depends on build-time `@img/sharp-*` binaries (libvips) under LGPL-3.0-or-later.
+# Zero LGPL/sharp code is bundled or shipped in the static `dist/` site output;
+# strong copyleft licenses (GPL, AGPL, SSPL, etc.) remain enforced at HIGH/CRITICAL.
+license:
+  ignored:
+    - LGPL-3.0-or-later

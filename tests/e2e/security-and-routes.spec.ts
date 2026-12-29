@@ -5,6 +5,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { promisify } from 'node:util';
 import { expect, test } from '@playwright/test';
+import { parsePngDimensions } from '../../src/domain/og-template.js';
 import {
   CANONICAL_ORIGIN,
   CV_PDF_ROUTE,
@@ -17,7 +18,6 @@ import {
 } from '../../src/domain/route-contract.js';
 
 const execFileAsync = promisify(execFile);
-const PNG_SIGNATURE = Uint8Array.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]);
 const HTML_CANONICAL_ROUTES = ['/', ...FLAGSHIP_SLUGS.map((slug) => projectRoute(slug))] as const;
 
 const REQUIRED_CSP_DIRECTIVES = [
@@ -52,32 +52,6 @@ function assertStrictSecurityHeaders(headers: Record<string, string>, label: str
   expect(headers['permissions-policy'], `${label}: Permissions-Policy`).toBe(
     'camera=(), microphone=(), geolocation=()',
   );
-}
-
-function readPngDimensions(bytes: Uint8Array): { isPng: boolean; width: number; height: number } {
-  if (bytes.byteLength < 24) {
-    return { isPng: false, width: 0, height: 0 };
-  }
-  for (let i = 0; i < PNG_SIGNATURE.length; i += 1) {
-    if (bytes[i] !== PNG_SIGNATURE[i]) {
-      return { isPng: false, width: 0, height: 0 };
-    }
-  }
-  const chunkType = String.fromCharCode(
-    bytes[12] ?? 0,
-    bytes[13] ?? 0,
-    bytes[14] ?? 0,
-    bytes[15] ?? 0,
-  );
-  if (chunkType !== 'IHDR') {
-    return { isPng: false, width: 0, height: 0 };
-  }
-  const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
-  return {
-    isPng: true,
-    width: view.getUint32(16, false),
-    height: view.getUint32(20, false),
-  };
 }
 
 async function runBudgetCli(
@@ -132,8 +106,13 @@ test.describe('Slice 7: Route Preservation, Strict CSP Option A Headers & JS Per
         expect(body.byteLength, `${route} non-empty PDF`).toBeGreaterThan(10_000);
       } else if (route === PRIMARY_OG_ROUTE || route.startsWith('/og/')) {
         expect(contentType, `${route} Content-Type`).toContain('image/png');
-        const png = readPngDimensions(body);
-        expect(png, `${route} 1200x630 PNG`).toEqual({ isPng: true, width: 1200, height: 630 });
+        const png = parsePngDimensions(body);
+        expect(png, `${route} 1200x630 PNG`).toEqual({
+          isPng: true,
+          isIhdr: true,
+          width: 1200,
+          height: 630,
+        });
       } else if (route === '/robots.txt') {
         expect(contentType, `${route} Content-Type`).toContain('text/plain');
         const text = body.toString('utf8');

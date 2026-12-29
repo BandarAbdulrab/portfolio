@@ -159,4 +159,29 @@ describe('Iteration 0: Pure Static CSP Option A & Build Contracts', () => {
     expect(encodedTraversal.statusCode).toBe(404);
     expect(encodedTraversal.filePath).toBe(path.join(distDir, '404.html'));
   });
+
+  it('pins all GitHub Actions in ci.yml to 40-char commit SHAs, configures trivy.yaml, declares zod, and enforces strict test:dist', async () => {
+    const ciRaw = await readFile(path.join(ROOT, '.github/workflows/ci.yml'), 'utf8');
+    const usesMatches = Array.from(ciRaw.matchAll(/^\s*-?\s*uses:\s*([^\s#]+)/gm)).map((m) => m[1]);
+    expect(usesMatches.length).toBeGreaterThanOrEqual(4);
+
+    for (const ref of usesMatches) {
+      expect(ref, `GitHub Action must be pinned to a 40-char commit SHA: ${ref}`).toMatch(
+        /^[A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+@[0-9a-f]{40}$/,
+      );
+    }
+
+    expect(ciRaw).not.toContain('trivy-action@0.30.0');
+    expect(ciRaw).toMatch(/trivy-config:\s*['"]?trivy\.yaml['"]?/);
+
+    const trivyRaw = await readFile(path.join(ROOT, 'trivy.yaml'), 'utf8');
+    expect(trivyRaw).toContain('LGPL-3.0-or-later');
+
+    const pkg = JSON.parse(await readFile(path.join(ROOT, 'package.json'), 'utf8')) as {
+      dependencies?: Record<string, string>;
+      scripts?: Record<string, string>;
+    };
+    expect(pkg.dependencies?.zod, 'zod must be declared explicitly in package.json').toBeTruthy();
+    expect(pkg.scripts?.['test:dist']).toBe('vitest run tests/unit/dist-contract.test.ts');
+  });
 });

@@ -156,6 +156,13 @@ test.describe('Iteration 0: Walking Skeleton, Strict CSP Option A & Zero-FOUC Th
             () => document.documentElement.scrollWidth - window.innerWidth,
           );
           expect(overflow).toBeLessThanOrEqual(0);
+
+          if (route.expectedStatus === 404) {
+            const main = page.locator('main');
+            await expect(main.locator('a[href="/"]')).toBeVisible();
+            await expect(main.locator('a[href="/#systems"]')).toBeVisible();
+            await expect(main.locator('button[data-command-palette-trigger]')).toBeVisible();
+          }
         }
 
         const axeResults = await new AxeBuilder({ page }).analyze();

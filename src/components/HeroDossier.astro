@@ -4,10 +4,11 @@ import type { Profile } from '../domain/schemas.js';
 
 export interface Props {
   profile: Profile;
+  flagshipCount: number;
   copy: UiCopy;
 }
 
-const { profile, copy } = Astro.props;
+const { profile, flagshipCount, copy } = Astro.props;
 ---
 
 <section aria-labelledby="hero-heading" class="pt-4 pb-16 sm:pt-8 sm:pb-20">
@@ -64,7 +65,7 @@ const { profile, copy } = Astro.props;
       >
         <div class="space-y-1">
           <p class="tabular-nums-mono text-xs font-medium uppercase tracking-wider text-[var(--status-verified)]">
-            Near-Term Target · KP / Magang
+            {copy.hero.statusBadge}
           </p>
           <p class="text-sm leading-relaxed text-[var(--text-secondary)]">
             {profile.careerGoalNear}
@@ -120,7 +121,7 @@ const { profile, copy } = Astro.props;
               Shipped
             </dt>
             <dd class="mt-1 tabular-nums-mono text-sm font-medium text-[var(--status-verified)]">
-              6 Systems
+              {flagshipCount} Systems
             </dd>
           </div>
         </dl>

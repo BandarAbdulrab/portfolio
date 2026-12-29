@@ -60,7 +60,7 @@ const totalFormatted = String(visuals.length).padStart(2, '0');
               class="inline-flex min-h-11 cursor-pointer items-center gap-1.5 rounded border border-[var(--border-strong)] bg-[var(--bg-surface)] px-3.5 py-1.5 text-xs font-medium text-[var(--text-primary)] transition-colors duration-150 hover:bg-[var(--bg-raised)]"
             >
               <span>Close</span>
-              <span class="sr-only">visual preview</span>
+              <span class="sr-only">{copy.lightbox.closeLabel.replace(/^Close\b/i, '')}</span>
               <span aria-hidden="true" class="tabular-nums-mono text-[var(--text-muted)]">
                 Esc
               </span>

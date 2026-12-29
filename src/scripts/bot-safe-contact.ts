@@ -1,4 +1,4 @@
-import { buildMailtoHref, decodeEmail, type EmailCipherPayload } from '../domain/contact-cipher.js';
+import { buildMailtoHref, decodeEmail, parseCipherDataset } from '../domain/contact-cipher.js';
 
 export interface MailtoEventDetail {
   readonly href: string;
@@ -6,30 +6,6 @@ export interface MailtoEventDetail {
 
 const DEFAULT_SUBJECT = 'Engineering Inquiry — bandarabdulrab.dev';
 const TOAST_DURATION_MS = 4500;
-
-function parseCodeList(raw: string | undefined): readonly number[] | null {
-  if (!raw) {
-    return null;
-  }
-  const parts = raw
-    .split(',')
-    .map((part) => Number.parseInt(part.trim(), 10))
-    .filter((num) => Number.isInteger(num));
-  return parts.length > 0 ? parts : null;
-}
-
-function readCipherPayload(root: HTMLElement): EmailCipherPayload | null {
-  const xorKey = Number.parseInt(root.dataset.cipherXor ?? '', 10);
-  const offset = Number.parseInt(root.dataset.cipherOffset ?? '', 10);
-  const userCodes = parseCodeList(root.dataset.cipherUser);
-  const domainCodes = parseCodeList(root.dataset.cipherDomain);
-
-  if (!Number.isInteger(xorKey) || !Number.isInteger(offset) || !userCodes || !domainCodes) {
-    return null;
-  }
-
-  return { xorKey, offset, userCodes, domainCodes };
-}
 
 export function initBotSafeContact(doc: Document = document): void {
   const roots = doc.querySelectorAll<HTMLElement>('[data-contact-root]');
@@ -66,7 +42,7 @@ export function initBotSafeContact(doc: Document = document): void {
     };
 
     const copyDecodedEmail = async (): Promise<void> => {
-      const payload = readCipherPayload(root);
+      const payload = parseCipherDataset(root.dataset);
       if (!payload) {
         showToast(failedMessage, true);
         return;
@@ -86,12 +62,18 @@ export function initBotSafeContact(doc: Document = document): void {
 
     if (composeBtn) {
       composeBtn.addEventListener('click', () => {
-        const payload = readCipherPayload(root);
+        const payload = parseCipherDataset(root.dataset);
         if (!payload) {
           showToast(failedMessage, true);
           return;
         }
-        const href = buildMailtoHref(payload, DEFAULT_SUBJECT);
+        let href: string;
+        try {
+          href = buildMailtoHref(payload, DEFAULT_SUBJECT);
+        } catch {
+          showToast(failedMessage, true);
+          return;
+        }
         const event = new CustomEvent<MailtoEventDetail>('portfolio:mailto', {
           detail: { href },
           bubbles: true,
@@ -106,13 +88,6 @@ export function initBotSafeContact(doc: Document = document): void {
 
     if (copyBtn) {
       copyBtn.addEventListener('click', () => {
-        void copyDecodedEmail();
-      });
-    }
-
-    if (doc.documentElement.dataset.contactCopyEventBound !== 'true') {
-      doc.documentElement.dataset.contactCopyEventBound = 'true';
-      window.addEventListener('portfolio:copy-email', () => {
         void copyDecodedEmail();
       });
     }

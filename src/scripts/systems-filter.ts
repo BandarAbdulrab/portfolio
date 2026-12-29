@@ -4,29 +4,6 @@ import {
   type ProjectFilterCategory,
 } from '../domain/project-filter.js';
 
-const ACTIVE_PILL_CLASSES = [
-  'bg-[var(--accent-solid)]',
-  'text-white',
-  'border-[var(--accent-solid)]',
-] as const;
-
-const INACTIVE_PILL_CLASSES = [
-  'bg-[var(--bg-surface)]',
-  'text-[var(--text-secondary)]',
-  'border-[var(--border-strong)]',
-] as const;
-
-function applyPillState(button: HTMLButtonElement, isActive: boolean): void {
-  button.setAttribute('aria-pressed', isActive ? 'true' : 'false');
-  if (isActive) {
-    button.classList.remove(...INACTIVE_PILL_CLASSES);
-    button.classList.add(...ACTIVE_PILL_CLASSES);
-  } else {
-    button.classList.remove(...ACTIVE_PILL_CLASSES);
-    button.classList.add(...INACTIVE_PILL_CLASSES);
-  }
-}
-
 function updateLiveCount(countEl: HTMLElement | null, visibleCount: number): void {
   if (!countEl) {
     return;
@@ -70,7 +47,7 @@ export function initSystemsFilter(doc: Document = document): void {
 
     for (const button of buttons) {
       const btnCategory = button.dataset.filterCategory ?? '';
-      applyPillState(button, btnCategory === activeCategory);
+      button.setAttribute('aria-pressed', btnCategory === activeCategory ? 'true' : 'false');
     }
 
     updateLiveCount(countEl, visibleCount);

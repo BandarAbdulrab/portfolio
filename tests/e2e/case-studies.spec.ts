@@ -290,11 +290,11 @@ test.describe('Slice 4: 6 Flagship Case Studies (/projects/[slug]) & Native <dia
     expect(pageErrors).toEqual([]);
   });
 
-  test('passes WCAG AA axe-core (0 critical/serious) and 0px horizontal overflow across all 6 case studies at 360px and 1440px in Dark & Light modes', async ({
-    browser,
-    baseURL,
-  }) => {
-    for (const theme of ['dark', 'light'] as const) {
+  for (const theme of ['dark', 'light'] as const) {
+    test(`passes WCAG AA axe-core (0 critical/serious) and 0px horizontal overflow across all 6 case studies at 360px and 1440px in ${theme} mode`, async ({
+      browser,
+      baseURL,
+    }) => {
       const context = await browser.newContext({
         colorScheme: theme,
         ...(baseURL ? { baseURL } : {}),
@@ -327,6 +327,6 @@ test.describe('Slice 4: 6 Flagship Case Studies (/projects/[slug]) & Native <dia
       }
 
       await context.close();
-    }
-  });
+    });
+  }
 });

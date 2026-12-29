@@ -183,5 +183,9 @@ describe('command-search', () => {
     }
 
     expect(scoreCommandItem(SAMPLE_ITEMS[0] as CommandItem, 'zzz-no-match')).toBe(0);
+    // Non-empty symbol-only queries must yield empty state, never all items
+    expect(scoreCommandItem(SAMPLE_ITEMS[0] as CommandItem, '!!!???///---')).toBe(0);
+    expect(searchCommandItems(SAMPLE_ITEMS, '!!!???///---')).toEqual([]);
+    expect(searchCommandItems(SAMPLE_ITEMS, '@@@')).toEqual([]);
   });
 });

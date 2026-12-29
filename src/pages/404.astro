@@ -1,31 +1,55 @@
 ---
+import { enCopy } from '../domain/i18n/en.js';
 import BaseLayout from '../layouts/BaseLayout.astro';
+
+const copy = enCopy;
 ---
 
 <BaseLayout
-  title="404 — Route Not Found | Bandar Abdulrab"
-  description="The requested route does not exist on bandarabdulrab.dev."
+  title={`${copy.notFound.code} — ${copy.notFound.heading} | Bandar Abdulrab`}
+  description={copy.notFound.body}
   canonicalPath="/404"
   noindex={true}
+  copy={copy}
 >
   <section class="border-t border-[var(--border-hairline)] pt-8">
     <p class="tabular-nums-mono text-xs tracking-widest uppercase text-[var(--accent-text)]">
-      404 / ROUTE NOT FOUND
+      {copy.notFound.code} / {copy.notFound.heading}
     </p>
     <h1 class="font-display mt-4 text-4xl leading-tight sm:text-6xl text-[var(--text-primary)]">
-      Nothing at this coordinate.
+      {copy.notFound.heading}
     </h1>
     <p class="mt-4 max-w-[65ch] text-base leading-relaxed text-[var(--text-secondary)]">
-      The document or case study you requested is not published at this path. Return to the main
-      engineering dossier to inspect all shipped systems.
+      {copy.notFound.body}
     </p>
-    <div class="mt-8">
+    <div class="mt-8 flex flex-wrap items-center gap-3">
       <a
         href="/"
-        class="inline-flex min-h-11 items-center rounded bg-[var(--accent-solid)] px-5 py-2.5 text-sm font-medium text-white hover:bg-[var(--accent-solid-hover)]"
+        class="inline-flex min-h-11 items-center rounded bg-[var(--accent-solid)] px-5 py-2.5 text-sm font-medium text-white no-underline transition-colors duration-150 hover:bg-[var(--accent-solid-hover)]"
       >
-        Return to Dossier
+        {copy.notFound.backHome}
       </a>
+      <a
+        href="/#systems"
+        class="inline-flex min-h-11 items-center rounded border border-[var(--border-strong)] bg-[var(--bg-surface)] px-4 py-2.5 text-sm font-medium text-[var(--text-primary)] no-underline transition-colors duration-150 hover:bg-[var(--bg-raised)]"
+      >
+        {copy.caseStudy.backToSystems}
+      </a>
+      <button
+        type="button"
+        data-command-palette-trigger
+        aria-haspopup="dialog"
+        aria-keyshortcuts="Control+K Meta+K"
+        class="inline-flex min-h-11 cursor-pointer items-center gap-2 rounded border border-[var(--border-strong)] bg-[var(--bg-surface)] px-4 py-2.5 text-sm font-medium text-[var(--text-secondary)] transition-colors duration-150 hover:bg-[var(--bg-raised)] hover:text-[var(--text-primary)]"
+      >
+        <span>{copy.nav.searchTrigger}</span>
+        <kbd
+          aria-hidden="true"
+          class="rounded border border-[var(--border-hairline)] bg-[var(--bg-raised)] px-1.5 py-0.5 tabular-nums-mono text-[0.7rem] text-[var(--text-muted)]"
+        >
+          {copy.nav.searchShortcut}
+        </kbd>
+      </button>
     </div>
   </section>
 </BaseLayout>

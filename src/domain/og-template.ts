@@ -118,7 +118,8 @@ function buildReceiptCell(
   );
 }
 
-export function buildHomeOgCard(profile: Profile, flagshipCount: number): SatoriNode {
+export function buildHomeOgCard(profile: Profile, flagshipCount: number, labCount = 5): SatoriNode {
+  const canonicalHost = new URL(profile.canonicalOrigin).host;
   return el(
     'div',
     {
@@ -181,7 +182,7 @@ export function buildHomeOgCard(profile: Profile, flagshipCount: number): Satori
                   fontWeight: 400,
                   color: PALETTE.textMuted,
                 },
-                'bandarabdulrab.dev',
+                canonicalHost,
               ),
             ],
           ),
@@ -247,7 +248,7 @@ export function buildHomeOgCard(profile: Profile, flagshipCount: number): Satori
             [
               buildReceiptCell(
                 'Shipped Systems',
-                `${flagshipCount} Flagship · 5 Labs`,
+                `${flagshipCount} Flagship · ${labCount} Labs`,
                 false,
                 false,
               ),
@@ -281,6 +282,7 @@ export function buildProjectOgCard(project: FlagshipProject, profile: Profile): 
   const topMetrics = project.metrics.slice(0, 3);
   const stackLine = formatFooterStack(project.stack);
   const titleFontSize = project.title.length > 54 ? 52 : 58;
+  const canonicalHost = new URL(profile.canonicalOrigin).host;
 
   return el(
     'div',
@@ -439,7 +441,7 @@ export function buildProjectOgCard(project: FlagshipProject, profile: Profile): 
                       fontWeight: 500,
                       color: PALETTE.accentText,
                     },
-                    `bandarabdulrab.dev/projects/${project.slug}`,
+                    `${canonicalHost}/projects/${project.slug}`,
                   ),
                 ],
               ),
