@@ -254,3 +254,17 @@
   - `buildCommandIndex` emits `20` Zod-valid commands across the `5` canonical `CommandGroup` keys (with `2` locale-switch `navigate` commands in `'Actions'` falling back to `/`, `/id`, `/ar` on `/404`).
   - `validateSlingaManuscriptHonesty(project, locale)` and `scanTextForGuardrailViolations` enforce content honesty and banned-topic exclusions across EN, ID, and AR.
 - **Links:** `.gitattributes`, `src/domain/route-contract.ts`, `src/domain/i18n/*`, `src/domain/command-search.ts`, `src/domain/command-index.ts`, `src/domain/content-guardrails.ts`, `tests/unit/i18n-domain.test.ts`
+
+---
+
+### `[2026-12-30]` DL-015: `astro:content`-Free Static ES Overlay Resolver (`src/lib/localized-content.ts`) & Consolidated `dossier.json` Overlays
+- **Context / Trigger:** V2 Slice 2 (`T9-v2-localized-content`, `ac943d4`) authoring complete Indonesian (`id`) and Modern Standard Arabic (`ar`) content overlays (14 JSON files) and wiring build-time resolution testable directly inside plain Node Vitest (`vitest.config.ts`).
+- **Decision:**
+  1. Consolidate all 9 non-project collections (`profile`, `labs`, `benchmarks`, `credentials`, `education`, `languages`, `reading`, `milestones`, `stack`) into `src/content/i18n/{id,ar}/dossier.json` plus 6 `src/content/i18n/{id,ar}/projects/<slug>.json` files (`14` files total, zero `*credentials*.json` matching `.gitignore:12`, zero duplicated structural URLs/dimensions/ciphers/stack).
+  2. Implement `src/lib/localized-content.ts` with static ES JSON imports (leveraging `resolveJsonModule: true` from `astro/tsconfigs/base.json`) and eager module-init Zod 4 validation (`DossierOverlaySchema.parse` / `ProjectOverlaySchema.parse`), exposing pure canonical-in resolvers (`resolveLocalizedDossier`, `resolveLocalizedProject`, `resolveLocalizedProjects`, `resolveLocalizedHomeData`) that take canonical `DossierBundle` / `FlagshipProject[]` inputs from Astro's `getCollection(...)` in views (Slices 3–4) or canonical JSON fixtures in Vitest.
+- **Rejected Alternatives:**
+  - *Importing `astro:content` (statically or via literal `await import('astro:content')`) inside `src/lib/localized-content.ts`:* Vite's `import-analysis` plugin fails to resolve virtual `astro:content` imports inside plain Node Vitest, blocking direct unit testing of the real loader module.
+  - *Loading overlay JSONs via `node:fs/promises` + `process.cwd()`:* Loses Vite 8 HMR, adds path fragility across bundled build chunks, and hides missing overlay files until runtime instead of failing at TS/Vite compile time.
+- **Invariants Created:**
+  - `tests/unit/i18n-contract.test.ts` mechanically enforces exact 14-file inventory, zero `*credentials*.json`, zero duplicated `https://`/`/images/`/`contactCipher`/`ogImagePath`, static ES import purity (zero `node:fs`/`process.cwd`/`astro:` in `src/lib/localized-content.ts`), 100% Zod/key/array-length/optional-field parity, narrative non-verbatim EN + Arabic Unicode (`[\u0600-\u06FF]`), `(EN)` PDF labels across all 5 UI placements (incl. `CommandPalette`), and Slinga unpublished coursework manuscript honesty across EN, ID, and AR.
+- **Links:** `src/content/i18n/**`, `src/lib/localized-content.ts`, `tests/unit/i18n-contract.test.ts`

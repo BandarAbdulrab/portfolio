@@ -114,14 +114,14 @@
     {
       "id": "T9-v2-localized-content",
       "title": "V2 Slice 2: Full Indonesian (id) & Arabic (ar) Content Overlays",
-      "status": "pending",
+      "status": "passing",
       "acceptance_criteria": [
         "Complete id and ar dossier.json (no *credentials*.json) + 6 projects/<slug>.json overlays validate cleanly under strict Zod 4 schemas with full key/array/optional-field parity",
         "src/lib/localized-content.ts uses static ES JSON imports to merge canonical structural invariants with locale overlays without duplicating URLs, dimensions, or contactCipher",
         "Vitest i18n-contract tests verify narrative non-verbatim-EN + Arabic Unicode, (EN) PDF labels across all 5 placements, and Slinga honesty across all 3 locales"
       ],
       "verify_cmd": "powershell -File scripts/agent/verify.ps1",
-      "commit_sha": null
+      "commit_sha": "ac943d4"
     },
     {
       "id": "T10-v2-arabic-typography-chrome",
