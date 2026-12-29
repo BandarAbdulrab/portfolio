@@ -57,6 +57,10 @@ const LINK_KIND_BADGE: Readonly<Record<ProjectLinkKind, string>> = {
 <BaseLayout
   title={`${project.shortTitle} — ${profile.brandName}`}
   description={project.tagline}
+  canonicalPath={projectRoute(project.slug)}
+  ogImagePath={project.ogImagePath}
+  ogType="article"
+  project={project}
   profile={profile}
   copy={copy}
 >

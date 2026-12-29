@@ -3,20 +3,38 @@ import { getCollection } from 'astro:content';
 import CommandPalette from '../components/CommandPalette.astro';
 import Footer from '../components/Footer.astro';
 import Header from '../components/Header.astro';
+import SeoHead from '../components/SeoHead.astro';
 import { buildCommandIndex } from '../domain/command-index.js';
 import { enCopy, type UiCopy } from '../domain/i18n/en.js';
+import { PRIMARY_OG_ROUTE } from '../domain/route-contract.js';
 import type { FlagshipProject, Profile } from '../domain/schemas.js';
 import '../styles/global.css';
 
 export interface Props {
   title: string;
   description: string;
+  canonicalPath?: string;
+  ogImagePath?: string;
+  ogImageAlt?: string;
+  ogType?: 'website' | 'article';
+  noindex?: boolean;
+  project?: FlagshipProject;
   profile?: Profile;
   projects?: readonly FlagshipProject[];
   copy?: UiCopy;
 }
 
-const { title, description, copy = enCopy } = Astro.props;
+const {
+  title,
+  description,
+  canonicalPath = Astro.url.pathname,
+  ogImagePath = PRIMARY_OG_ROUTE,
+  ogImageAlt,
+  ogType = 'website',
+  noindex = false,
+  project,
+  copy = enCopy,
+} = Astro.props;
 
 let resolvedProfile = Astro.props.profile;
 if (!resolvedProfile) {
@@ -49,6 +67,17 @@ const commandItems = buildCommandIndex({
     <script is:inline src="/theme-init.js"></script>
     <title>{title}</title>
     <meta name="description" content={description} />
+    <SeoHead
+      title={title}
+      description={description}
+      canonicalPath={canonicalPath}
+      ogImagePath={ogImagePath}
+      ogType={ogType}
+      noindex={noindex}
+      profile={resolvedProfile}
+      {...(ogImageAlt !== undefined ? { ogImageAlt } : {})}
+      {...(project !== undefined ? { project } : {})}
+    />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
   </head>
   <body class="flex min-h-dvh flex-col">

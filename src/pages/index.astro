@@ -54,7 +54,11 @@ const stack = sortFlagshipProjects(stackEntries.map((entry) => entry.data));
 <BaseLayout
   title={`${profile.brandName} — Software & Systems Engineering Dossier`}
   description={profile.tagline}
+  canonicalPath="/"
+  ogImagePath="/og-card.png"
+  ogType="website"
   profile={profile}
+  projects={projects}
   copy={enCopy}
 >
   <HeroDossier profile={profile} copy={enCopy} />
