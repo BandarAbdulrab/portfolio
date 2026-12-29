@@ -234,6 +234,29 @@ describe('media & document asset contracts (Slice 2)', () => {
     }
   });
 
+  it('includes a standalone SIL OFL 1.1 notice covering all committed .woff Satori font files (MED-01)', async () => {
+    const fontsDir = path.join(ROOT, 'src/assets/fonts');
+    const diskEntries = await readdir(fontsDir);
+    const woffFiles = diskEntries.filter((name) => name.endsWith('.woff')).sort();
+    expect(woffFiles).toHaveLength(5);
+
+    const noticePath = path.join(fontsDir, 'OFL-LICENSES.txt');
+    const noticeText = await readFile(noticePath, 'utf8');
+
+    expect(noticeText).toContain('SIL OPEN FONT LICENSE Version 1.1');
+    expect(noticeText).toContain('The Instrument Serif Project Authors');
+    expect(noticeText).toContain('The Plus Jakarta Sans Project Authors');
+    expect(noticeText).toContain('The JetBrains Mono Project Authors');
+
+    for (const fontFile of woffFiles) {
+      expect(noticeText, `OFL-LICENSES.txt must inventory ${fontFile}`).toContain(fontFile);
+    }
+
+    expect(scanTextForGuardrailViolations(noticeText, 'src/assets/fonts/OFL-LICENSES.txt')).toEqual(
+      [],
+    );
+  });
+
   it('rejects portrait or lab records missing image dimensions under Zod 4 strict schemas', async () => {
     const profileEntries = await readJsonFile<Record<string, unknown>[]>(
       'src/content/profile.json',

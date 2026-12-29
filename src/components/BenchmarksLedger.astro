@@ -34,7 +34,7 @@ const headers = copy.benchmarksTable;
   </div>
 
   <div class="mt-8 overflow-hidden rounded border border-[var(--border-hairline)] bg-[var(--bg-surface)]">
-    <table class="w-full border-collapse text-start">
+    <table class="block w-full border-collapse text-start md:table">
       <thead class="sr-only md:not-sr-only md:table-header-group md:bg-[var(--bg-raised)]">
         <tr class="border-b border-[var(--border-hairline)]">
           <th
@@ -84,7 +84,7 @@ const headers = copy.benchmarksTable;
                 >
                   {headers.system}
                 </span>
-                <span class="font-semibold text-sm text-[var(--text-primary)] break-words">
+                <span class="font-semibold text-sm text-[var(--text-primary)] editorial-wrap">
                   {row.systemName}
                 </span>
               </td>
@@ -129,13 +129,13 @@ const headers = copy.benchmarksTable;
                 {row.projectSlug ? (
                   <a
                     href={projectRoute(row.projectSlug)}
-                    class="inline-flex min-h-11 items-center gap-1 whitespace-nowrap tabular-nums-mono text-xs font-medium text-[var(--accent-text)] underline-offset-4 hover:underline md:min-h-0"
+                    class="inline-flex min-h-11 items-center gap-1 tabular-nums-mono text-xs font-medium text-[var(--accent-text)] underline-offset-4 hover:underline md:min-h-6 md:whitespace-nowrap"
                   >
                     <span>{headers.inspectAction}</span>
                     <span aria-hidden="true">→</span>
                   </a>
                 ) : (
-                  <span class="whitespace-nowrap tabular-nums-mono text-xs text-[var(--text-muted)]">
+                  <span class="tabular-nums-mono text-xs text-[var(--text-muted)] md:whitespace-nowrap">
                     {headers.selfLabel}
                   </span>
                 )}

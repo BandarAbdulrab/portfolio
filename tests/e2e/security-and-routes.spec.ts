@@ -1,6 +1,7 @@
 import { execFile } from 'node:child_process';
 import { randomBytes } from 'node:crypto';
-import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
+import { mkdtemp, readdir, readFile, rm, writeFile } from 'node:fs/promises';
+import http from 'node:http';
 import os from 'node:os';
 import path from 'node:path';
 import { promisify } from 'node:util';
@@ -52,6 +53,47 @@ function assertStrictSecurityHeaders(headers: Record<string, string>, label: str
   expect(headers['permissions-policy'], `${label}: Permissions-Policy`).toBe(
     'camera=(), microphone=(), geolocation=()',
   );
+  expect(headers['cross-origin-opener-policy'], `${label}: Cross-Origin-Opener-Policy`).toBe(
+    'same-origin',
+  );
+}
+
+function sendRawHttpPath(
+  baseURL: string,
+  rawPath: string,
+): Promise<{ statusCode: number; headers: Record<string, string>; body: string }> {
+  return new Promise((resolve, reject) => {
+    const parsed = new URL(baseURL);
+    const req = http.request(
+      {
+        hostname: parsed.hostname,
+        port: Number(parsed.port || 80),
+        path: rawPath,
+        method: 'GET',
+      },
+      (res) => {
+        const chunks: Buffer[] = [];
+        res.on('data', (chunk: Buffer) => chunks.push(chunk));
+        res.on('end', () => {
+          const headers: Record<string, string> = {};
+          for (const [key, value] of Object.entries(res.headers)) {
+            if (typeof value === 'string') {
+              headers[key.toLowerCase()] = value;
+            } else if (Array.isArray(value)) {
+              headers[key.toLowerCase()] = value.join(', ');
+            }
+          }
+          resolve({
+            statusCode: res.statusCode ?? 0,
+            headers,
+            body: Buffer.concat(chunks).toString('utf8'),
+          });
+        });
+      },
+    );
+    req.on('error', reject);
+    req.end();
+  });
 }
 
 async function runBudgetCli(
@@ -76,6 +118,7 @@ async function runBudgetCli(
 test.describe('Slice 7: Route Preservation, Strict CSP Option A Headers & JS Performance Budget', () => {
   test('serves all 18 contracted routes with 200 OK, verified MIME/payloads, strict security headers, and enforces 404/405/traversal guards', async ({
     request,
+    baseURL,
   }) => {
     // Verify raw vercel.json retains upgrade-insecure-requests (stripped only on localhost HTTP)
     const rawVercel = await readFile(path.resolve(process.cwd(), 'vercel.json'), 'utf8');
@@ -98,6 +141,9 @@ test.describe('Slice 7: Route Preservation, Strict CSP Option A Headers & JS Per
       assertStrictSecurityHeaders(headers, route);
 
       const contentType = headers['content-type'] ?? '';
+      expect(headers['cache-control'] ?? '', `${route} must not be immutable`).not.toContain(
+        'immutable',
+      );
       const body = await response.body();
 
       if (route === RESUME_PDF_ROUTE || route === CV_PDF_ROUTE) {
@@ -143,6 +189,28 @@ test.describe('Slice 7: Route Preservation, Strict CSP Option A Headers & JS Per
     expect(traversalRes.status()).toBe(404);
     assertStrictSecurityHeaders(traversalRes.headers(), 'traversal');
     expect(await traversalRes.text()).not.toContain('bandarabdulrab-portfolio-v2');
+
+    // LOW-02: content-hashed /_astro/* assets must carry immutable Cache-Control
+    const astroFiles = (await readdir(path.resolve(process.cwd(), 'dist/_astro'))).filter(
+      (f) => f.endsWith('.css') || f.endsWith('.js'),
+    );
+    expect(astroFiles.length).toBeGreaterThan(0);
+    const astroAssetPath = `/_astro/${astroFiles[0]}`;
+    const astroRes = await request.get(astroAssetPath);
+    expect(astroRes.status(), astroAssetPath).toBe(200);
+    assertStrictSecurityHeaders(astroRes.headers(), astroAssetPath);
+    expect(astroRes.headers()['cache-control'], `${astroAssetPath} Cache-Control`).toBe(
+      'public, max-age=31536000, immutable',
+    );
+
+    // LOW-03: protocol-relative request line must return 404 with strict security headers and no redirect
+    const protocolRelativeRes = await sendRawHttpPath(
+      baseURL ?? 'http://127.0.0.1:4321',
+      '//evil.example.com',
+    );
+    expect(protocolRelativeRes.statusCode).toBe(404);
+    expect(protocolRelativeRes.headers.location).toBeUndefined();
+    assertStrictSecurityHeaders(protocolRelativeRes.headers, '//evil.example.com');
   });
 
   test('loads all 7 canonical HTML routes with 0 console errors/warnings, 0 CSP violations, 0 third-party requests, 0 cookies, and 0px overflow across 360px-1440px', async ({
@@ -208,6 +276,77 @@ test.describe('Slice 7: Route Preservation, Strict CSP Option A Headers & JS Per
     expect(externalRequests).toEqual([]);
     expect(consoleIssues).toEqual([]);
     expect(pageErrors).toEqual([]);
+  });
+
+  test('prevents horizontal overflow at 375px + 200% OS font scaling (32px root) and meets WCAG 2.2 SC 2.5.8 24x24px desktop target sizing (HIGH-01 & MED-02)', async ({
+    browser,
+    baseURL,
+  }) => {
+    // 1. HIGH-01: 375x812 viewport under 200% OS font scale (standard: 32px, fixed: 26px)
+    const scaledContext = await browser.newContext({
+      viewport: { width: 375, height: 812 },
+      ...(baseURL ? { baseURL } : {}),
+    });
+    const scaledPage = await scaledContext.newPage();
+    const cdp = await scaledContext.newCDPSession(scaledPage);
+    await cdp.send('Page.setFontSizes', { fontSizes: { standard: 32, fixed: 26 } });
+
+    for (const route of HTML_CANONICAL_ROUTES) {
+      const response = await scaledPage.goto(route, { waitUntil: 'networkidle' });
+      expect(response?.status(), `200 OK at 200% font scale on ${route}`).toBe(200);
+
+      const metrics = await scaledPage.evaluate(() => ({
+        rootFontSize: Number.parseFloat(getComputedStyle(document.documentElement).fontSize),
+        innerWidth: window.innerWidth,
+        scrollWidth: document.documentElement.scrollWidth,
+      }));
+      expect(metrics.rootFontSize, `root font size on ${route}`).toBe(32);
+      expect(
+        metrics.scrollWidth - metrics.innerWidth,
+        `${route} horizontal overflow at 375px + 200% OS font scale (scrollWidth=${metrics.scrollWidth}, innerWidth=${metrics.innerWidth})`,
+      ).toBeLessThanOrEqual(0);
+    }
+    await scaledContext.close();
+
+    // 2. MED-02: Every visible interactive control at 1440x900 meets WCAG 2.2 SC 2.5.8 (>= 24x24px)
+    const desktopContext = await browser.newContext({
+      viewport: { width: 1440, height: 900 },
+      ...(baseURL ? { baseURL } : {}),
+    });
+    const desktopPage = await desktopContext.newPage();
+    await desktopPage.goto('/', { waitUntil: 'networkidle' });
+
+    const undersizedTargets = await desktopPage.evaluate(() => {
+      const controls = Array.from(document.querySelectorAll<HTMLElement>('a[href], button'));
+      const failures: Array<{ text: string; width: number; height: number }> = [];
+      for (const el of controls) {
+        if (el.classList.contains('skip-link') || el.closest('dialog:not([open])')) {
+          continue;
+        }
+        const style = getComputedStyle(el);
+        if (style.display === 'none' || style.visibility === 'hidden') {
+          continue;
+        }
+        const rect = el.getBoundingClientRect();
+        if (rect.width === 0 && rect.height === 0) {
+          continue;
+        }
+        if (rect.width < 24 || rect.height < 24) {
+          failures.push({
+            text: (el.textContent ?? el.getAttribute('aria-label') ?? '').trim().slice(0, 50),
+            width: Math.round(rect.width * 10) / 10,
+            height: Math.round(rect.height * 10) / 10,
+          });
+        }
+      }
+      return failures;
+    });
+
+    expect(
+      undersizedTargets,
+      `Desktop interactive controls below 24x24px: ${JSON.stringify(undersizedTargets)}`,
+    ).toEqual([]);
+    await desktopContext.close();
   });
 
   test('enforces < 10 KiB gzipped total client JS budget via scripts/check-budgets.mjs and rejects over-budget or empty builds', async () => {

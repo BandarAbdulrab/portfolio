@@ -45,7 +45,7 @@ const sub = copy.backgroundSubsections;
   </div>
 
   <div class="mt-8 grid gap-8 lg:grid-cols-12">
-    <div class="space-y-8 lg:col-span-7">
+    <div class="min-w-0 space-y-8 lg:col-span-7">
       <div class="rounded border border-[var(--border-hairline)] bg-[var(--bg-surface)] p-5 sm:p-6">
         <h3 class="tabular-nums-mono text-xs font-medium uppercase tracking-widest text-[var(--accent-text)]">
           {sub.education}
@@ -101,7 +101,7 @@ const sub = copy.backgroundSubsections;
                       href={cred.verifyUrl}
                       target="_blank"
                       rel="noopener noreferrer"
-                      class="inline-flex min-h-11 items-center tabular-nums-mono text-xs font-medium text-[var(--accent-text)] underline-offset-4 hover:underline sm:min-h-0"
+                      class="inline-flex min-h-11 items-center tabular-nums-mono text-xs font-medium text-[var(--accent-text)] underline-offset-4 hover:underline sm:min-h-6"
                     >
                       Verify Credential ↗
                     </a>
@@ -138,7 +138,7 @@ const sub = copy.backgroundSubsections;
       </div>
     </div>
 
-    <div class="space-y-8 lg:col-span-5">
+    <div class="min-w-0 space-y-8 lg:col-span-5">
       <div class="rounded border border-[var(--border-hairline)] bg-[var(--bg-surface)] p-5 sm:p-6">
         <h3 class="tabular-nums-mono text-xs font-medium uppercase tracking-widest text-[var(--accent-text)]">
           {sub.stack}
@@ -170,12 +170,14 @@ const sub = copy.backgroundSubsections;
         <dl class="mt-4 divide-y divide-[var(--border-hairline)]">
           {
             languages.map((lang) => (
-              <div class="grid grid-cols-[1fr_auto] items-baseline gap-x-2 gap-y-1 py-3 first:pt-0 last:pb-0">
-                <dt class="text-sm font-semibold text-[var(--text-primary)]">{lang.name}</dt>
-                <dd class="tabular-nums-mono text-xs font-medium text-[var(--accent-text)]">
+              <div class="flex flex-wrap items-baseline justify-between gap-x-2 gap-y-1 py-3 first:pt-0 last:pb-0">
+                <dt class="text-sm font-semibold text-[var(--text-primary)] editorial-wrap">
+                  {lang.name}
+                </dt>
+                <dd class="tabular-nums-mono text-xs font-medium text-[var(--accent-text)] editorial-wrap">
                   {lang.proficiency}
                 </dd>
-                <dd class="col-span-2 text-xs text-[var(--text-muted)]">{lang.detail}</dd>
+                <dd class="w-full text-xs text-[var(--text-muted)] editorial-wrap">{lang.detail}</dd>
               </div>
             ))
           }
@@ -198,7 +200,7 @@ const sub = copy.backgroundSubsections;
                     href={item.url}
                     target="_blank"
                     rel="noopener noreferrer"
-                    class="inline-flex min-h-11 items-center text-sm font-semibold text-[var(--accent-text)] underline-offset-4 hover:underline sm:min-h-0"
+                    class="inline-flex min-h-11 items-center text-sm font-semibold text-[var(--accent-text)] underline-offset-4 hover:underline sm:min-h-6"
                   >
                     {item.title} ↗
                   </a>

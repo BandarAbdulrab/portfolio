@@ -178,3 +178,21 @@
   - `tests/unit/dist-contract.test.ts` enforces zero physical directional CSS rules in compiled `dist/_astro/*.css`.
   - Total client JS shrank from `5.86 KiB` → **`5.63 KiB` (`5,760 B`) gzipped** across 7 files (`4.38 KiB` headroom under `< 10 KiB`).
 - **Links:** `.github/workflows/ci.yml`, `trivy.yaml`, `package.json`, `src/styles/global.css`, `src/scripts/command-palette.ts`, `src/domain/command-search.ts`, `src/domain/contact-cipher.ts`, `src/lib/og-render.ts`, `src/components/SystemsIndex.astro`, `src/components/Header.astro`, `src/pages/404.astro`
+
+---
+
+### `[2026-12-30]` DL-011: Pre-Launch Audit Hardening — `200%` OS Font Reflow, `24px` Desktop Targets, SIL OFL 1.1 Notice, Edge Caching/COOP & `--ignore-scripts`
+- **Context / Trigger:** Final Gate 2 (`pre-launch-audit`, saved privately under gitignored `.local/security-audits/`) returned `CONDITIONAL GO` with 0 Critical blockers and 7 hardening items (`HIGH-01`, `MED-01..03`, `LOW-01..03`).
+- **Decision:**
+  1. **WCAG 2.2 Reflow (`375px` + `200%` OS font scaling, `32px` root):** Add `flex-wrap` + shrinkable brand/control groups in `src/components/Header.astro`, switch mobile `BenchmarksLedger.astro` `<table>` to `block md:table` with `md:whitespace-nowrap`, and add `min-w-0` + wrapping flex rows (preserving valid `<dl> > <div> > <dt>/<dd>` semantics) in `src/components/BackgroundLedger.astro` and `src/components/BotSafeContact.astro`.
+  2. **WCAG 2.2 SC 2.5.8 Target Size:** Upgrade desktop standalone action links in `BenchmarksLedger.astro`, `SupportingLabs.astro`, and `BackgroundLedger.astro` from `md:min-h-0`/`sm:min-h-0` to `md:min-h-6`/`sm:min-h-6` (`24px`), retaining `min-h-11` (`44px`) on mobile.
+  3. **Font License & Ops Readiness:** Add standalone SIL OFL 1.1 notice (`src/assets/fonts/OFL-LICENSES.txt`) covering all 5 committed `.woff` Satori font binaries and author static-edge `docs/RUNBOOK.md` (1-click Vercel rollback, `da52a11` v1 baseline, CDN failover header mapping, Rumahweb DNS/HSTS invariants, and synthetic monitoring).
+  4. **Supply-Chain & Edge Headers:** Switch CI/POSIX installs to `npm ci --ignore-scripts` (`.github/workflows/ci.yml`, `scripts/agent/verify.sh`), add `Cross-Origin-Opener-Policy: same-origin` on `/(.*)` and `Cache-Control: public, max-age=31536000, immutable` strictly on `/_astro/(.*)` in `vercel.json`, and harden `tests/e2e/static-server.mjs` to reject protocol-relative `//...` request lines (`404`, no `Location` redirect) and mirror `/_astro/(.*)` cache headers.
+- **Rejected Alternatives:**
+  - *Applying `overflow-x: hidden` on `<body>` to mask `200%` zoom overflow:* Clips text off-screen and violates WCAG 2.2 SC 1.4.10 Reflow.
+  - *Forcing `44px` height on desktop ledger links:* Inflates Swiss ledger row density unnecessarily when `24px` (`min-h-6`) cleanly satisfies WCAG 2.2 SC 2.5.8 on desktop while mobile keeps `44px` (`min-h-11`).
+  - *Setting global `Cross-Origin-Resource-Policy: same-origin` or `Cache-Control: immutable` on `/docs/*.pdf` / `/og-card.png`:* Risks breaking cross-origin social/OG card embedding and prevents timely updates to Resume/CV PDFs and OG images.
+- **Invariants Created:**
+  - `tests/e2e/security-and-routes.spec.ts` mechanically enforces `0px` horizontal overflow across all 7 canonical routes at `375×812` + `32px` root (`Page.setFontSizes`), `>= 24×24px` across all visible desktop interactive controls at `1440×900`, `COOP: same-origin` on all routes, immutable `Cache-Control` strictly on `/_astro/*`, and `404` on raw `GET //evil.example.com`.
+  - `tests/unit/assets-contract.test.ts` enforces `OFL-LICENSES.txt` parity with all 5 `.woff` files; `tests/unit/smoke.test.ts` locks `--ignore-scripts`, `docs/RUNBOOK.md`, and `vercel.json` `COOP`/caching rules.
+- **Links:** `src/components/Header.astro`, `src/components/BenchmarksLedger.astro`, `src/components/SupportingLabs.astro`, `src/components/BackgroundLedger.astro`, `src/components/BotSafeContact.astro`, `src/assets/fonts/OFL-LICENSES.txt`, `docs/RUNBOOK.md`, `.github/workflows/ci.yml`, `scripts/agent/verify.sh`, `vercel.json`, `tests/e2e/static-server.mjs`

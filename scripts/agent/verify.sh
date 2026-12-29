@@ -32,7 +32,7 @@ if [ -f "package.json" ]; then
     if [ "$RUNNER" = "pnpm" ]; then
       run_check "Install JS deps" pnpm install --frozen-lockfile
     elif [ -f "package-lock.json" ]; then
-      run_check "Install JS deps" npm ci
+      run_check "Install JS deps" npm ci --ignore-scripts
     fi
   fi
 

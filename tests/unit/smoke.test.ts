@@ -107,6 +107,30 @@ describe('Iteration 0: Pure Static CSP Option A & Build Contracts', () => {
     const permissionsPolicy = headerMap.get('permissions-policy');
     expect(permissionsPolicy).toBe('camera=(), microphone=(), geolocation=()');
     expect(permissionsPolicy).not.toContain('interest-cohort');
+
+    // LOW-02: COOP same-origin on global rule, never global CORP same-origin (breaks OG embeds)
+    expect(headerMap.get('cross-origin-opener-policy')).toBe('same-origin');
+    expect(headerMap.has('cross-origin-resource-policy')).toBe(false);
+
+    // LOW-02: Immutable caching strictly for content-hashed /_astro/* assets
+    const astroRule = config.headers?.find((rule) => rule.source === '/_astro/(.*)');
+    expect(astroRule, 'vercel.json must define /_astro/(.*) Cache-Control rule').toBeDefined();
+    const astroHeaderMap = new Map(
+      (astroRule?.headers ?? []).map((entry) => [entry.key.toLowerCase(), entry.value]),
+    );
+    expect(astroHeaderMap.get('cache-control')).toBe('public, max-age=31536000, immutable');
+
+    // Mutable HTML, PDFs, and OG images must NOT carry immutable caching
+    expect(headerMap.get('cache-control') ?? '').not.toContain('immutable');
+    const mutableImmutableRules = (config.headers ?? []).filter(
+      (rule) =>
+        rule.source !== '/_astro/(.*)' &&
+        rule.headers.some(
+          (h) =>
+            h.key.toLowerCase() === 'cache-control' && h.value.toLowerCase().includes('immutable'),
+        ),
+    );
+    expect(mutableImmutableRules).toEqual([]);
   });
 
   it('configures Astro 7 with canonical site, trailingSlash=never, inlineStylesheets=never, and @tailwindcss/vite', async () => {
@@ -158,6 +182,11 @@ describe('Iteration 0: Pure Static CSP Option A & Build Contracts', () => {
     const encodedTraversal = await resolveStaticPath(distDir, '/%2e%2e/package.json');
     expect(encodedTraversal.statusCode).toBe(404);
     expect(encodedTraversal.filePath).toBe(path.join(distDir, '404.html'));
+
+    // LOW-03: protocol-relative paths must resolve to 404, never "/"
+    const protocolRelative = await resolveStaticPath(distDir, '//evil.example.com');
+    expect(protocolRelative.statusCode).toBe(404);
+    expect(protocolRelative.filePath).toBe(path.join(distDir, '404.html'));
   });
 
   it('pins all GitHub Actions in ci.yml to 40-char commit SHAs, configures trivy.yaml, declares zod, and enforces strict test:dist', async () => {
@@ -173,6 +202,24 @@ describe('Iteration 0: Pure Static CSP Option A & Build Contracts', () => {
 
     expect(ciRaw).not.toContain('trivy-action@0.30.0');
     expect(ciRaw).toMatch(/trivy-config:\s*['"]?trivy\.yaml['"]?/);
+
+    // LOW-01: CI and verify.sh must pass --ignore-scripts to npm ci
+    expect(ciRaw).toMatch(/^\s*run:\s*npm ci --ignore-scripts\s*$/m);
+    expect(ciRaw).not.toMatch(/^\s*run:\s*npm ci\s*$/m);
+
+    const verifyShRaw = await readFile(path.join(ROOT, 'scripts/agent/verify.sh'), 'utf8');
+    expect(verifyShRaw).toContain('npm ci --ignore-scripts');
+    expect(verifyShRaw).not.toMatch(/"Install JS deps"\s+npm ci\s*$/m);
+
+    // MED-03: Concrete production ops runbook must exist and cover rollback, failover, DNS & preserved routes
+    const runbookRaw = await readFile(path.join(ROOT, 'docs/RUNBOOK.md'), 'utf8');
+    expect(runbookRaw).toContain('bandarabdulrab.dev');
+    expect(runbookRaw).toMatch(/rollback/i);
+    expect(runbookRaw).toMatch(/failover/i);
+    expect(runbookRaw).toMatch(/Rumahweb/i);
+    expect(runbookRaw).toContain('/docs/Bandar_Abdulrab_Resume.pdf');
+    expect(runbookRaw).toContain('/docs/Bandar_Abdulrab_CV.pdf');
+    expect(runbookRaw).toContain('/og-card.png');
 
     const trivyRaw = await readFile(path.join(ROOT, 'trivy.yaml'), 'utf8');
     expect(trivyRaw).toContain('LGPL-3.0-or-later');

@@ -35,22 +35,13 @@ export function stripUpgradeInsecureRequests(cspValue) {
     .join('; ');
 }
 
-/**
- * Load global HTTP headers from vercel.json's `/(.*)` rule.
- * @param {string} vercelConfigPath
- * @param {{ stripUpgrade?: boolean }} [options]
- * @returns {Promise<Record<string, string>>}
- */
-export async function loadVercelHeaders(vercelConfigPath, { stripUpgrade = true } = {}) {
-  const raw = await readFile(vercelConfigPath, 'utf8');
-  const config = JSON.parse(raw);
-  const rules = Array.isArray(config.headers) ? config.headers : [];
-  const globalRule = rules.find((rule) => rule.source === '/(.*)');
+function extractHeadersForSource(rules, source, stripUpgrade) {
+  const rule = rules.find((entry) => entry.source === source);
   /** @type {Record<string, string>} */
   const headers = {};
 
-  if (globalRule && Array.isArray(globalRule.headers)) {
-    for (const entry of globalRule.headers) {
+  if (rule && Array.isArray(rule.headers)) {
+    for (const entry of rule.headers) {
       if (typeof entry.key !== 'string' || typeof entry.value !== 'string') {
         continue;
       }
@@ -63,6 +54,35 @@ export async function loadVercelHeaders(vercelConfigPath, { stripUpgrade = true 
   }
 
   return headers;
+}
+
+/**
+ * Load global HTTP headers from vercel.json's `/(.*)` rule.
+ * @param {string} vercelConfigPath
+ * @param {{ stripUpgrade?: boolean }} [options]
+ * @returns {Promise<Record<string, string>>}
+ */
+export async function loadVercelHeaders(vercelConfigPath, { stripUpgrade = true } = {}) {
+  const raw = await readFile(vercelConfigPath, 'utf8');
+  const config = JSON.parse(raw);
+  const rules = Array.isArray(config.headers) ? config.headers : [];
+  return extractHeadersForSource(rules, '/(.*)', stripUpgrade);
+}
+
+/**
+ * Load global `/(.*)` and content-hashed `/_astro/(.*)` headers from vercel.json.
+ * @param {string} vercelConfigPath
+ * @param {{ stripUpgrade?: boolean }} [options]
+ * @returns {Promise<{ globalHeaders: Record<string, string>; astroHeaders: Record<string, string> }>}
+ */
+export async function loadVercelHeaderSets(vercelConfigPath, { stripUpgrade = true } = {}) {
+  const raw = await readFile(vercelConfigPath, 'utf8');
+  const config = JSON.parse(raw);
+  const rules = Array.isArray(config.headers) ? config.headers : [];
+  return {
+    globalHeaders: extractHeadersForSource(rules, '/(.*)', stripUpgrade),
+    astroHeaders: extractHeadersForSource(rules, '/_astro/(.*)', stripUpgrade),
+  };
 }
 
 async function isFile(filePath) {
@@ -86,6 +106,10 @@ function isInsideRoot(rootDir, targetPath) {
 export async function resolveStaticPath(distDir, requestPathname) {
   const rootDir = path.resolve(distDir);
   const fallback404 = path.join(rootDir, '404.html');
+
+  if (typeof requestPathname !== 'string' || requestPathname.startsWith('//')) {
+    return { filePath: fallback404, statusCode: 404 };
+  }
 
   let decodedPath;
   try {
@@ -133,7 +157,10 @@ export async function startStaticServer({
   port = Number(process.env.PORT ?? 4321),
   host = process.env.HOST ?? '127.0.0.1',
 } = {}) {
-  const securityHeaders = await loadVercelHeaders(vercelConfigPath, { stripUpgrade: true });
+  const { globalHeaders: securityHeaders, astroHeaders } = await loadVercelHeaderSets(
+    vercelConfigPath,
+    { stripUpgrade: true },
+  );
 
   const server = http.createServer(async (req, res) => {
     try {
@@ -144,8 +171,19 @@ export async function startStaticServer({
         return;
       }
 
-      const url = new URL(req.url ?? '/', `http://${host}:${port}`);
-      const { filePath, statusCode } = await resolveStaticPath(distDir, url.pathname);
+      const rawUrl = req.url ?? '/';
+      let filePath;
+      let statusCode;
+      let isAstroAsset = false;
+
+      if (rawUrl.startsWith('//')) {
+        filePath = path.join(path.resolve(distDir), '404.html');
+        statusCode = 404;
+      } else {
+        const url = new URL(rawUrl, `http://${host}:${port}`);
+        ({ filePath, statusCode } = await resolveStaticPath(distDir, url.pathname));
+        isAstroAsset = statusCode === 200 && url.pathname.startsWith('/_astro/');
+      }
 
       if (!(await isFile(filePath))) {
         res.writeHead(404, { ...securityHeaders, 'Content-Type': 'text/plain; charset=utf-8' });
@@ -156,9 +194,12 @@ export async function startStaticServer({
       const ext = path.extname(filePath).toLowerCase();
       const contentType = MIME_TYPES[ext] ?? 'application/octet-stream';
       const body = await readFile(filePath);
+      const responseHeaders = isAstroAsset
+        ? { ...securityHeaders, ...astroHeaders }
+        : securityHeaders;
 
       res.writeHead(statusCode, {
-        ...securityHeaders,
+        ...responseHeaders,
         'Content-Type': contentType,
         'Content-Length': String(body.byteLength),
       });
