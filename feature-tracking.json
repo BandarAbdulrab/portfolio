@@ -78,14 +78,14 @@
     {
       "id": "T6-og-seo",
       "title": "Slice 6: Deterministic 1200x630 Raster PNG OG Cards, SEO & Route Contract",
-      "status": "not_started",
+      "status": "passing",
       "acceptance_criteria": [
         "Build-time Satori + Resvg emit valid 1200x630 PNGs at dist/og-card.png and dist/og/<slug>.png",
         "Every HTML page emits canonical link, per-page og:url, absolute raster og:image, and clean JSON-LD",
         "Dist contract test verifies all 10 preserved URLs and zero raw email matches across entire dist/"
       ],
       "verify_cmd": "powershell -File scripts/agent/verify.ps1",
-      "commit_sha": ""
+      "commit_sha": "78fdb73"
     },
     {
       "id": "T7-polish-audit",

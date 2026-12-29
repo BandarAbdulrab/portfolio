@@ -122,3 +122,21 @@
   - `src/domain/command-index.ts` remains 100% pure (zero `astro:*`/DOM imports, zero raw email literals).
   - Total site-wide gzipped client JS sits at `5.86 KiB` across 7 files (`command-palette.ts` + `command-search.ts` = `2.39 KiB` gz), keeping `> 4.1 KiB` headroom under the `< 10 KiB` budget.
 - **Links:** `src/domain/command-index.ts`, `src/components/CommandPalette.astro`, `src/scripts/command-palette.ts`, `src/components/Header.astro`, `src/layouts/BaseLayout.astro`, `tests/unit/command-index.test.ts`, `tests/e2e/command-palette.spec.ts`
+
+---
+
+### `[2026-12-29]` DL-008: Repo-Local Latin WOFF v1 Satori Buffers, Pure `og-template.ts` & CSP-Safe `application/ld+json`
+- **Context / Trigger:** Slice 6 (`T6-og-seo`, `78fdb73`) building deterministic `1200×630` raster PNG OG cards, per-page SEO metadata, XML sitemap, and `tests/unit/dist-contract.test.ts` under strict CSP Option A and zero third-party network calls.
+- **Decision:**
+  1. Stage 5 verified Latin `.woff` (v1) font buffers (`105.8 KiB` total) copied from `@fontsource/*` directly in `src/assets/fonts/` and read them via `path.resolve(process.cwd(), 'src/assets/fonts')` in build-time endpoints (`src/pages/og-card.png.ts` and `src/pages/og/[slug].png.ts` using `satori@0.67.2` + `@resvg/resvg-js@2.6.2`).
+  2. Keep `src/domain/og-template.ts` 100% pure (zero `astro:*`, DOM, or `node:fs` imports), using `formatFooterStack()` greedy width capping (`54` chars) + `flexShrink: 0` on canonical URLs so every card renders single-line Swiss editorial receipts and footers without wrapping or glyph tofu.
+  3. Emit `<script is:inline type="application/ld+json">` inside `src/components/SeoHead.astro` (`Person` on `/`, `CreativeWork` with `Person` author on `/projects/<slug>`, omitted + `noindex, nofollow` on `/404`), escaping `<` to `\u003c` and excluding all `email`/`telephone`/`mailto:` fields.
+  4. Generate `dist/sitemap.xml` via a 30-line static endpoint (`src/pages/sitemap.xml.ts`) driven by `FLAGSHIP_SLUGS` + `canonicalUrl()`.
+- **Rejected Alternatives:**
+  - *Passing `.woff2` files or reading deep `node_modules/@fontsource/*` paths via `import.meta.url`:* `satori`/`opentype.js` fails on `.woff2`, and `import.meta.url` breaks when Vite bundles Astro prerender chunks under `dist/`.
+  - *Runtime `@vercel/og` serverless functions:* Introduces cold starts, runtime compute, and Vercel adapter lock-in for 7 static pages.
+  - *`@astrojs/sitemap` integration:* Adds an unnecessary dependency and extra trailing-slash configuration surface compared to a 30-line `route-contract.ts`-backed endpoint.
+- **Invariants Created:**
+  - `tests/unit/dist-contract.test.ts` mechanically enforces all 10 preserved routes + 6 `/og/<slug>.png` + `/robots.txt` + `/sitemap.xml`, PNG 8-byte magic + exact `1200×630` IHDR + unique SHA-256 digests across all 7 cards, canonical/OG/Twitter/JSON-LD tags, zero inline `<style>`/`style=`, and a dist-wide zero raw email + guardrail scan across every emitted text artifact.
+  - Empirically confirmed via Playwright (`16/16` pass): `<script type="application/ld+json">` produces `0` CSP violations under `script-src 'self'`.
+- **Links:** `src/domain/og-template.ts`, `src/pages/og-card.png.ts`, `src/pages/og/[slug].png.ts`, `src/pages/sitemap.xml.ts`, `public/robots.txt`, `src/components/SeoHead.astro`, `tests/unit/dist-contract.test.ts`
