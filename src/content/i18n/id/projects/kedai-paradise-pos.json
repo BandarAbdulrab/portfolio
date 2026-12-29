@@ -1,0 +1,63 @@
+{
+  "slug": "kedai-paradise-pos",
+  "locale": "id",
+  "title": "Kedai Paradise — Sistem POS Web Cloud & Kontrol Keuangan 3-Pool",
+  "shortTitle": "Kedai Paradise POS",
+  "tagline": "POS restoran 3-tier PHP 8.2 / MySQL 3NF dengan akuntansi Rupiah 3-Pool atomik, snapshot struk beku, dan pertahanan berlapis OWASP.",
+  "yearRange": "2026 (Sep – Nov 2026)",
+  "role": "Ketua Tim, Lead Developer & QA Lead (kode produksi inti, arsitektur & QA)",
+  "problem": "Kedai Paradise (restoran lokal di Purbalingga) masih bergantung pada perhitungan pesanan manual, catatan pemasukan kertas, dan transfer QRIS statis tanpa pencatatan—sehingga tidak ada visibilitas atas biaya pokok per pesanan (HPP), durasi penyajian dapur, maupun alokasi laba bersih.",
+  "architecturePoints": [
+    "PHP 8.2 modular 3-tier (52 berkas sumber, 10.049 LOC) di atas 11 tabel InnoDB ternormalisasi (3NF) dengan kolom terhitung, batasan check, serta isolasi basis data ganda untuk memisahkan akun demo dan produksi.",
+    "Alokasi Dana 3-Pool berbasis bilangan bulat Rupiah atomik (Restok, Operasional, Laba Bersih dengan selisih tepat 0 Rupiah) dipadukan dengan snapshot modifier beku agar perubahan menu di masa depan tidak merusak struk historis.",
+    "Pertahanan berlapis OWASP: TLS 1.3, HSTS, CSP ketat, hashing kata sandi bcrypt, penguncian login 5 percobaan/15 menit, 100% prepared statement PDO, token CSRF HTTP/2, token checkout sekali pakai, RBAC sisi server, dan pengamanan injeksi formula CSV.",
+    "Artefak rekayasa SDLC lengkap: dokumen IEEE 830 SRS 62 halaman (Rev. D.2), prototipe Figma 26 layar, baseline SCM, dan lapisan kueri terpadu yang menjamin kesamaan mutlak Layar = Cetak/PDF = CSV."
+  ],
+  "honestyNotes": [
+    "Domain evaluasi mahasiswa sementara yang digunakan saat penilaian telah dipensiunkan secara sengaja; seluruh kode sumber, dokumentasi IEEE 830 SRS 62 halaman, log QA, dan prototipe Figma 26 layar tetap terbuka untuk diperiksa publik."
+  ],
+  "metrics": [
+    {
+      "label": "Lighthouse Seluler",
+      "value": "95 Perf / 95 A11y / 0 CLS",
+      "context": "Payload pihak pertama 7,2 KiB; nol luapan horizontal pada 360px"
+    },
+    {
+      "label": "Verifikasi QA",
+      "value": "114/114 LULUS",
+      "context": "54 pengujian manual + 48 ulasan sejawat + 12 pemeriksaan otomatis"
+    },
+    {
+      "label": "Integritas Keuangan",
+      "value": "0 Rupiah Selisih",
+      "context": "11/11 paritas tepat-byte antara Layar = Cetak/PDF = CSV"
+    },
+    {
+      "label": "Skala Basis Kode",
+      "value": "10.049 LOC",
+      "context": "52 berkas sumber PHP 8.2 modular, 11 tabel InnoDB"
+    }
+  ],
+  "visuals": [
+    {
+      "alt": "Dasbor kontrol keuangan Kedai Paradise yang menampilkan alokasi dana Rupiah 3-Pool dan analitik pesanan",
+      "caption": "Dasbor pemilik menampilkan Alokasi Dana 3-Pool secara langsung (Restok, Operasional, Laba Bersih) dengan selisih tepat 0 Rupiah."
+    },
+    {
+      "alt": "Antarmuka kasir POS Kedai Paradise dengan modifier menu dan ringkasan pesanan",
+      "caption": "Alur kasir POS yang merekam snapshot modifier beku dan token checkout sekali pakai."
+    },
+    {
+      "alt": "Diagram relasi entitas MySQL InnoDB 11 tabel 3NF untuk Kedai Paradise POS",
+      "caption": "Skema relasional InnoDB 11 tabel 3NF yang menerapkan foreign key, kolom terhitung, dan batasan check."
+    }
+  ],
+  "links": [
+    {
+      "label": "Repositori GitHub"
+    },
+    {
+      "label": "Prototipe Figma 26 Layar"
+    }
+  ]
+}

@@ -1,0 +1,171 @@
+{
+  "locale": "id",
+  "profile": {
+    "positioning": "Insinyur Perangkat Lunak & Sistem — Web Full-Stack, Android Native (Kotlin), Cloud & DevOps, IoT Prediktif & Edge ML",
+    "tagline": "Rekayasa berlandaskan fundamental lintas web full-stack, Android native offline-first, infrastruktur cloud yang diperkeras, dan edge ML prediktif.",
+    "locationCurrent": "Purbalingga, Jawa Tengah, Indonesia",
+    "locationHome": "Jeddah, Arab Saudi",
+    "careerGoalNear": "Magang / Kerja Praktik (KP) Software Engineering berdampak tinggi di Indonesia atau secara jarak jauh.",
+    "careerGoalPostGrad": "Insinyur Perangkat Lunak / Sistem penuh waktu di Jeddah, Arab Saudi.",
+    "portraitAlt": "Potret Bandar Abdulrab, Insinyur Perangkat Lunak dan Sistem"
+  },
+  "labs": {
+    "computer-network-security-labs": {
+      "title": "Praktikum Keamanan Komputer & Jaringan (Modul 09–12)",
+      "summary": "Penguatan SSH Ubuntu 26.04 LTS dan pemecahan masalah Netplan, aplikasi web steganografi & watermarking LSB sisi klien berbasis HTML5 Canvas, remediasi buffer overflow C/Python & SQL injection SQLite, keamanan memori dinamis C, serta triase malware SHA-256 / AMSI.",
+      "thumbnailAlt": "Alat praktikum steganografi dan watermarking LSB sisi klien berbasis HTML5 Canvas"
+    },
+    "deep-learning-image-study": {
+      "title": "Studi Komparatif Deep Learning: Klasifikasi & Klasterisasi",
+      "summary": "Perbandingan Custom CNN terawasi vs. Transfer Learning MobileNetV2 dipadukan dengan K-Means piksel mentah tak terawasi vs. Convolutional Autoencoder + K-Means yang dievaluasi pada 5.000 citra STL-10."
+    },
+    "hotel-enterprise-network": {
+      "title": "Arsitektur Jaringan Hotel Enterprise 6-VLAN",
+      "summary": "Topologi hotel tersegmentasi 6-VLAN pada Cisco Packet Tracer dengan routing Inter-VLAN L3 SVI, 5 pool DHCP, isolasi Extended ACL, NAT/PAT, layanan DNS/HTTP, serta laporan arsitektur 25 halaman."
+    },
+    "habit-task-manager": {
+      "title": "Pelacak Kebiasaan & Pengelola Tugas Mahasiswa",
+      "summary": "Aplikasi web PHP 8 dan MySQL yang dibangun dengan AdminLTE 4 (Bootstrap 5), Chart.js, dan DataTables lengkap dengan kontrol akses berbasis peran (RBAC) serta matriks aktivitas administratif.",
+      "thumbnailAlt": "Dasbor Pelacak Kebiasaan dan Pengelola Tugas Mahasiswa dengan grafik analitik"
+    },
+    "arduino-traffic-control": {
+      "title": "Sistem Kendali Lalu Lintas Radar Cerdas (Entri SABIC Summer Innovation)",
+      "summary": "Pengendali kepadatan lalu lintas 4 arah berbasis sensor ultrasonik Arduino C++ tertanam yang dibangun di Jeddah sebagai entri kompetisi SABIC Summer Innovation."
+    }
+  },
+  "benchmarks": {
+    "bench-kedai-paradise": {
+      "systemName": "Kedai Paradise POS",
+      "domain": "Web / Keuangan",
+      "target": "Perf >= 90 · 0 Rp Selisih",
+      "verifiedResult": "Lighthouse 95/95/0 · 114/114 QA LULUS"
+    },
+    "bench-kharismart": {
+      "systemName": "KharisMart Android",
+      "domain": "Kotlin Native",
+      "target": "100% Offline · QA Otomatis",
+      "verifiedResult": "152/152 JUnit & Compose UI LULUS · Rp 0/bln"
+    },
+    "bench-mediaverse": {
+      "systemName": "MediaVerse Cloud",
+      "domain": "Docker / S3",
+      "target": "TLS Diperkeras · Uji Beban",
+      "verifiedResult": "SSL Labs A+ · 4/4 Header · k6 10–25 VUs"
+    },
+    "bench-slinga": {
+      "systemName": "Slinga Flood EWS",
+      "domain": "ESP32 / ML",
+      "target": "0 Luput Kritis · Failover",
+      "verifiedResult": "MAE 1,38 cm (-39,2%) · 0 Luput · Lead 6,6 dtk"
+    },
+    "bench-portfolio": {
+      "systemName": "bandarabdulrab.dev",
+      "domain": "Web / Edge",
+      "target": "Statis Cepat · Keamanan Ketat",
+      "verifiedResult": "Lighthouse 95–100 · CSP Ketat · Kontak Anti-Bot"
+    }
+  },
+  "credentials": {
+    "ef-set-c2": {
+      "title": "Sertifikat Bahasa Inggris EF SET",
+      "scoreOrGrade": "72/100 (C2 Mahir)",
+      "issuer": "EF Standard English Test",
+      "date": "Jan 2025",
+      "detail": "Membaca 85 (C2), Mendengar 73 (C2), Menulis 69 (C1), Berbicara 60 (B2)"
+    },
+    "its-fbicc": {
+      "title": "Fun Bahasa Indonesia & Cultural Course (FBICC, Angkatan 3)",
+      "scoreOrGrade": "93/100 (Nilai A)",
+      "issuer": "Institut Teknologi Sepuluh Nopember (ITS), Surabaya",
+      "date": "Sep–Okt 2023"
+    },
+    "onyx-pro-erp": {
+      "title": "Pelatihan Sistem Keuangan & Administrasi Onyx Pro ERP",
+      "scoreOrGrade": "Selesai",
+      "issuer": "Ultimate Solutions Est., Jeddah",
+      "date": "Agu 2023"
+    }
+  },
+  "education": {
+    "uin-saizu": {
+      "institution": "UIN Prof. K.H. Saifuddin Zuhri (UIN Saizu) Purwokerto",
+      "location": "Purwokerto, Indonesia",
+      "period": "Sep 2024 – Perkiraan 2028",
+      "credential": "S1 Informatika (S.Kom), Fakultas Sains & Teknologi (Semester 5)",
+      "highlight": "IPK 3,78 / 4,00 · Penerima Beasiswa Internasional UIN Saizu"
+    },
+    "ishbelia-secondary": {
+      "institution": "Ishbelia Secondary School",
+      "location": "Jeddah, Arab Saudi",
+      "period": "Sep 2019 – Jun 2022",
+      "credential": "Ijazah Sekolah Menengah Atas, Ilmu Pengetahuan Alam",
+      "highlight": "Nilai Akhir 99,68% (Peringkat 3 angkatan)",
+      "details": "5x Sertifikat Keunggulan & Prestasi · Qiyas Nasional Saudi GAT 92%, AAT 85%"
+    }
+  },
+  "languages": {
+    "lang-arabic": {
+      "name": "Bahasa Arab",
+      "proficiency": "Penutur Asli",
+      "detail": "Bahasa pertama (berkebangsaan Yaman; dibesarkan di Jeddah, Arab Saudi)"
+    },
+    "lang-english": {
+      "name": "Bahasa Inggris",
+      "proficiency": "C2 Mahir",
+      "detail": "EF SET 72/100 (Membaca 85 C2, Mendengar 73 C2)"
+    },
+    "lang-indonesian": {
+      "name": "Bahasa Indonesia",
+      "proficiency": "Menengah / B1",
+      "detail": "ITS FBICC Angkatan 3 — 93/100 (Nilai A)"
+    }
+  },
+  "reading": {
+    "book-code-petzold": {
+      "title": "Code: The Hidden Language of Computer Hardware and Software (Edisi ke-2)",
+      "authorOrRole": "Charles Petzold"
+    },
+    "book-ultralearning": {
+      "title": "Ultralearning",
+      "authorOrRole": "Scott H. Young"
+    },
+    "mentor-mohamed-moshrif": {
+      "title": "Mohamed Moshrif",
+      "authorOrRole": "Panutan Rekayasa — Fundamental ilmu komputer & ketekunan rekayasa perangkat lunak"
+    }
+  },
+  "milestones": {
+    "milestone-jeddah": {
+      "period": "2019 – 2022",
+      "location": "Jeddah, Arab Saudi",
+      "title": "Prestasi Akademik & Sistem Awal",
+      "summary": "Lulus dari Ishbelia Secondary School (99,68%, Peringkat 3, Qiyas GAT 92%) sambil membangun pengendali Arduino C++ tertanam (entri SABIC Summer Innovation) serta utilitas awal Python dan VB.NET."
+    },
+    "milestone-purwokerto": {
+      "period": "2024 – Sekarang",
+      "location": "Purwokerto, Indonesia",
+      "title": "Penerima Beasiswa Internasional UIN Saizu",
+      "summary": "S1 Informatika (IPK 3,78/4,00). Memimpin tim rekayasa multidisiplin serta menulis kode produksi inti lintas PHP/MySQL, Kotlin/Compose, Docker/S3, ESP32/ML, Flutter, dan Godot 4."
+    },
+    "milestone-industry": {
+      "period": "2027 – Pasca-Kelulusan",
+      "location": "Indonesia -> Jeddah, Arab Saudi",
+      "title": "Industri & Skala Produksi",
+      "summary": "Menargetkan magang / kerja praktik (KP) software engineering berdampak tinggi di Indonesia, merilis sistem mandiri dan riset, lalu kembali ke Jeddah untuk membangun perangkat lunak berskala produksi."
+    }
+  },
+  "stack": {
+    "stack-languages": {
+      "category": "Bahasa Pemrograman"
+    },
+    "stack-web-mobile": {
+      "category": "Web & Seluler"
+    },
+    "stack-cloud-infra-security": {
+      "category": "Cloud, Infrastruktur & Keamanan"
+    },
+    "stack-testing-ml-practices": {
+      "category": "Pengujian, ML & Praktik Rekayasa"
+    }
+  }
+}

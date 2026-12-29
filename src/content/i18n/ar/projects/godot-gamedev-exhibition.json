@@ -1,0 +1,51 @@
+{
+  "slug": "godot-gamedev-exhibition",
+  "locale": "ar",
+  "title": "معرض تطوير الألعاب بمحرك Godot 4 (3 ألعاب مستقلة)",
+  "shortTitle": "معرض Godot 4",
+  "tagline": "ثلاث ألعاب مستقلة بـ Godot 4 تغطي ثنائي الأبعاد ومظلّلات محيطات ثلاثية الأبعاد للجوال ولعبة تصويب بقاء PBR Forward+ تحت المطر—عُرضت مباشرةً دون أي توقف في الجناح.",
+  "yearRange": "2026 (أكتوبر – ديسمبر 2026)",
+  "role": "المطور المنفرد لثلاث ألعاب معروضة (مهرجان Techno Creative Fest، جامعة UIN Saizu)",
+  "problem": "تطوير ثلاث ألعاب جاهزة للعرض العام عبر ثنائي الأبعاد وثلاثي الأبعاد للجوال وثلاثي الأبعاد PBR لسطح المكتب تصمد أمام تدفق الزوار المتواصل في الجناح دون أي تعطل.",
+  "architecturePoints": [
+    "Platform Jumper: لعبة منصات ثنائية الأبعاد بفن البكسل تعمل على محرك تصيير GL Compatibility مع عصا تحكم لمسية افتراضية سريعة الاستجابة.",
+    "Game Dev Saintek 3D: مغامرة جزيرة ثلاثية الأبعاد تعمل على محرك Mobile مع مظلّلات محيط مخصصة لسطح المكتب والجوال، ومصدّرة لكل من Windows (.exe) و Android (.apk).",
+    "BREACHPOINT: SAIZU: اللعبة الرئيسية من نوع تصويب منظور أول للبقاء ضد الموجات بـ Forward+ PBR في ساحة ممطرة بطول 45م مع 3 أسلحة، ومربعات إصابة رأس متتبّعة للعظام، وموجات أعداء Mixamo وزعيم Armored Brute، واقتصاد ترقية عبر الطرفية، ووضع جذب تلقائي، ولوحة صدارة دائمة للمعرض."
+  ],
+  "honestyNotes": [],
+  "metrics": [
+    {
+      "label": "الألعاب المنشورة",
+      "value": "3 ألعاب مستقلة",
+      "context": "Platform Jumper و Game Dev Saintek 3D و BREACHPOINT: SAIZU"
+    },
+    {
+      "label": "مسارات التصيير",
+      "value": "3 محركات تصيير",
+      "context": "GL Compatibility (2D) و Mobile (3D) و Forward+ PBR (FPS)"
+    },
+    {
+      "label": "العرض الميداني المباشر",
+      "value": "صفر توقف في الجناح",
+      "context": "عرض عام في Techno Creative Fest مع وضع جذب تلقائي ولوحة صدارة دائمة"
+    }
+  ],
+  "visuals": [
+    {
+      "alt": "مشهد لعب من BREACHPOINT: SAIZU بتصيير Forward+ PBR ثلاثي الأبعاد تحت المطر في محرك Godot 4",
+      "caption": "BREACHPOINT: SAIZU — ساحة Forward+ PBR ممطرة بطول 45م مع مربعات إصابة متتبّعة للعظام واقتصاد ترقية بين الموجات."
+    },
+    {
+      "alt": "جناح العرض العام في مهرجان Techno Creative Fest بجامعة UIN Saizu حيث جرّب الزوار ألعاب Godot 4 الثلاث",
+      "caption": "جناح Techno Creative Fest العام الذي شغّل الألعاب الثلاث على Godot 4 بشكل متواصل مع لوحات صدارة دائمة."
+    }
+  ],
+  "links": [
+    {
+      "label": "مستودع GitHub"
+    },
+    {
+      "label": "إصدارات قابلة للتشغيل (v2.0.0-exhibition)"
+    }
+  ]
+}

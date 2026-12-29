@@ -1,0 +1,53 @@
+{
+  "slug": "mediaverse",
+  "locale": "id",
+  "title": "MediaVerse — Platform Streaming Media Cloud Mandiri",
+  "shortTitle": "MediaVerse Cloud",
+  "tagline": "Stack streaming Docker Compose, Nginx TLS A+, Jellyfin, dan S3 Rclone FUSE yang diperkeras serta diuji beban dengan k6 dan JMeter lengkap dengan analisis penskalaan FinOps.",
+  "yearRange": "2026 (Okt – Des 2026)",
+  "role": "Project Lead & Arsitek Komputasi",
+  "problem": "Menyajikan streaming video multi-perangkat yang andal pada VM beranggaran minimal tanpa menghabiskan kapasitas SSD lokal atau memicu hambatan transcoding CPU, sembari menerapkan keamanan host dan transport yang nyata.",
+  "architecturePoints": [
+    "Jaringan bridge Docker Compose terisolasi yang menjalankan Jellyfin 10.10.7 (hanya port internal 8096) di balik reverse proxy Nginx 1.27 Alpine dengan pembaruan otomatis sertifikat Let's Encrypt Certbot.",
+    "Object Storage privat kompatibel S3 IDCloudHost yang dipasang read-only melalui mount Rclone FUSE terkelola systemd (cache VFS 3 GB, berkas kredensial chmod 600).",
+    "Keamanan host dan transport berlapis: Cloud Firewall + UFW (hanya TCP 22/80/443) + Fail2ban + SSH berbasis kunci + Cloudflare Full SSL + skrip audit verifikasi khusus.",
+    "Pipeline transcode batch FFmpeg (720p H.264/AAC dengan relokasi atom moov +faststart) yang memungkinkan Direct Play tanpa transcoding di klien desktop maupun seluler."
+  ],
+  "honestyNotes": [
+    "Log audit mendokumentasikan secara transparan temuan terbuka terkait isolasi token stream alih-alih menyembunyikan trade-off keamanan.",
+    "VM evaluasi cloud dijadwalkan untuk dinonaktifkan setelah penilaian; manifes arsitektur, konfigurasi penguatan Nginx/UFW, skrip k6/JMeter, dan lembar kerja FinOps tetap tersimpan berversi di GitHub."
+  ],
+  "metrics": [
+    {
+      "label": "Keamanan Transport",
+      "value": "SSL Labs A+",
+      "context": "4/4 header keamanan Nginx terverifikasi + UFW & Fail2ban"
+    },
+    {
+      "label": "Pengujian Beban",
+      "value": "10–25 VUs · 0 5xx",
+      "context": "Diverifikasi dengan Grafana k6 dan Apache JMeter"
+    },
+    {
+      "label": "Paritas Pemutaran",
+      "value": "0 Frame Rusak",
+      "context": "Direct Play terverifikasi di Chrome, Firefox, iOS Safari & Android 4G"
+    },
+    {
+      "label": "Ekonomi FinOps",
+      "value": "~Rp 87,5 rb / bulan",
+      "context": "Biaya operasional VM aktual + model 1.000 pengguna (~Rp 3,1 rb/pengguna/bln)"
+    }
+  ],
+  "visuals": [
+    {
+      "alt": "Diagram arsitektur cloud MediaVerse yang menampilkan Cloudflare CDN, reverse proxy TLS Nginx, kontainer Jellyfin terisolasi, dan penyimpanan S3 Rclone FUSE read-only",
+      "caption": "Topologi berlapis dari edge ke penyimpanan yang mengisolasi Jellyfin (:8096) di balik Nginx TLS A+ dan cache VFS S3 Rclone FUSE read-only."
+    }
+  ],
+  "links": [
+    {
+      "label": "Repositori GitHub & Skrip Audit"
+    }
+  ]
+}

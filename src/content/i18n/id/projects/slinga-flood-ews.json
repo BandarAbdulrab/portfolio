@@ -1,0 +1,64 @@
+{
+  "slug": "slinga-flood-ews",
+  "locale": "id",
+  "title": "Slinga Flood EWS — Sistem Peringatan Dini Banjir Prediktif IoT & ML",
+  "shortTitle": "Slinga Flood EWS",
+  "tagline": "Peramal banjir multi-sensor ESP32 + dual-MQTT + scikit-learn OLS dengan failover Edge Mode otonom di perangkat dan 0 luput kritis HIGH/LOW.",
+  "yearRange": "2026 (Nov – Des 2026)",
+  "role": "Integrator Sistem, Failover MQTT & Lead Developer",
+  "problem": "Alarm ketinggian air berbasis ambang batas statis baru berbunyi setelah air banjir melewati batas bahaya, dan prototipe IoT umumnya gagal secara diam-diam saat Wi-Fi, broker cloud, atau server backend terputus.",
+  "architecturePoints": [
+    "Arsitektur 4 lapis berdasarkan observasi lapangan bersama Pemerintah Desa Slinga (koridor Sungai Klawing, Purbalingga): perangkat sensor 3,3V (median 5-ping HC-SR04-P, ADC hujan FC-37, DHT22, sakelar pelampung mekanis 15,5 cm) -> ESP32 -> broker MQTT ganda -> backend ML Python & aplikasi Android Flutter.",
+    "Ketahanan gangguan 3 lapis: bobot regresi OLS tak terskala identik ditanamkan langsung pada firmware ESP32 untuk Edge Mode otonom (keheningan server >6 dtk), dasbor Flutter deteksi data usang ganda (>6 dtk / >8 dtk + LWT), pengaman pelampung mekanis 0 dtk, serta failover Mosquitto lokal <60 dtk.",
+    "Validasi silang 15-Fold Leave-One-Group-Out (LOGO) pada 667 baris tergeser bebas kebocoran data yang dikumpulkan dari 15 siklus tangki fisik nyata, memangkas MAE prediksi sebesar 39,2% dibanding Persistence dan 20,7% dibanding Ekstrapolasi Linier 3x."
+  ],
+  "honestyNotes": [
+    "Berkas PDF IMRaD 6 halaman pendamping ('Pemanfaatan Regresi Linier IoT Multi-Sensor Pada Sistem Prediksi Dini Banjir Jangka Pendek', diformat menggunakan templat Jurnal Surya Informatika) adalah manuskrip teknis mata kuliah yang belum dipublikasikan—bukan publikasi jurnal peer-reviewed.",
+    "100% data tangki fisik nyata (16 siklus direkam; anomali percikan Siklus 7 yang cacat diarsipkan secara transparan -> 15 siklus bersih, 667 baris tergeser bebas kebocoran); fitur kelembapan dihapus setelah studi ablasi memperburuk MAE sebesar +0,09 cm.",
+    "Tabel 3 pada manuskrip teknis mata kuliah yang belum dipublikasikan melaporkan secara terbuka bahwa meskipun Regresi Linier unggul pada MAE prediksi kontinu, ekstrapolasi 3x sederhana meraih recall pemicu alarm HIGH mentah lebih tinggi (84,7% vs. 66,9%), disertai peta jalan penerapan skala sungai Tahap 2 yang realistis."
+  ],
+  "metrics": [
+    {
+      "label": "MAE 15-Fold LOGO CV",
+      "value": "1,38 ± 0,60 cm",
+      "context": "RMSE 1,61 ± 0,61 cm; -39,2% vs. Persistence (2,27 cm) & -20,7% vs. Ekstrapolasi 3x (1,74 cm)"
+    },
+    {
+      "label": "Klasifikasi Keselamatan",
+      "value": "0 Luput Kritis",
+      "context": "0 kesalahan HIGH<->LOW pada 667 baris OOF; akurasi risiko 3 kelas 80,7% ± 18,3%"
+    },
+    {
+      "label": "Waktu Peringatan Dini",
+      "value": "Rata-rata 6,6 dtk",
+      "context": "Rentang 2,5–12,1 dtk lebih awal sebelum ambang pelampung fisik 15,5 cm"
+    },
+    {
+      "label": "BOM Prototipe",
+      "value": "~Rp 530 rb–570 rb",
+      "context": "Rakitan perangkat keras lengkap termasuk sensor cadangan aktif"
+    }
+  ],
+  "visuals": [
+    {
+      "alt": "Demonstrasi langsung tangki prototipe Slinga Flood EWS, perangkat keras ESP32, dan dasbor Android Flutter",
+      "caption": "Demonstrasi menyeluruh perangkat keras dan dasbor Android Flutter yang menampilkan Edge Mode otonom serta status peringatan."
+    },
+    {
+      "alt": "Grafik perbandingan validasi silang 15-Fold LOGO antara Regresi OLS vs. Persistence dan Ekstrapolasi Linier 3x",
+      "caption": "Evaluasi 15-Fold LOGO CV pada 667 baris bebas kebocoran data yang membuktikan penurunan MAE -39,2% dibanding Persistence."
+    },
+    {
+      "alt": "Tangki uji ketinggian air fisik yang dilengkapi sensor ultrasonik HC-SR04-P, modul hujan FC-37, DHT22, dan sakelar pelampung mekanis",
+      "caption": "Perangkat kalibrasi multi-sensor 3,3V yang digunakan untuk merekam seluruh 16 siklus simulasi banjir fisik nyata."
+    }
+  ],
+  "links": [
+    {
+      "label": "Repositori GitHub"
+    },
+    {
+      "label": "Manuskrip Teknis Mata Kuliah yang Belum Dipublikasikan (PDF IMRaD 6 Halaman)"
+    }
+  ]
+}

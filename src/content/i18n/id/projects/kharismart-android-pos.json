@@ -1,0 +1,58 @@
+{
+  "slug": "kharismart-android-pos",
+  "locale": "id",
+  "title": "KharisMart — Sistem POS, Stok & Piutang Android Native Offline-First",
+  "shortTitle": "KharisMart Android POS",
+  "tagline": "POS ritel Kotlin / Jetpack Compose 100% offline dengan penyimpanan Room SQLite WAL 10 tabel, pemindaian barcode ganda, keamanan PIN RBAC, dan 152 pengujian otomatis.",
+  "yearRange": "2026 (Okt – Des 2026)",
+  "role": "Project Manager & Lead Developer (BYTEALL Company — kode Kotlin/Compose inti, skema & pengujian)",
+  "problem": "Toko ritel keluarga Toko Kharisma mengalami kesulitan akibat perhitungan kasir manual, selisih stok, piutang pelanggan yang tidak tercatat (Buku Utang), dan pembayaran QRIS yang tidak terdata, serta tidak dapat bergantung pada langganan POS cloud berbayar bulanan atau koneksi Wi-Fi yang tidak stabil.",
+  "architecturePoints": [
+    "Arsitektur MVVM Single-Activity (Compose UI -> StateFlow ViewModels -> Repositories -> Room DAOs) dengan injeksi dependensi manual yang ringan serta pemformatan Rupiah bilangan bulat Long yang presisi.",
+    "Skema Room SQLite 10 tabel dalam mode WAL yang diperkuat foreign key dan trigger SQLite untuk mencegah stok negatif.",
+    "Pemindaian barcode ganda yang mendukung pemindai USB/Bluetooth HID eksternal maupun CameraX + ML Kit di perangkat, lengkap dengan pembayaran Tunai, QRIS Statis, dan Kredit (Buku Utang) serta struk termal, PDF, dan WhatsApp.",
+    "Autentikasi PIN PBKDF2-HMAC-SHA256 bergaram, penguncian 5 percobaan, RBAC Admin vs. Kasir yang menyembunyikan harga modal dan margin dari karyawan, serta pencadangan .zip harian otomatis WorkManager (basis data + foto produk) dengan pemulihan atomik tervalidasi skema."
+  ],
+  "honestyNotes": [
+    "Diserahkan langsung ke toko ritel nyata Toko Kharisma (Ibu Sumarti) lengkap dengan APK bertanda tangan Demo dan Produksi yang diterbitkan pada rilis v1.2.00."
+  ],
+  "metrics": [
+    {
+      "label": "Rangkaian Uji Otomatis",
+      "value": "152/152 LULUS",
+      "context": "36 uji unit JVM + 116 uji UI Compose berinstrumen + 12/12 rangkaian penerimaan"
+    },
+    {
+      "label": "Biaya Server Operasional",
+      "value": "Rp 0 / bulan",
+      "context": "Persistensi SQLite WAL lokal 100% offline-first"
+    },
+    {
+      "label": "Basis Data Lokal",
+      "value": "SQLite 10 Tabel",
+      "context": "Foreign key + trigger pencegah stok negatif"
+    },
+    {
+      "label": "Status Penerapan",
+      "value": "Serah Terima Toko Nyata",
+      "context": "Diserahkan ke Toko Kharisma (Ibu Sumarti), APK Demo & Prod v1.2.00"
+    }
+  ],
+  "visuals": [
+    {
+      "alt": "Serah terima langsung aplikasi KharisMart Android POS di toko ritel Toko Kharisma",
+      "caption": "Serah terima produksi dan pelatihan kasir di Toko Kharisma (Ibu Sumarti) menggunakan KharisMart v1.2.00."
+    }
+  ],
+  "links": [
+    {
+      "label": "Repositori GitHub"
+    },
+    {
+      "label": "Rilis APK (v1.2.00 Demo & Prod)"
+    },
+    {
+      "label": "Prototipe Interaktif Figma"
+    }
+  ]
+}

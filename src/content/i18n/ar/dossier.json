@@ -1,0 +1,171 @@
+{
+  "locale": "ar",
+  "profile": {
+    "positioning": "مهندس برمجيات وأنظمة — تطوير الويب المتكامل، أندرويد الأصلي (Kotlin)، الحوسبة السحابية و DevOps، وإنترنت الأشياء التنبؤي وتعلم الآلة الطرفي",
+    "tagline": "هندسة ترتكز على الأساسيات عبر تطبيقات الويب المتكاملة، وتطبيقات أندرويد الأصلية العاملة دون اتصال، والبنية السحابية المحصّنة، وتعلم الآلة الطرفي التنبؤي.",
+    "locationCurrent": "بوربالينغا، جاوة الوسطى، إندونيسيا",
+    "locationHome": "جدة، المملكة العربية السعودية",
+    "careerGoalNear": "فرصة تدريب عملي (KP/Magang) عالية الأثر في هندسة البرمجيات في إندونيسيا أو عن بُعد.",
+    "careerGoalPostGrad": "مهندس برمجيات وأنظمة بدوام كامل في جدة، المملكة العربية السعودية.",
+    "portraitAlt": "صورة شخصية لبندر عبد الرب، مهندس برمجيات وأنظمة"
+  },
+  "labs": {
+    "computer-network-security-labs": {
+      "title": "مختبرات أمن الحاسوب والشبكات العملية (الوحدات 09–12)",
+      "summary": "تحصين SSH ومعالجة أعطال Netplan على Ubuntu 26.04 LTS، وتطبيق ويب مباشر لإخفاء المعلومات والعلامات المائية بطريقة LSB عبر HTML5 Canvas في المتصفح، ومعالجة ثغرات فيض المخزن المؤقت في C/Python وحقن SQL في SQLite، وسلامة الذاكرة الديناميكية في C، وفرز البرمجيات الخبيثة عبر SHA-256 و AMSI.",
+      "thumbnailAlt": "أداة المختبر العملي لإخفاء المعلومات والعلامات المائية LSB في المتصفح باستخدام HTML5 Canvas"
+    },
+    "deep-learning-image-study": {
+      "title": "دراسة مقارنة في التعلم العميق: التصنيف والتجميع",
+      "summary": "مقارنة بين شبكة CNN مخصصة ونقل التعلم عبر MobileNetV2 في التعلم الموجّه، إلى جانب K-Means على البكسلات الخام مقابل Autoencoder التفافي + K-Means في التعلم غير الموجّه عبر 5,000 صورة من مجموعة STL-10."
+    },
+    "hotel-enterprise-network": {
+      "title": "معمارية شبكة فندق مؤسسية مقسّمة إلى 6 شبكات VLAN",
+      "summary": "طوبولوجيا شبكة فندقية مقسّمة إلى 6 شبكات VLAN على Cisco Packet Tracer تضم توجيه Inter-VLAN عبر L3 SVI، و5 نطاقات DHCP، وعزلًا بقوائم Extended ACL، و NAT/PAT، وخدمات DNS/HTTP، مع تقرير معماري من 25 صفحة."
+    },
+    "habit-task-manager": {
+      "title": "متعقّب العادات ومدير مهام الطلاب",
+      "summary": "تطبيق ويب مبني بـ PHP 8 و MySQL باستخدام AdminLTE 4 (Bootstrap 5) و Chart.js و DataTables، مع صلاحيات وصول قائمة على الأدوار (RBAC) ومصفوفة نشاط إدارية.",
+      "thumbnailAlt": "لوحة تحكم متعقّب العادات ومدير مهام الطلاب مع الرسوم البيانية التحليلية"
+    },
+    "arduino-traffic-control": {
+      "title": "نظام ذكي للتحكم بحركة المرور بالرادار (مشاركة مسابقة سابك للابتكار الصيفي)",
+      "summary": "وحدة تحكم مدمجة بـ Arduino C++ لكثافة المرور رباعية الاتجاهات باستخدام حساسات فوق صوتية، طُوّرت في جدة للمشاركة في مسابقة سابك للابتكار الصيفي."
+    }
+  },
+  "benchmarks": {
+    "bench-kedai-paradise": {
+      "systemName": "Kedai Paradise POS",
+      "domain": "الويب / المالية",
+      "target": "أداء >= 90 · 0 روبية انحراف",
+      "verifiedResult": "Lighthouse 95/95/0 · اجتياز 114/114 اختبار جودة"
+    },
+    "bench-kharismart": {
+      "systemName": "KharisMart Android",
+      "domain": "Kotlin أصلي",
+      "target": "100% دون اتصال · اختبار آلي",
+      "verifiedResult": "اجتياز 152/152 JUnit و Compose UI · 0 روبية/شهر"
+    },
+    "bench-mediaverse": {
+      "systemName": "MediaVerse Cloud",
+      "domain": "Docker / S3",
+      "target": "TLS محصّن · اختبار حمل",
+      "verifiedResult": "SSL Labs A+ · 4/4 ترويسات · k6 10–25 مستخدمًا"
+    },
+    "bench-slinga": {
+      "systemName": "Slinga Flood EWS",
+      "domain": "ESP32 / تعلم الآلة",
+      "target": "0 إخفاق حرج · تبديل تلقائي",
+      "verifiedResult": "MAE 1.38 سم (-39.2%) · 0 إخفاق · إنذار مسبق 6.6 ث"
+    },
+    "bench-portfolio": {
+      "systemName": "bandarabdulrab.dev",
+      "domain": "الويب / الحافة",
+      "target": "ثابت فائق السرعة · أمن صارم",
+      "verifiedResult": "Lighthouse 95–100 · CSP صارم · بريد محمي"
+    }
+  },
+  "credentials": {
+    "ef-set-c2": {
+      "title": "شهادة EF SET للغة الإنجليزية",
+      "scoreOrGrade": "72/100 (مستوى C2 إتقان متقدم)",
+      "issuer": "EF Standard English Test",
+      "date": "يناير 2025",
+      "detail": "القراءة 85 (C2)، الاستماع 73 (C2)، الكتابة 69 (C1)، التحدث 60 (B2)"
+    },
+    "its-fbicc": {
+      "title": "دورة اللغة الإندونيسية والثقافة (FBICC، الدفعة 3)",
+      "scoreOrGrade": "93/100 (تقدير A)",
+      "issuer": "معهد سيبولوه نوفمبر للتكنولوجيا (ITS)، سورابايا",
+      "date": "سبتمبر – أكتوبر 2023"
+    },
+    "onyx-pro-erp": {
+      "title": "تدريب النظام المالي والإداري Onyx Pro ERP",
+      "scoreOrGrade": "مكتمل",
+      "issuer": "مؤسسة الحلول النهائية (Ultimate Solutions)، جدة",
+      "date": "أغسطس 2023"
+    }
+  },
+  "education": {
+    "uin-saizu": {
+      "institution": "جامعة UIN Prof. K.H. Saifuddin Zuhri (UIN Saizu) بوروكيرتو",
+      "location": "بوروكيرتو، إندونيسيا",
+      "period": "سبتمبر 2024 – التخرج المتوقع 2028",
+      "credential": "بكالوريوس في المعلوماتية (S.Kom)، كلية العلوم والتكنولوجيا (الفصل الخامس)",
+      "highlight": "المعدل 3.78 / 4.00 · حاصل على منحة UIN Saizu الدولية"
+    },
+    "ishbelia-secondary": {
+      "institution": "ثانوية إشبيلية الأهلية",
+      "location": "جدة، المملكة العربية السعودية",
+      "period": "سبتمبر 2019 – يونيو 2022",
+      "credential": "شهادة الثانوية العامة، المسار العلمي",
+      "highlight": "المعدل النهائي 99.68% (الثالث على الدفعة)",
+      "details": "5 شهادات تفوق وتميّز · اختبار قياس السعودي: القدرات 92% والتحصيلي 85%"
+    }
+  },
+  "languages": {
+    "lang-arabic": {
+      "name": "العربية",
+      "proficiency": "اللغة الأم",
+      "detail": "اللغة الأولى (الجنسية يمنية؛ النشأة في جدة، المملكة العربية السعودية)"
+    },
+    "lang-english": {
+      "name": "الإنجليزية",
+      "proficiency": "C2 إتقان متقدم",
+      "detail": "EF SET 72/100 (القراءة 85 C2، الاستماع 73 C2)"
+    },
+    "lang-indonesian": {
+      "name": "الإندونيسية (Bahasa Indonesia)",
+      "proficiency": "متوسط / B1",
+      "detail": "دورة ITS FBICC الدفعة 3 — 93/100 (تقدير A)"
+    }
+  },
+  "reading": {
+    "book-code-petzold": {
+      "title": "Code: The Hidden Language of Computer Hardware and Software (الطبعة الثانية)",
+      "authorOrRole": "تشارلز بيتزولد (Charles Petzold)"
+    },
+    "book-ultralearning": {
+      "title": "Ultralearning",
+      "authorOrRole": "سكوت إتش. يونغ (Scott H. Young)"
+    },
+    "mentor-mohamed-moshrif": {
+      "title": "محمد مشرف (Mohamed Moshrif)",
+      "authorOrRole": "قدوة هندسية — أساسيات علوم الحاسوب وإتقان صناعة البرمجيات"
+    }
+  },
+  "milestones": {
+    "milestone-jeddah": {
+      "period": "2019 – 2022",
+      "location": "جدة، السعودية",
+      "title": "التميّز الأكاديمي والأنظمة المبكرة",
+      "summary": "التخرج من ثانوية إشبيلية (99.68%، الثالث على الدفعة، القدرات 92%) بالتوازي مع بناء متحكمات Arduino C++ مدمجة (مشاركة سابك للابتكار الصيفي) وأدوات برمجية مبكرة بـ Python و VB.NET."
+    },
+    "milestone-purwokerto": {
+      "period": "2024 – الحاضر",
+      "location": "بوروكيرتو، إندونيسيا",
+      "title": "طالب منحة دولية في جامعة UIN Saizu",
+      "summary": "بكالوريوس المعلوماتية (المعدل 3.78/4.00). قيادة فرق هندسية متعددة التخصصات وكتابة الشيفرة الإنتاجية الأساسية عبر PHP/MySQL و Kotlin/Compose و Docker/S3 و ESP32/ML و Flutter و Godot 4."
+    },
+    "milestone-industry": {
+      "period": "2027 – ما بعد التخرج",
+      "location": "إندونيسيا ← جدة، السعودية",
+      "title": "الصناعة والأنظمة الإنتاجية الواسعة",
+      "summary": "استهداف تدريب عملي (KP/Magang) عالي الأثر في هندسة البرمجيات داخل إندونيسيا، وإطلاق أنظمة وأبحاث مستقلة، ثم العودة إلى جدة لهندسة البرمجيات على نطاق إنتاجي."
+    }
+  },
+  "stack": {
+    "stack-languages": {
+      "category": "لغات البرمجة"
+    },
+    "stack-web-mobile": {
+      "category": "الويب وتطبيقات الجوال"
+    },
+    "stack-cloud-infra-security": {
+      "category": "السحابة والبنية التحتية والأمن"
+    },
+    "stack-testing-ml-practices": {
+      "category": "الاختبار وتعلم الآلة والممارسات الهندسية"
+    }
+  }
+}
