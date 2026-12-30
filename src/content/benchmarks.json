@@ -39,9 +39,9 @@
     "id": "bench-portfolio",
     "order": 5,
     "systemName": "bandarabdulrab.dev",
-    "domain": "Web / Edge",
-    "target": "Fast Static · Strict Security",
-    "verifiedResult": "Lighthouse 95–100 · Strict CSP · Bot-Safe Contact",
+    "domain": "Web / Edge / RTL",
+    "target": "EN/ID/AR RTL · <10 KiB JS · Strict CSP",
+    "verifiedResult": "22/22 LH 97–100 (0 CLS) · 5.93 KiB JS · 106 Tests",
     "projectSlug": null
   }
 ]

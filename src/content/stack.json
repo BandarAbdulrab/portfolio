@@ -20,10 +20,13 @@
     "order": 2,
     "category": "Web & Mobile",
     "items": [
+      "Astro 7.5",
       "Jetpack Compose (Material 3)",
       "Flutter (Riverpod)",
-      "Tailwind CSS",
+      "Tailwind CSS v4",
+      "Zod 4",
       "HTML5 / CSS3",
+      "Arabic RTL (UAX #9)",
       "Room SQLite",
       "Firebase"
     ]
@@ -40,8 +43,9 @@
       "S3 + Rclone FUSE",
       "Cloudflare CDN",
       "MQTT",
+      "Strict CSP",
       "UFW / Fail2ban",
-      "Git & CI/CD"
+      "Git & SHA-Pinned CI/CD"
     ]
   },
   {
@@ -49,12 +53,18 @@
     "order": 4,
     "category": "Testing, ML & Practices",
     "items": [
+      "Playwright",
+      "Vitest",
+      "Axe-Core (WCAG 2.2 AA)",
       "JUnit & Compose UI Tests",
+      "Biome",
       "Grafana k6",
       "Apache JMeter",
       "Lighthouse",
+      "Gitleaks / Trivy",
       "scikit-learn",
       "TensorFlow / Keras",
+      "Spec-Driven TDD",
       "IEEE 830 SRS",
       "OWASP Defense",
       "Figma"

@@ -60,9 +60,9 @@
     },
     "bench-portfolio": {
       "systemName": "bandarabdulrab.dev",
-      "domain": "Web / Edge",
-      "target": "Statis Cepat · Keamanan Ketat",
-      "verifiedResult": "Lighthouse 95–100 · CSP Ketat · Kontak Anti-Bot"
+      "domain": "Web / Edge / RTL",
+      "target": "EN/ID/AR RTL · <10 KiB JS · CSP Ketat",
+      "verifiedResult": "22/22 LH 97–100 (0 CLS) · 5,93 KiB JS · 106 Tes"
     }
   },
   "credentials": {
