@@ -107,12 +107,16 @@ async function readJsonFile<T>(relativePath: string): Promise<T> {
   return JSON.parse(raw) as T;
 }
 
-async function collectAllImageReferences(): Promise<ImageReference[]> {
-  const refs: ImageReference[] = [];
+async function collectAllImageReferences(): Promise<{
+  readonly fullRes: ImageReference[];
+  readonly cardThumbs: ImageReference[];
+}> {
+  const fullRes: ImageReference[] = [];
+  const cardThumbs: ImageReference[] = [];
 
   const profileEntries = await readJsonFile<unknown[]>('src/content/profile.json');
   const profile = ProfileSchema.parse(profileEntries[0]);
-  refs.push({
+  fullRes.push({
     src: profile.portraitSrc,
     width: profile.portraitWidth,
     height: profile.portraitHeight,
@@ -123,11 +127,19 @@ async function collectAllImageReferences(): Promise<ImageReference[]> {
   for (const rawLab of labEntries) {
     const lab = SupportingLabSchema.parse(rawLab);
     if (lab.thumbnailSrc && lab.thumbnailWidth !== undefined && lab.thumbnailHeight !== undefined) {
-      refs.push({
+      fullRes.push({
         src: lab.thumbnailSrc,
         width: lab.thumbnailWidth,
         height: lab.thumbnailHeight,
         sourceFile: `src/content/labs.json#${lab.id}`,
+      });
+    }
+    if (lab.cardThumbSrc && lab.cardThumbWidth !== undefined && lab.cardThumbHeight !== undefined) {
+      cardThumbs.push({
+        src: lab.cardThumbSrc,
+        width: lab.cardThumbWidth,
+        height: lab.cardThumbHeight,
+        sourceFile: `src/content/labs.json#${lab.id}[cardThumb]`,
       });
     }
   }
@@ -138,16 +150,28 @@ async function collectAllImageReferences(): Promise<ImageReference[]> {
     const rawProject = await readJsonFile<unknown>(`src/content/projects/${fileName}`);
     const project = FlagshipProjectSchema.parse(rawProject);
     for (const visual of project.visuals) {
-      refs.push({
+      fullRes.push({
         src: visual.src,
         width: visual.width,
         height: visual.height,
         sourceFile: `src/content/projects/${fileName}`,
       });
+      if (
+        visual.cardThumbSrc &&
+        visual.cardThumbWidth !== undefined &&
+        visual.cardThumbHeight !== undefined
+      ) {
+        cardThumbs.push({
+          src: visual.cardThumbSrc,
+          width: visual.cardThumbWidth,
+          height: visual.cardThumbHeight,
+          sourceFile: `src/content/projects/${fileName}[cardThumb]`,
+        });
+      }
     }
   }
 
-  return refs;
+  return { fullRes, cardThumbs };
 }
 
 describe('media & document asset contracts (Slice 2)', () => {
@@ -167,14 +191,18 @@ describe('media & document asset contracts (Slice 2)', () => {
   });
 
   it('verifies every /images/*.webp referenced in content has valid RIFF/WEBP bytes, stripped metadata, size cap, and exact dimension parity', async () => {
-    const refs = await collectAllImageReferences();
+    const { fullRes: refs, cardThumbs } = await collectAllImageReferences();
     const webpRefs = refs.filter((ref) => ref.src.endsWith('.webp'));
     const svgRefs = refs.filter((ref) => ref.src.endsWith('.svg'));
 
     expect(webpRefs).toHaveLength(15);
     expect(svgRefs).toHaveLength(2);
 
-    const diskImages = (await readdir(path.join(PUBLIC_DIR, 'images'))).sort();
+    const diskEntries = await readdir(path.join(PUBLIC_DIR, 'images'), { withFileTypes: true });
+    const diskImages = diskEntries
+      .filter((entry) => entry.isFile())
+      .map((entry) => entry.name)
+      .sort();
     const referencedNames = refs.map((ref) => path.basename(ref.src)).sort();
     expect(diskImages).toEqual(referencedNames);
 
@@ -191,10 +219,33 @@ describe('media & document asset contracts (Slice 2)', () => {
       expect(meta.width, `${ref.src} width parity with ${ref.sourceFile}`).toBe(ref.width);
       expect(meta.height, `${ref.src} height parity with ${ref.sourceFile}`).toBe(ref.height);
     }
+
+    // Verify all 7 homepage card thumbnails under public/images/thumbs/
+    expect(cardThumbs).toHaveLength(7);
+    const diskThumbs = (await readdir(path.join(PUBLIC_DIR, 'images/thumbs'))).sort();
+    const referencedThumbs = cardThumbs.map((ref) => path.basename(ref.src)).sort();
+    expect(diskThumbs).toEqual(referencedThumbs);
+
+    for (const thumb of cardThumbs) {
+      expect(thumb.src, `${thumb.sourceFile} must live under /images/thumbs/`).toMatch(
+        /^\/images\/thumbs\/[a-z0-9-]+\.webp$/,
+      );
+      const diskPath = path.join(PUBLIC_DIR, thumb.src.slice(1));
+      const buf = await readFile(diskPath);
+
+      expect(buf.length, `${thumb.src} minimum bytes`).toBeGreaterThan(1_000);
+      expect(buf.length, `${thumb.src} 45 KiB homepage thumb budget`).toBeLessThanOrEqual(46_080);
+
+      const meta = parseWebpMetadata(buf, thumb.src);
+      expect(meta.hasExif, `${thumb.src} must have stripped EXIF`).toBe(false);
+      expect(meta.hasXmp, `${thumb.src} must have stripped XMP`).toBe(false);
+      expect(meta.width, `${thumb.src} width parity with ${thumb.sourceFile}`).toBe(thumb.width);
+      expect(meta.height, `${thumb.src} height parity with ${thumb.sourceFile}`).toBe(thumb.height);
+    }
   });
 
   it('verifies bespoke editorial SVG plates are valid, accessible, dimension-exact, guardrail-clean, and strictly CSP Option A compliant', async () => {
-    const refs = await collectAllImageReferences();
+    const { fullRes: refs } = await collectAllImageReferences();
     const svgRefs = refs.filter((ref) => ref.src.endsWith('.svg'));
 
     expect(svgRefs.map((r) => r.src).sort()).toEqual([
@@ -274,6 +325,32 @@ describe('media & document asset contracts (Slice 2)', () => {
     if (labWithThumb) {
       const { thumbnailWidth: _tw, thumbnailHeight: _th, ...labMissingDims } = labWithThumb;
       expect(SupportingLabSchema.safeParse(labMissingDims).success).toBe(false);
+
+      const labPartialCardThumb = {
+        ...labWithThumb,
+        cardThumbSrc: '/images/thumbs/security-stego.webp',
+        cardThumbWidth: undefined,
+        cardThumbHeight: undefined,
+      };
+      expect(SupportingLabSchema.safeParse(labPartialCardThumb).success).toBe(false);
     }
+
+    const sampleProject = await readJsonFile<Record<string, unknown>>(
+      'src/content/projects/kedai-paradise-pos.json',
+    );
+    const visuals = sampleProject.visuals as Record<string, unknown>[];
+    const brokenProject = {
+      ...sampleProject,
+      visuals: [
+        {
+          ...visuals[0],
+          cardThumbSrc: '/images/thumbs/kedai-dashboard.webp',
+          cardThumbWidth: undefined,
+          cardThumbHeight: undefined,
+        },
+        ...visuals.slice(1),
+      ],
+    };
+    expect(FlagshipProjectSchema.safeParse(brokenProject).success).toBe(false);
   });
 });

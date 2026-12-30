@@ -238,13 +238,14 @@ describe('Production dist/ Contract — 32 HTTP 200 Routes, Conditional Arabic F
       const homeCanonical = canonicalUrl(homeRoute);
       const homeHtml = await readFile(routeToDistFile(homeRoute), 'utf8');
 
+      const expectedBrandName = locale === 'ar' ? 'بندر عبدالرب' : 'Bandar Abdulrab';
       expect(extractHtmlLangAndDir(homeHtml), `lang/dir on ${homeRoute}`).toEqual({
         lang: locale,
         dir: copy.dir,
       });
       expect(extractCanonicalHref(homeHtml), `canonical on ${homeRoute}`).toBe(homeCanonical);
       expect(extractMetaContent(homeHtml, 'property', 'og:type')).toBe('website');
-      expect(extractMetaContent(homeHtml, 'property', 'og:site_name')).toBe('Bandar Abdulrab');
+      expect(extractMetaContent(homeHtml, 'property', 'og:site_name')).toBe(expectedBrandName);
       expect(extractMetaContent(homeHtml, 'property', 'og:locale')).toBe(copy.seo.ogLocale);
       expect(extractAllMetaContents(homeHtml, 'property', 'og:locale:alternate')).toEqual(
         expectedAlternateOgLocales,
@@ -261,6 +262,21 @@ describe('Production dist/ Contract — 32 HTTP 200 Routes, Conditional Arabic F
       expect(extractMetaContent(homeHtml, 'name', 'twitter:image')).toBe(
         canonicalUrl(PRIMARY_OG_ROUTE),
       );
+
+      // Home cards use optimized /images/thumbs/*.webp while portrait stays /images/portrait.webp
+      for (const thumbFile of [
+        'kedai-dashboard.webp',
+        'kharismart-handover.webp',
+        'slinga-exhibition.webp',
+        'k24klik-live-app.webp',
+        'godot-breachpoint.webp',
+        'security-stego.webp',
+        'habit-dashboard.webp',
+      ]) {
+        expect(homeHtml, `${homeRoute} must serve /images/thumbs/${thumbFile}`).toContain(
+          `/images/thumbs/${thumbFile}`,
+        );
+      }
 
       const homeAlts = getAlternateRoutes(homeRoute);
       const homeHreflangs = extractHreflangLinks(homeHtml);
@@ -280,7 +296,16 @@ describe('Production dist/ Contract — 32 HTTP 200 Routes, Conditional Arabic F
       const person = homeJsonLd[0];
       expect(person?.['@context']).toBe('https://schema.org');
       expect(person?.['@type']).toBe('Person');
-      expect(person?.name).toBe('Bandar Abdulrab');
+      expect(person?.name).toBe(expectedBrandName);
+      if (locale === 'ar') {
+        expect(person?.alternateName).toEqual([
+          'بندر قائد احمد عبدالرب',
+          'Bandar Abdulrab',
+          'Bandar Qaid Ahmed Abdulrab',
+        ]);
+      } else {
+        expect(person?.alternateName).toBe('Bandar Qaid Ahmed Abdulrab');
+      }
       expect(person?.url).toBe(homeCanonical);
       expect(person?.jobTitle).toBe(copy.seo.jobTitle);
       expect(person?.knowsLanguage).toEqual([...copy.seo.knowsLanguages]);

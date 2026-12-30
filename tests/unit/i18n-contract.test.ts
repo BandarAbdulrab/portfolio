@@ -238,14 +238,37 @@ describe('V2 localized content overlays & static ES loader contract (AC-12)', ()
         StackGroupSchema.parse(group);
       }
 
-      // Structural & security invariants preserved identically from canonical EN
-      expect(home.profile.brandName).toBe('Bandar Abdulrab');
-      expect(home.profile.legalName).toBe('Bandar Qaid Ahmed Abdulrab');
+      // Structural & security invariants preserved from canonical EN (with localized Arabic name on ar)
+      if (locale === 'ar') {
+        expect(home.profile.brandName).toBe('بندر عبدالرب');
+        expect(home.profile.legalName).toBe('بندر قائد احمد عبدالرب');
+      } else {
+        expect(home.profile.brandName).toBe('Bandar Abdulrab');
+        expect(home.profile.legalName).toBe('Bandar Qaid Ahmed Abdulrab');
+      }
       expect(home.profile.contactCipher).toEqual(canonicalDossier.profile.contactCipher);
       expect(home.profile.resumePdfPath).toBe('/docs/Bandar_Abdulrab_Resume.pdf');
       expect(home.profile.cvPdfPath).toBe('/docs/Bandar_Abdulrab_CV.pdf');
       expect(home.profile.portraitWidth).toBe(canonicalDossier.profile.portraitWidth);
       expect(home.profile.portraitHeight).toBe(canonicalDossier.profile.portraitHeight);
+
+      expect(
+        home.labs.map((l) => ({
+          id: l.id,
+          t: l.cardThumbSrc,
+          tw: l.cardThumbWidth,
+          th: l.cardThumbHeight,
+        })),
+      ).toEqual(
+        [...canonicalDossier.labs]
+          .sort((a, b) => a.order - b.order)
+          .map((l) => ({
+            id: l.id,
+            t: l.cardThumbSrc,
+            tw: l.cardThumbWidth,
+            th: l.cardThumbHeight,
+          })),
+      );
 
       if (locale !== 'en') {
         expect(home.profile.locale).toBe(locale);
@@ -265,8 +288,24 @@ describe('V2 localized content overlays & static ES loader contract (AC-12)', ()
         );
         expect(resolvedSingle.honestyNotes).toHaveLength(canonicalProject.honestyNotes.length);
         expect(resolvedSingle.metrics).toHaveLength(canonicalProject.metrics.length);
-        expect(resolvedSingle.visuals.map((v) => ({ s: v.src, w: v.width, h: v.height }))).toEqual(
-          canonicalProject.visuals.map((v) => ({ s: v.src, w: v.width, h: v.height })),
+        expect(
+          resolvedSingle.visuals.map((v) => ({
+            s: v.src,
+            w: v.width,
+            h: v.height,
+            ts: v.cardThumbSrc,
+            tw: v.cardThumbWidth,
+            th: v.cardThumbHeight,
+          })),
+        ).toEqual(
+          canonicalProject.visuals.map((v) => ({
+            s: v.src,
+            w: v.width,
+            h: v.height,
+            ts: v.cardThumbSrc,
+            tw: v.cardThumbWidth,
+            th: v.cardThumbHeight,
+          })),
         );
         expect(resolvedSingle.links.map((l) => ({ h: l.href, k: l.kind }))).toEqual(
           canonicalProject.links.map((l) => ({ h: l.href, k: l.kind })),

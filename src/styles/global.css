@@ -31,6 +31,8 @@
   --accent-subtle: rgba(167, 139, 250, 0.12);
   --status-verified: #6ee7b7;
   --focus-ring: #c4b5fd;
+  --surface-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.05);
+  --cta-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.22);
 }
 
 :root[data-theme="light"] {
@@ -50,6 +52,8 @@
   --accent-subtle: rgba(91, 33, 182, 0.08);
   --status-verified: #047857;
   --focus-ring: #5b21b6;
+  --surface-highlight: 0 1px 2px rgba(23, 21, 32, 0.05), inset 0 1px 0 rgba(255, 255, 255, 0.9);
+  --cta-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.18), 0 1px 2px rgba(91, 33, 182, 0.18);
 }
 
 @layer base {
@@ -84,6 +88,19 @@
   :focus-visible {
     outline: 2px solid var(--focus-ring);
     outline-offset: 2px;
+  }
+
+  ::selection {
+    background-color: var(--accent-solid);
+    color: #ffffff;
+  }
+
+  .surface-dossier {
+    box-shadow: var(--surface-highlight);
+  }
+
+  .cta-primary-edge {
+    box-shadow: var(--cta-highlight);
   }
 
   .skip-link {
@@ -143,5 +160,45 @@
     animation-iteration-count: 1;
     transition-duration: 0.01ms;
     scroll-behavior: auto;
+  }
+}
+
+@media print {
+  :root,
+  :root[data-theme="dark"],
+  :root[data-theme="light"] {
+    --bg-canvas: #ffffff;
+    --bg-surface: #ffffff;
+    --bg-raised: #f4f3f7;
+    --border-hairline: #d4d0e0;
+    --border-strong: #7e7794;
+    --text-primary: #111116;
+    --text-secondary: #322e42;
+    --text-muted: #524d64;
+    --accent-text: #4c1d95;
+    --accent-solid: #4c1d95;
+    --status-verified: #047857;
+    --surface-highlight: none;
+    --cta-highlight: none;
+  }
+
+  header,
+  footer,
+  dialog,
+  .skip-link,
+  [data-locale-switcher],
+  [data-theme-toggle],
+  [data-command-palette-trigger] {
+    display: none;
+  }
+
+  body {
+    background-color: #ffffff;
+    color: #111116;
+  }
+
+  article,
+  section {
+    break-inside: avoid;
   }
 }

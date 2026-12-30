@@ -1,5 +1,5 @@
 ---
-import type { UiCopy } from '../domain/i18n/types.js';
+import { isPureLtrToken, type UiCopy } from '../domain/i18n/index.js';
 import {
   getAlternateRoutes,
   localeHomeRoute,
@@ -34,7 +34,7 @@ const navLinks = [
 ] as const;
 ---
 
-<header class="sticky top-0 z-40 border-b border-[var(--border-hairline)] bg-[var(--bg-canvas)]">
+<header class="sticky top-0 z-40 border-t-2 border-t-[var(--accent-solid)] border-b border-b-[var(--border-hairline)] bg-[var(--bg-canvas)]">
   <div class="mx-auto max-w-6xl px-4 sm:px-8">
     <div class="flex min-h-16 flex-wrap items-center justify-between gap-x-3 gap-y-2 py-2">
       <a
@@ -43,13 +43,13 @@ const navLinks = [
       >
         <span
           dir="ltr"
-          class="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded border border-[var(--border-strong)] bg-[var(--bg-surface)] tabular-nums-mono text-xs font-medium text-[var(--accent-text)]"
+          class="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded border border-[var(--border-strong)] bg-[var(--accent-subtle)] tabular-nums-mono text-xs font-semibold text-[var(--accent-text)]"
           aria-hidden="true"
         >
           BA
         </span>
         <span
-          dir="ltr"
+          dir={isPureLtrToken(brandName) ? 'ltr' : undefined}
           class:list={[
             'font-display text-lg leading-tight tracking-tight sm:whitespace-nowrap',
             copy.locale === 'ar' ? 'sm:text-xl' : 'sm:text-2xl',

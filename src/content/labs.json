@@ -11,7 +11,10 @@
     "thumbnailSrc": "/images/security-stego.webp",
     "thumbnailAlt": "Client-side HTML5 Canvas LSB steganography and watermarking practicum tool",
     "thumbnailWidth": 1200,
-    "thumbnailHeight": 1101
+    "thumbnailHeight": 1101,
+    "cardThumbSrc": "/images/thumbs/security-stego.webp",
+    "cardThumbWidth": 600,
+    "cardThumbHeight": 550
   },
   {
     "id": "deep-learning-image-study",
@@ -43,7 +46,10 @@
     "thumbnailSrc": "/images/habit-dashboard.webp",
     "thumbnailAlt": "Habit Tracker and Student Task Manager dashboard with analytics charts",
     "thumbnailWidth": 1200,
-    "thumbnailHeight": 539
+    "thumbnailHeight": 539,
+    "cardThumbSrc": "/images/thumbs/habit-dashboard.webp",
+    "cardThumbWidth": 600,
+    "cardThumbHeight": 270
   },
   {
     "id": "arduino-traffic-control",

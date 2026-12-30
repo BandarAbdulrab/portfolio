@@ -30,6 +30,8 @@ export interface DossierBundle {
 
 export const ProfileOverlaySchema = z
   .object({
+    brandName: NonEmptyString.optional(),
+    legalName: NonEmptyString.optional(),
     positioning: NonEmptyString,
     tagline: NonEmptyString,
     locationCurrent: NonEmptyString,
@@ -210,6 +212,8 @@ export function mergeLocalizedProfile(
 ): Profile {
   return {
     ...canonical,
+    brandName: overlay.brandName ?? canonical.brandName,
+    legalName: overlay.legalName ?? canonical.legalName,
     positioning: overlay.positioning,
     tagline: overlay.tagline,
     locationCurrent: overlay.locationCurrent,
@@ -257,6 +261,9 @@ export function mergeLocalizedDossier(
       ...(patch.thumbnailAlt !== undefined ? { thumbnailAlt: patch.thumbnailAlt } : {}),
       ...(lab.thumbnailWidth !== undefined ? { thumbnailWidth: lab.thumbnailWidth } : {}),
       ...(lab.thumbnailHeight !== undefined ? { thumbnailHeight: lab.thumbnailHeight } : {}),
+      ...(lab.cardThumbSrc !== undefined ? { cardThumbSrc: lab.cardThumbSrc } : {}),
+      ...(lab.cardThumbWidth !== undefined ? { cardThumbWidth: lab.cardThumbWidth } : {}),
+      ...(lab.cardThumbHeight !== undefined ? { cardThumbHeight: lab.cardThumbHeight } : {}),
       locale: overlay.locale,
     };
     return merged;

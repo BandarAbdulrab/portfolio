@@ -52,7 +52,10 @@
       "caption": "Live dark-mode K24Klik Redesign MVP running on Flutter Web & Firebase Hosting with clean medicine cards and ergonomic navigation.",
       "width": 1200,
       "height": 662,
-      "kind": "screenshot"
+      "kind": "screenshot",
+      "cardThumbSrc": "/images/thumbs/k24klik-live-app.webp",
+      "cardThumbWidth": 800,
+      "cardThumbHeight": 500
     },
     {
       "src": "/images/k24klik-system-plate.svg",

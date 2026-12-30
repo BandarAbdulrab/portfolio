@@ -1,5 +1,5 @@
 ---
-import type { UiCopy } from '../domain/i18n/types.js';
+import { isPureLtrToken, type UiCopy } from '../domain/i18n/index.js';
 import type { Profile } from '../domain/schemas.js';
 
 export interface Props {
@@ -16,7 +16,9 @@ const { profile, copy } = Astro.props;
   >
     <div class="space-y-1.5">
       <p class="font-display text-xl text-[var(--text-primary)]">
-        <span dir="ltr">{profile.brandName}</span>
+        <span dir={isPureLtrToken(profile.brandName) ? 'ltr' : undefined}>
+          {profile.brandName}
+        </span>
       </p>
       <p class="tabular-nums-mono text-xs text-[var(--text-muted)]">
         {profile.locationCurrent} · {profile.locationHome} · {copy.footer.techSummary}

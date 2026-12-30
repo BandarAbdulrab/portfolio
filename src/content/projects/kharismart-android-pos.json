@@ -54,7 +54,10 @@
       "caption": "Production handover and cashier onboarding at Toko Kharisma (Ibu Sumarti) running KharisMart v1.2.00.",
       "width": 1024,
       "height": 576,
-      "kind": "photo"
+      "kind": "photo",
+      "cardThumbSrc": "/images/thumbs/kharismart-handover.webp",
+      "cardThumbWidth": 800,
+      "cardThumbHeight": 500
     }
   ],
   "links": [

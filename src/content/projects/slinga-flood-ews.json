@@ -53,7 +53,10 @@
       "caption": "End-to-end hardware and Flutter Android dashboard demonstration showing autonomous Edge Mode and alert states.",
       "width": 960,
       "height": 1280,
-      "kind": "photo"
+      "kind": "photo",
+      "cardThumbSrc": "/images/thumbs/slinga-exhibition.webp",
+      "cardThumbWidth": 800,
+      "cardThumbHeight": 500
     },
     {
       "src": "/images/slinga-chart.webp",

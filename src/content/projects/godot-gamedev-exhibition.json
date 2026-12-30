@@ -45,7 +45,10 @@
       "caption": "BREACHPOINT: SAIZU — rain-lit 45m Forward+ PBR arena with bone-tracked hitboxes and wave terminal economy.",
       "width": 1600,
       "height": 1000,
-      "kind": "screenshot"
+      "kind": "screenshot",
+      "cardThumbSrc": "/images/thumbs/godot-breachpoint.webp",
+      "cardThumbWidth": 800,
+      "cardThumbHeight": 500
     },
     {
       "src": "/images/godot-booth.webp",

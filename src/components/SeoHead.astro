@@ -80,11 +80,16 @@ if (!noindex) {
       sameAs: project.links.map((link) => link.href),
     };
   } else {
+    const alternateName =
+      copy.locale === 'ar'
+        ? [profile.legalName, 'Bandar Abdulrab', 'Bandar Qaid Ahmed Abdulrab']
+        : profile.legalName;
+
     jsonLdPayload = {
       '@context': 'https://schema.org',
       '@type': 'Person',
       name: profile.brandName,
-      alternateName: profile.legalName,
+      alternateName,
       url: canonicalHref,
       image: canonicalUrl(profile.portraitSrc),
       jobTitle: copy.seo.jobTitle,

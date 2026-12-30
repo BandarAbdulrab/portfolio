@@ -31,20 +31,23 @@ const section = copy.sections.labs;
     </p>
   </div>
 
-  <div class="mt-8 divide-y divide-[var(--border-hairline)] rounded border border-[var(--border-hairline)] bg-[var(--bg-surface)]">
+  <div class="surface-dossier mt-8 divide-y divide-[var(--border-hairline)] rounded border border-[var(--border-hairline)] bg-[var(--bg-surface)]">
     {
       labs.map((lab) => {
         const indexLabel = String(lab.order).padStart(2, '0');
+        const thumbSrc = lab.cardThumbSrc ?? lab.thumbnailSrc;
+        const thumbWidth = lab.cardThumbWidth ?? lab.thumbnailWidth;
+        const thumbHeight = lab.cardThumbHeight ?? lab.thumbnailHeight;
         const hasThumb =
-          lab.thumbnailSrc !== undefined &&
+          thumbSrc !== undefined &&
           lab.thumbnailAlt !== undefined &&
-          lab.thumbnailWidth !== undefined &&
-          lab.thumbnailHeight !== undefined;
+          thumbWidth !== undefined &&
+          thumbHeight !== undefined;
 
         return (
           <article
             data-lab-card
-            class="grid gap-5 p-5 sm:p-6 md:grid-cols-12 md:items-start"
+            class="grid gap-5 border-s-2 border-s-transparent p-5 transition-colors duration-150 hover:border-s-[var(--accent-solid)] hover:bg-[var(--accent-subtle)] sm:p-6 md:grid-cols-12 md:items-start"
           >
             <div class="space-y-1 md:col-span-2">
               <p class="tabular-nums-mono text-xs font-medium text-[var(--accent-text)]">
@@ -119,10 +122,10 @@ const section = copy.sections.labs;
               <div class="md:col-span-3">
                 <div class="overflow-hidden rounded border border-[var(--border-hairline)] bg-[var(--bg-raised)]">
                   <img
-                    src={lab.thumbnailSrc}
+                    src={thumbSrc}
                     alt={lab.thumbnailAlt}
-                    width={lab.thumbnailWidth}
-                    height={lab.thumbnailHeight}
+                    width={thumbWidth}
+                    height={thumbHeight}
                     loading="lazy"
                     decoding="async"
                     class="h-auto w-full object-cover"

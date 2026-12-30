@@ -195,12 +195,22 @@ test.describe('V2 Slice 5: Trilingual EN / ID / AR, Arabic RTL & Localized Inter
         );
       }
 
+      // On /ar, verify localized Arabic brandName & legalName render cleanly without forced dir="ltr"
+      if (arRoute === '/ar') {
+        await expect(page.locator('#hero-heading')).toHaveText('بندر عبدالرب');
+        await expect(page.locator('header a[href="/ar"]:not([hreflang])')).toContainText(
+          'بندر عبدالرب',
+        );
+        await expect(page.locator('aside')).toContainText('بندر قائد احمد عبدالرب');
+      }
+
       // Verify via CDP that Latin proper nouns in headings use Plus Jakarta Sans (not shadowed by Segoe UI / Arial)
       const cdp = await page.context().newCDPSession(page);
       await cdp.send('DOM.enable');
       await cdp.send('CSS.enable');
       const docNode = await cdp.send('DOM.getDocument', { depth: -1 });
-      const latinHeadingSelector = arRoute === '/ar' ? '#hero-heading span' : '#case-study-title';
+      const latinHeadingSelector =
+        arRoute === '/ar' ? '[data-project-card] h3 a' : '#case-study-title';
       const queryRes = await cdp.send('DOM.querySelector', {
         nodeId: docNode.root.nodeId,
         selector: latinHeadingSelector,

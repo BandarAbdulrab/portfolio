@@ -399,4 +399,55 @@ describe('V2 Slice 3 (T10): Conditional Arabic Typography, No-Hoisting Slot & Lo
       'Components must import shared isPureLtrToken from src/domain/i18n/index.js instead of duplicating it',
     ).toEqual([]);
   });
+
+  it('enforces Quiet Luxury Swiss Editorial polish guardrails (zero gradients/glassmorphism, bespoke selection/print/hairline tokens, dynamic bidi on Arabic names, and cardThumbSrc rendering)', async () => {
+    const globalCss = await readFile(path.join(ROOT, 'src/styles/global.css'), 'utf8');
+    const cleanedGlobal = stripCssComments(globalCss);
+
+    expect(cleanedGlobal).toContain('::selection');
+    expect(cleanedGlobal).toContain('@media print');
+    expect(cleanedGlobal).toContain('.surface-dossier');
+
+    const styleAndComponentDirs = ['src/styles', 'src/components', 'src/layouts'];
+    const allFiles: string[] = [];
+    for (const dir of styleAndComponentDirs) {
+      allFiles.push(...(await listFilesIfDirExists(path.join(ROOT, dir))));
+    }
+    for (const filePath of allFiles) {
+      const rel = path.relative(ROOT, filePath);
+      const source = await readFile(filePath, 'utf8');
+      const cleaned = filePath.endsWith('.css') ? stripCssComments(source) : source;
+      expect(cleaned, `Forbidden gradient in ${rel}`).not.toMatch(
+        /(?:linear|radial|conic)-gradient|bg-gradient-/i,
+      );
+      expect(cleaned, `Forbidden glassmorphism in ${rel}`).not.toMatch(
+        /backdrop-filter|backdrop-blur/i,
+      );
+    }
+
+    // Dynamic bidi isolation on brandName / legalName so Arabic names stay RTL with letter-spacing: 0
+    for (const rel of [
+      'src/components/Header.astro',
+      'src/components/HeroDossier.astro',
+      'src/components/Footer.astro',
+    ]) {
+      const src = await readFile(path.join(ROOT, rel), 'utf8');
+      expect(src, `${rel} must use isPureLtrToken on brand/legal names`).toContain(
+        'isPureLtrToken',
+      );
+    }
+
+    const systemsIndex = await readFile(
+      path.join(ROOT, 'src/components/SystemsIndex.astro'),
+      'utf8',
+    );
+    expect(systemsIndex).toContain('cardThumbSrc');
+    expect(systemsIndex).toContain('surface-dossier');
+
+    const supportingLabs = await readFile(
+      path.join(ROOT, 'src/components/SupportingLabs.astro'),
+      'utf8',
+    );
+    expect(supportingLabs).toContain('cardThumbSrc');
+  });
 });

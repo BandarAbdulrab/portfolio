@@ -51,8 +51,40 @@ export const ProjectVisualSchema = z
     width: z.int().positive(),
     height: z.int().positive(),
     kind: ProjectVisualKindSchema,
+    cardThumbSrc: LocalImagePath.optional(),
+    cardThumbWidth: z.int().positive().optional(),
+    cardThumbHeight: z.int().positive().optional(),
   })
-  .strict();
+  .strict()
+  .superRefine((data, ctx) => {
+    const hasAnyThumb =
+      data.cardThumbSrc !== undefined ||
+      data.cardThumbWidth !== undefined ||
+      data.cardThumbHeight !== undefined;
+    if (hasAnyThumb) {
+      if (data.cardThumbSrc === undefined) {
+        ctx.addIssue({
+          code: 'custom',
+          path: ['cardThumbSrc'],
+          message: 'cardThumbSrc is required when cardThumb dimensions are set',
+        });
+      }
+      if (data.cardThumbWidth === undefined) {
+        ctx.addIssue({
+          code: 'custom',
+          path: ['cardThumbWidth'],
+          message: 'cardThumbWidth is required when cardThumbSrc is set',
+        });
+      }
+      if (data.cardThumbHeight === undefined) {
+        ctx.addIssue({
+          code: 'custom',
+          path: ['cardThumbHeight'],
+          message: 'cardThumbHeight is required when cardThumbSrc is set',
+        });
+      }
+    }
+  });
 export type ProjectVisual = z.infer<typeof ProjectVisualSchema>;
 
 export const ProjectLinkKindSchema = z.enum(['github', 'live', 'figma', 'releases', 'manuscript']);
@@ -115,6 +147,9 @@ export const SupportingLabSchema = z
     thumbnailAlt: NonEmptyString.optional(),
     thumbnailWidth: z.int().positive().optional(),
     thumbnailHeight: z.int().positive().optional(),
+    cardThumbSrc: LocalImagePath.optional(),
+    cardThumbWidth: z.int().positive().optional(),
+    cardThumbHeight: z.int().positive().optional(),
     locale: LocaleSchema.optional(),
   })
   .strict()
@@ -139,6 +174,33 @@ export const SupportingLabSchema = z
           code: 'custom',
           path: ['thumbnailHeight'],
           message: 'thumbnailHeight is required when thumbnailSrc is set',
+        });
+      }
+    }
+    const hasAnyCardThumb =
+      data.cardThumbSrc !== undefined ||
+      data.cardThumbWidth !== undefined ||
+      data.cardThumbHeight !== undefined;
+    if (hasAnyCardThumb) {
+      if (data.cardThumbSrc === undefined) {
+        ctx.addIssue({
+          code: 'custom',
+          path: ['cardThumbSrc'],
+          message: 'cardThumbSrc is required when cardThumb dimensions are set',
+        });
+      }
+      if (data.cardThumbWidth === undefined) {
+        ctx.addIssue({
+          code: 'custom',
+          path: ['cardThumbWidth'],
+          message: 'cardThumbWidth is required when cardThumbSrc is set',
+        });
+      }
+      if (data.cardThumbHeight === undefined) {
+        ctx.addIssue({
+          code: 'custom',
+          path: ['cardThumbHeight'],
+          message: 'cardThumbHeight is required when cardThumbSrc is set',
         });
       }
     }
