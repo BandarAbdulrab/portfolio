@@ -43,6 +43,14 @@
     {
       "alt": "مخطط معمارية سحابة MediaVerse يوضح Cloudflare CDN ووكيل Nginx TLS العكسي وحاوية Jellyfin المعزولة وتخزين S3 Rclone FUSE للقراءة فقط",
       "caption": "طوبولوجيا متدرّجة من الحافة إلى التخزين تعزل \u2066Jellyfin (:8096)\u2069 خلف Nginx TLS A+ وذاكرة VFS لتخزين S3 عبر Rclone FUSE للقراءة فقط."
+    },
+    {
+      "alt": "تشخيص التشغيل المباشر في Jellyfin يعرض بث HTTPS Direct Play بدقة 1280x720 H.264/AAC مع 0 إطارات مفقودة و0 إطارات تالفة",
+      "caption": "مفتّش التشغيل المباشر في Jellyfin يوثّق التشغيل عبر HTTPS دون تحويل فوري (\u20661280×720 H.264/AAC\u2069، و0 إطارات مفقودة و0 تالفة)."
+    },
+    {
+      "alt": "طرفية خادم Ubuntu 24.04 تعرض إحصاءات docker stats المباشرة لحاويتي mediaverse_proxy و mediaverse_core إلى جانب نقطة تحميل S3 Rclone FUSE",
+      "caption": "قياسات خادم Ubuntu 24.04 المباشرة للحاويات المعزولة (\u206611.96 MiB\u2069 لوكيل Nginx و\u2066169.7 MiB\u2069 لـ Jellyfin) ونقطة التحميل \u2066/mnt/s3media\u2069."
     }
   ],
   "links": [

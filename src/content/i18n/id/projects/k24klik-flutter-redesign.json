@@ -37,6 +37,10 @@
   ],
   "visuals": [
     {
+      "alt": "Tangkapan layar langsung mode gelap aplikasi web Flutter K24Klik Redesign yang menampilkan pencarian, filter kategori, kartu katalog obat, dan navigasi bawah",
+      "caption": "Aplikasi langsung K24Klik Redesign MVP mode gelap yang berjalan di Flutter Web & Firebase Hosting dengan katalog obat bersih dan navigasi ergonomis."
+    },
+    {
       "alt": "Pelat arsitektur dan verifikasi UX K24Klik Flutter Redesign yang menyoroti alur state Riverpod, sinkronisasi Cloud Firestore, dan metrik kegunaan SUS 78,33",
       "caption": "Cetak biru arsitektur lintas platform Flutter + Riverpod + Firebase dan perancangan ulang UX heuristik (SUS 78,33)."
     }

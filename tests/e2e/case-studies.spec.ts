@@ -275,17 +275,17 @@ test.describe('Slice 4: 6 Flagship Case Studies (/projects/[slug]) & Native <dia
     await page.keyboard.press('Escape');
     await expect(dialog).not.toHaveAttribute('open', '');
 
-    // Single-visual project (MediaVerse: 1 bespoke SVG diagram) hides prev/next controls
-    await page.goto(projectRoute('mediaverse'), { waitUntil: 'networkidle' });
-    const mvTrigger = page.locator('[data-lightbox-trigger]').first();
-    await mvTrigger.click();
+    // Single-visual project (KharisMart: 1 real handover photo) hides prev/next controls
+    await page.goto(projectRoute('kharismart-android-pos'), { waitUntil: 'networkidle' });
+    const singleTrigger = page.locator('[data-lightbox-trigger]').first();
+    await singleTrigger.click();
     await expect(dialog).toHaveAttribute('open', '');
-    await expect(dialogImage).toHaveAttribute('src', '/images/mediaverse-architecture.svg');
+    await expect(dialogImage).toHaveAttribute('src', '/images/kharismart-handover.webp');
     await expect(prevBtn).toBeHidden();
     await expect(nextBtn).toBeHidden();
     await page.keyboard.press('Escape');
     await expect(dialog).not.toHaveAttribute('open', '');
-    await expect(mvTrigger).toBeFocused();
+    await expect(singleTrigger).toBeFocused();
 
     expect(pageErrors).toEqual([]);
   });

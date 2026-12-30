@@ -58,6 +58,22 @@
       "width": 1200,
       "height": 720,
       "kind": "diagram"
+    },
+    {
+      "src": "/images/mediaverse-direct-play.webp",
+      "alt": "Live Jellyfin playback diagnostics showing HTTPS Direct Play of 1280x720 H.264/AAC MP4 with 0 dropped frames and 0 corrupted frames",
+      "caption": "Live Jellyfin playback inspector verifying zero-transcode HTTPS Direct Play (1280×720 H.264/AAC, 0 dropped & 0 corrupted frames).",
+      "width": 999,
+      "height": 456,
+      "kind": "screenshot"
+    },
+    {
+      "src": "/images/mediaverse-docker-stats.webp",
+      "alt": "Ubuntu 24.04 server terminal showing live docker stats for mediaverse_proxy and mediaverse_core containers alongside the mounted S3 Rclone FUSE path",
+      "caption": "Live Ubuntu 24.04 compute telemetry showing isolated Docker containers (11.96 MiB Nginx proxy, 169.7 MiB Jellyfin) and /mnt/s3media mount.",
+      "width": 1039,
+      "height": 542,
+      "kind": "screenshot"
     }
   ],
   "links": [

@@ -47,6 +47,14 @@
   ],
   "visuals": [
     {
+      "src": "/images/k24klik-live-app.webp",
+      "alt": "Live dark-mode screenshot of the K24Klik Flutter Web pharmacy redesign showing search, category filters, medicine catalog cards, and bottom navigation",
+      "caption": "Live dark-mode K24Klik Redesign MVP running on Flutter Web & Firebase Hosting with clean medicine cards and ergonomic navigation.",
+      "width": 1200,
+      "height": 662,
+      "kind": "screenshot"
+    },
+    {
       "src": "/images/k24klik-system-plate.svg",
       "alt": "K24Klik Flutter Redesign architecture and UX verification plate highlighting Riverpod state flow, Cloud Firestore sync, and 78.33 SUS usability metrics",
       "caption": "Cross-platform Flutter + Riverpod + Firebase architecture and heuristic UX redesign blueprint (78.33 SUS).",

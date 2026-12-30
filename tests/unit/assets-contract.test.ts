@@ -171,7 +171,7 @@ describe('media & document asset contracts (Slice 2)', () => {
     const webpRefs = refs.filter((ref) => ref.src.endsWith('.webp'));
     const svgRefs = refs.filter((ref) => ref.src.endsWith('.svg'));
 
-    expect(webpRefs).toHaveLength(12);
+    expect(webpRefs).toHaveLength(15);
     expect(svgRefs).toHaveLength(2);
 
     const diskImages = (await readdir(path.join(PUBLIC_DIR, 'images'))).sort();

@@ -43,6 +43,14 @@
     {
       "alt": "Diagram arsitektur cloud MediaVerse yang menampilkan Cloudflare CDN, reverse proxy TLS Nginx, kontainer Jellyfin terisolasi, dan penyimpanan S3 Rclone FUSE read-only",
       "caption": "Topologi berlapis dari edge ke penyimpanan yang mengisolasi Jellyfin (:8096) di balik Nginx TLS A+ dan cache VFS S3 Rclone FUSE read-only."
+    },
+    {
+      "alt": "Diagnostik pemutaran Jellyfin langsung yang menampilkan Direct Play HTTPS MP4 1280x720 H.264/AAC dengan 0 frame terbuang dan 0 frame rusak",
+      "caption": "Inspektor pemutaran Jellyfin langsung yang memverifikasi Direct Play HTTPS tanpa transcoding (1280×720 H.264/AAC, 0 frame terbuang & 0 rusak)."
+    },
+    {
+      "alt": "Terminal server Ubuntu 24.04 yang menampilkan docker stats langsung untuk kontainer mediaverse_proxy dan mediaverse_core beserta mount S3 Rclone FUSE",
+      "caption": "Telemetri komputasi Ubuntu 24.04 langsung yang menampilkan kontainer Docker terisolasi (proxy Nginx 11,96 MiB, Jellyfin 169,7 MiB) dan mount /mnt/s3media."
     }
   ],
   "links": [
